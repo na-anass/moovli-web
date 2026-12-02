@@ -525,6 +525,8 @@ export default function SchedulePage() {
     direct: "live" | "off" | "locked";
     marketplace: "live" | "off" | "locked";
   }>({ direct: "live", marketplace: "live" });
+  // Marketplace not launched yet: hide its publish option instead of showing a lock.
+  const [marketplaceSoon, setMarketplaceSoon] = useState(false);
 
   useEffect(() => {
     if (!entityId) return;
@@ -535,8 +537,15 @@ export default function SchedulePage() {
     ])
       .then(([subRes, prefRes]) => {
         if (cancelled) return;
+        // Resolved entitlements first: they include platform switches (marketplace
+        // not launched) that the plan's channel list alone doesn't know about.
         const allowed = subRes.data.plan?.allowed_channel_types ?? [];
-        const allows = (k: "direct_hosted" | "marketplace") => allowed.includes(k);
+        const values = subRes.data.entitlements?.values;
+        const allows = (k: "direct_hosted" | "marketplace") =>
+          values ? values[`channel.${k}`] === true : allowed.includes(k);
+        if (subRes.data.entitlements?.source?.["channel.marketplace"] === "platform") {
+          setMarketplaceSoon(true);
+        }
         setChannelState({
           direct: !allows("direct_hosted")
             ? "locked"
@@ -1979,6 +1988,7 @@ export default function SchedulePage() {
                 lockedText={t("schedule.form.notInPlan")}
                 upgradeLink={t("schedule.form.upgrade")}
               />
+              {!marketplaceSoon && (
               <PublishChannelRow
                 label={t("schedule.form.marketplaceLabel")}
                 description={t("schedule.form.marketplaceDesc")}
@@ -1996,6 +2006,7 @@ export default function SchedulePage() {
                 lockedText={t("schedule.form.notInPlan")}
                 upgradeLink={t("schedule.form.upgrade")}
               />
+              )}
             </div>
             {!form.publish_marketplace && !form.publish_direct && (
               <p className="text-[11px] text-amber-600 mt-2 inline-flex items-center gap-1">

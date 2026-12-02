@@ -69,7 +69,8 @@
       "billing": "Billing",
       "docs": "Docs",
       "onboarding": "Onboarding"
-    }
+    },
+    "statusSoon": "Soon"
   },
   "account": {
     "title": "My Account",
@@ -1061,7 +1062,7 @@
       "saveChanges": "Save changes"
     },
     "marketplace": {
-      "subtitle": "Your sessions discoverable in the Moovli mobile app.",
+      "subtitle": "Coming soon: your sessions visible to Moovli users.",
       "active": "Active",
       "off": "Off",
       "toggleAria": "Toggle marketplace listing",
@@ -1122,6 +1123,12 @@
           "q": "How much do I earn?",
           "a": "You always receive your net — your list price minus your discount — no matter what price Moovli sells it at. The discount covers customer acquisition, payment processing, and discovery."
         }
+      },
+      "comingSoon": {
+        "title": "The Marketplace is coming soon",
+        "body": "Soon, Moovli app users will also be able to book your sessions. Until then, your clients book on your booking page.",
+        "cta": "View my booking page",
+        "badge": "Coming soon"
       }
     },
     "billing": {
@@ -1171,7 +1178,10 @@
         "limitReachedTitle": "You have reached your {feature} limit",
         "limitReachedBody": "Your plan includes up to {limit}. Upgrade for more.",
         "planRequiredShort": "Plan upgrade required",
-        "meter": "{used} of {limit} {feature}"
+        "meter": "{used} of {limit} {feature}",
+        "comingSoonTitle": "{feature} is coming soon",
+        "comingSoonBody": "{feature} is not open yet. We will let you know as soon as it launches.",
+        "comingSoonShort": "Soon"
       },
       "free": "Free",
       "planCopy": {

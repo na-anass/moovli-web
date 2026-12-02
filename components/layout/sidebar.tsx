@@ -24,7 +24,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
-export type NavItemStatus = "on" | "off" | "locked";
+export type NavItemStatus = "on" | "off" | "locked" | "soon";
 
 export interface NavItem {
   label: string;
@@ -53,6 +53,7 @@ const STATUS_STYLES: Record<NavItemStatus, { dot: string; tooltipKey: string }> 
   on: { dot: "bg-emerald-500", tooltipKey: "statusActive" },
   off: { dot: "bg-muted-foreground/40", tooltipKey: "statusOff" },
   locked: { dot: "", tooltipKey: "statusLocked" },
+  soon: { dot: "", tooltipKey: "statusSoon" },
 };
 
 export function Sidebar({
@@ -92,6 +93,13 @@ export function Sidebar({
     if (!status) return null;
     if (status === "locked") {
       return <LockIcon className="size-3 text-muted-foreground/70 ml-auto" />;
+    }
+    if (status === "soon") {
+      return (
+        <span className="ml-auto rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+          {t("statusSoon")}
+        </span>
+      );
     }
     return (
       <span

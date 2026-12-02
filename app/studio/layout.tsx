@@ -117,7 +117,7 @@ function StudioChrome({ children }: { children: React.ReactNode }) {
     exitImpersonation,
   } = useActiveEntity();
 
-  const { allows } = useEntitlement();
+  const { allows, channelAccess } = useEntitlement();
 
   const { prefs: channelPrefs } = useChannelPrefs();
 
@@ -126,7 +126,9 @@ function StudioChrome({ children }: { children: React.ReactNode }) {
   // so the dot follows immediately instead of waiting for a reload.
   const channelStatuses = useMemo(
     (): ChannelStatuses => ({
-      marketplace: !allows("marketplace")
+      marketplace: channelAccess("marketplace") === "coming_soon"
+        ? "soon"
+        : !allows("marketplace")
         ? "locked"
         : channelPrefs?.marketplace_enabled
           ? "on"
@@ -137,7 +139,7 @@ function StudioChrome({ children }: { children: React.ReactNode }) {
           ? "on"
           : "off",
     }),
-    [allows, channelPrefs],
+    [allows, channelAccess, channelPrefs],
   );
 
   const navItems = useMemo((): NavItem[] => {
