@@ -1589,6 +1589,10 @@
         "createService": "Créer un service",
         "noMatch": "Aucun service ne correspond à vos filtres.",
         "clearFilters": "Effacer les filtres"
+      },
+      "tabs": {
+        "services": "Services",
+        "offers": "Offres et tarifs"
       }
     },
     "team": {
@@ -1895,6 +1899,60 @@
         "bio": "Bio",
         "statusActive": "Actif",
         "statusInactive": "Inactif"
+      }
+    },
+    "offers": {
+      "trialsTitle": "Séances d'essai",
+      "trialsHint": "Une première séance à prix spécial, une seule fois par client dans votre studio.",
+      "packsTitle": "Packs de séances",
+      "packsHint": "Plusieurs séances à un prix global, valables pour tous vos services.",
+      "singleTitle": "Séance à l'unité",
+      "singleHint": "Le prix d'une séance à l'unité est celui du service. Vous pouvez le modifier séance par séance dans le planning.",
+      "newTrial": "Nouvel essai",
+      "newPack": "Nouveau pack",
+      "emptyTrials": "Aucune séance d'essai pour le moment.",
+      "emptyPacks": "Aucun pack pour le moment.",
+      "card": {
+        "sessions": "{n} séances",
+        "perSession": "{price} / séance",
+        "validDays": "Valable {days} jours",
+        "noExpiry": "Sans expiration",
+        "allServices": "Tous les services",
+        "inactive": "Désactivée",
+        "activeAria": "Activer ou désactiver l'offre",
+        "edit": "Modifier",
+        "delete": "Supprimer"
+      },
+      "form": {
+        "newTrialTitle": "Nouvelle séance d'essai",
+        "newPackTitle": "Nouveau pack",
+        "editTitle": "Modifier l'offre",
+        "name": "Nom",
+        "trialNamePlaceholder": "Ex. Séance découverte",
+        "packNamePlaceholder": "Ex. Pack 10 séances",
+        "price": "Prix ({currency})",
+        "sessionsCount": "Nombre de séances",
+        "validity": "Validité (jours)",
+        "validityHint": "À compter de l'achat. Laissez vide pour un pack sans expiration.",
+        "services": "Services concernés",
+        "servicesHint": "Un service ne peut avoir qu'une seule séance d'essai active.",
+        "noServices": "Créez d'abord un service.",
+        "description": "Description (facultatif)",
+        "active": "Offre active",
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…"
+      },
+      "delete": {
+        "title": "Supprimer l'offre",
+        "prompt": "Supprimer « {name} » ?",
+        "hint": "Une offre déjà vendue ne peut pas être supprimée : désactivez-la, elle ne sera plus proposée.",
+        "confirm": "Supprimer"
+      },
+      "errors": {
+        "serviceInTrial": "Un de ces services a déjà une séance d'essai active. Désactivez-la ou retirez ce service.",
+        "hasSales": "Cette offre a déjà été vendue. Désactivez-la plutôt que de la supprimer.",
+        "trialNeedsServices": "Choisissez au moins un service."
       }
     }
   },

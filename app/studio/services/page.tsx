@@ -36,6 +36,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { OffersPanel } from "./_components/offers-panel";
 
 interface Service {
   id: string;
@@ -83,6 +84,19 @@ export default function ServicesPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+
+  // Page tab, kept in the URL (?tab=offers) so the tab can be linked to.
+  const [view, setView] = useState<"services" | "offers">("services");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "offers") setView("offers");
+  }, []);
+  const switchView = (v: "services" | "offers") => {
+    setView(v);
+    const url = new URL(window.location.href);
+    if (v === "offers") url.searchParams.set("tab", "offers");
+    else url.searchParams.delete("tab");
+    window.history.replaceState(null, "", url);
+  };
 
   const entityId = activeEntity.entityId;
   const currentRole = activeEntity.role;
@@ -278,7 +292,7 @@ export default function ServicesPage() {
       title={t("services.title")}
       subtitle={subtitle}
       action={
-        canManage ? (
+        canManage && view === "services" ? (
           <Button onClick={openCreate}>
             <PlusIcon className="size-4 mr-2" />
             {t("services.newService")}
@@ -286,6 +300,32 @@ export default function ServicesPage() {
         ) : undefined
       }
     >
+      {/* Tabs: services | offers */}
+      <div className="flex flex-wrap gap-2">
+        {(["services", "offers"] as const).map((v) => (
+          <button
+            key={v}
+            onClick={() => switchView(v)}
+            className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+              view === v
+                ? "bg-foreground text-background border-foreground"
+                : "border-input hover:bg-accent text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {v === "services" ? t("services.tabs.services") : t("services.tabs.offers")}
+          </button>
+        ))}
+      </div>
+
+      {view === "offers" && entityId ? (
+        <OffersPanel
+          entityId={entityId}
+          services={services}
+          canManage={!!canManage}
+          currency={currency}
+        />
+      ) : (
+      <>
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
@@ -372,6 +412,9 @@ export default function ServicesPage() {
               : undefined
           }
         />
+      )}
+
+      </>
       )}
 
       {/* Create / Edit sheet */}
