@@ -147,6 +147,36 @@ export interface DashboardUpcomingSession {
   provider: { id: string; name: string } | null;
 }
 
+export type StudioOfferKind = "trial" | "pack";
+
+/** A trial (one session, linked to services) or a pack (N sessions, every service). */
+export interface StudioOffer {
+  id: string;
+  entity_id: string;
+  kind: StudioOfferKind;
+  name: string;
+  description: string | null;
+  price_mad: number;
+  sessions_count: number;
+  /** Days from purchase; null = no expiry. */
+  validity_days: number | null;
+  is_active: boolean;
+  sort_order: number;
+  /** Trial only: the services it applies to. Empty for packs. */
+  service_ids: string[];
+}
+
+export interface StudioOfferInput {
+  kind: StudioOfferKind;
+  name: string;
+  description?: string | null;
+  price_mad: number;
+  sessions_count?: number;
+  validity_days?: number | null;
+  is_active?: boolean;
+  service_ids?: string[];
+}
+
 export interface EntityMembership {
   entityId: string;
   role: string;
@@ -326,6 +356,29 @@ export const studioApi = {
 
   deleteService: (entityId: string, serviceId: string) =>
     apiClient<{ success: boolean }>(`/api/studio/${entityId}/services/${serviceId}`, {
+      method: "DELETE",
+    }),
+
+  // Offers — trials (linked to services) and session packs (all services).
+  getOffers: (entityId: string, all?: boolean) =>
+    apiClient<{ success: boolean; data: StudioOffer[] }>(
+      `/api/studio/${entityId}/offers${all ? "?all=true" : ""}`,
+    ),
+
+  createOffer: (entityId: string, data: StudioOfferInput) =>
+    apiClient<{ success: boolean; data: StudioOffer }>(`/api/studio/${entityId}/offers`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  updateOffer: (entityId: string, offerId: string, data: Partial<Omit<StudioOfferInput, "kind">>) =>
+    apiClient<{ success: boolean; data: StudioOffer }>(`/api/studio/${entityId}/offers/${offerId}`, {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }),
+
+  deleteOffer: (entityId: string, offerId: string) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/offers/${offerId}`, {
       method: "DELETE",
     }),
 

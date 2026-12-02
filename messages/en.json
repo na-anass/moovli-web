@@ -1589,6 +1589,10 @@
         "createService": "Create service",
         "noMatch": "No services match your filters.",
         "clearFilters": "Clear filters"
+      },
+      "tabs": {
+        "services": "Services",
+        "offers": "Offers and prices"
       }
     },
     "team": {
@@ -1895,6 +1899,60 @@
         "bio": "Bio",
         "statusActive": "Active",
         "statusInactive": "Inactive"
+      }
+    },
+    "offers": {
+      "trialsTitle": "Trial sessions",
+      "trialsHint": "A first session at a special price, once per client at your studio.",
+      "packsTitle": "Session packs",
+      "packsHint": "Several sessions for one price, valid for all your services.",
+      "singleTitle": "Single session",
+      "singleHint": "A single session costs the service price. You can change it session by session in the schedule.",
+      "newTrial": "New trial",
+      "newPack": "New pack",
+      "emptyTrials": "No trial sessions yet.",
+      "emptyPacks": "No packs yet.",
+      "card": {
+        "sessions": "{n} sessions",
+        "perSession": "{price} / session",
+        "validDays": "Valid {days} days",
+        "noExpiry": "No expiry",
+        "allServices": "All services",
+        "inactive": "Inactive",
+        "activeAria": "Turn the offer on or off",
+        "edit": "Edit",
+        "delete": "Delete"
+      },
+      "form": {
+        "newTrialTitle": "New trial session",
+        "newPackTitle": "New pack",
+        "editTitle": "Edit offer",
+        "name": "Name",
+        "trialNamePlaceholder": "E.g. Discovery session",
+        "packNamePlaceholder": "E.g. 10-session pack",
+        "price": "Price ({currency})",
+        "sessionsCount": "Number of sessions",
+        "validity": "Validity (days)",
+        "validityHint": "From purchase. Leave empty for a pack that never expires.",
+        "services": "Services",
+        "servicesHint": "A service can have only one active trial.",
+        "noServices": "Create a service first.",
+        "description": "Description (optional)",
+        "active": "Offer active",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving…"
+      },
+      "delete": {
+        "title": "Delete offer",
+        "prompt": "Delete “{name}”?",
+        "hint": "An offer that has been sold can't be deleted: turn it off and it won't be offered any more.",
+        "confirm": "Delete"
+      },
+      "errors": {
+        "serviceInTrial": "One of these services already has an active trial. Turn it off or remove this service.",
+        "hasSales": "This offer has been sold. Turn it off instead of deleting it.",
+        "trialNeedsServices": "Choose at least one service."
       }
     }
   },
