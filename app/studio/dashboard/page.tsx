@@ -22,7 +22,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
-  AlertCircleIcon,
   ArrowRightIcon,
   BookOpenIcon,
   CalendarIcon,
@@ -131,7 +130,6 @@ function StudioDashboard() {
   const marketplacePct = channelTotal > 0 ? Math.round((channels.marketplace / channelTotal) * 100) : 0;
 
   const upcoming = metrics?.upcomingSessions ?? [];
-  const pendingCount = metrics?.pendingDirectBookings ?? 0;
 
   return (
     <BaseLayout
@@ -151,27 +149,6 @@ function StudioDashboard() {
     >
       {/* Finish-setting-up checklist (hides itself when complete or dismissed) */}
       {entityId && <SetupChecklist entityId={entityId} />}
-
-      {/* Action-required banner */}
-      {pendingCount > 0 && (
-        <Link
-          href="/studio/bookings"
-          className="flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 hover:bg-amber-100/60 transition-colors group dark:border-amber-700 dark:bg-amber-950/40"
-        >
-          <div className="flex items-center gap-3">
-            <AlertCircleIcon className="size-5 text-amber-600 shrink-0" />
-            <div>
-              <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">
-                {t("dashboard.pendingBanner", { count: pendingCount })}
-              </p>
-              <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
-                {t("dashboard.pendingBannerSub")}
-              </p>
-            </div>
-          </div>
-          <ArrowRightIcon className="size-4 text-amber-700 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      )}
 
       {/* Stats — 4 columns for the selected period: revenue, bookings, customers, sessions */}
       <div
