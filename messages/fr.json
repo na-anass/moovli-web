@@ -1463,6 +1463,10 @@
           "CHECKIN_SESSION_ENDED": "Cette séance est déjà terminée.",
           "generic": "Enregistrement impossible. Veuillez réessayer."
         }
+      },
+      "views": {
+        "desk": "Check-in du jour",
+        "all": "Toutes les réservations"
       }
     },
     "customers": {
@@ -1945,6 +1949,67 @@
         "serviceInTrial": "Un de ces services a déjà une séance d'essai active. Désactivez-la ou retirez ce service.",
         "hasSales": "Cette offre a déjà été vendue. Désactivez-la plutôt que de la supprimer.",
         "trialNeedsServices": "Choisissez au moins un service."
+      }
+    },
+    "desk": {
+      "today": "Aujourd'hui",
+      "prevDay": "Jour précédent",
+      "nextDay": "Jour suivant",
+      "noSessions": "Aucune séance ce jour-là.",
+      "noParticipants": "Aucun participant pour cette séance.",
+      "closed": "Clôturée",
+      "sessionStats": "{booked}/{capacity} inscrits · {present} présents",
+      "toPayCount": "{n} à régler",
+      "cancel": "Annuler",
+      "methods": {
+        "cash": "Espèces",
+        "card_tpe": "Carte (TPE)",
+        "transfer": "Virement"
+      },
+      "chips": {
+        "toPay": "À régler · {amount}",
+        "paid": "Payé · {method}",
+        "pack": "Pack",
+        "packBalance": "Pack · {remaining}/{total}",
+        "hasPack": "A un pack : {remaining}/{total} séances",
+        "present": "Présent",
+        "absent": "Absent"
+      },
+      "actions": {
+        "present": "Présent",
+        "absent": "Absent",
+        "reset": "Corriger",
+        "usePack": "Utiliser son pack",
+        "collect": "Encaisser"
+      },
+      "collect": {
+        "title": "Encaisser",
+        "what": "Ce que le client achète",
+        "single": "Séance à l'unité",
+        "trialHint": "Une seule fois par client",
+        "packHint": "{n} séances, cette séance comprise",
+        "how": "Moyen de paiement",
+        "confirm": "Encaisser {amount}",
+        "confirmEmpty": "Choisissez une offre",
+        "receiptHint": "Un reçu est envoyé au client par e-mail."
+      },
+      "close": {
+        "action": "Clôturer la séance",
+        "title": "Clôturer la séance",
+        "withUnmarked": "{n, plural, one {# participant n'est pas encore pointé et sera marqué absent.} other {# participants ne sont pas encore pointés et seront marqués absents.}}",
+        "allMarked": "Tous les participants sont pointés.",
+        "hint": "Une absence consomme une séance du pack. Les paiements restants restent « à régler ». Vous pouvez encore corriger après la clôture.",
+        "confirm": "Clôturer"
+      },
+      "errors": {
+        "CHECKIN_TOO_EARLY": "Le check-in ouvre 1 h avant le début de la séance.",
+        "CHECKIN_SESSION_ENDED": "La séance est terminée : marquez plutôt la présence en corrigeant.",
+        "SESSION_NOT_STARTED": "La séance n'a pas encore commencé.",
+        "ALREADY_SETTLED": "Cette réservation est déjà réglée.",
+        "TRIAL_ALREADY_USED": "Ce client a déjà utilisé sa séance d'essai.",
+        "TRIAL_NOT_FOR_SERVICE": "Cette séance d'essai ne s'applique pas à ce service.",
+        "NO_USABLE_PACK": "Ce client n'a pas de pack utilisable pour cette séance.",
+        "BOOKING_NOT_ACTIVE": "Cette réservation n'est plus active."
       }
     }
   },
