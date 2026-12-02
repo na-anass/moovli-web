@@ -337,17 +337,41 @@ export const studioApi = {
       channel_type?: string;
       channel_id?: string;
       search?: string;
+      payment_status?: string;
+      unclosed?: boolean;
+      date_from?: string;
+      date_to?: string;
     },
   ) => {
     const query = new URLSearchParams();
     if (params?.page) query.set("page", String(params.page));
     if (params?.limit) query.set("limit", String(params.limit));
     if (params?.status) query.set("status", params.status);
+    if (params?.payment_status) query.set("payment_status", params.payment_status);
+    if (params?.unclosed) query.set("unclosed", "true");
+    if (params?.date_from) query.set("date_from", params.date_from);
+    if (params?.date_to) query.set("date_to", params.date_to);
     if (params?.channel_type) query.set("channel_type", params.channel_type);
     if (params?.channel_id) query.set("channel_id", params.channel_id);
     if (params?.search) query.set("search", params.search);
     return apiClient<PaginatedResponse<StudioBookingRow>>(`/api/studio/${entityId}/bookings?${query}`);
   },
+
+  // V2-09 — the studio books for a customer, or cancels a booking.
+  createManualBooking: (
+    entityId: string,
+    data: { session_id: string; customer: { name: string; email: string; phone: string }; notes?: string | null },
+  ) =>
+    apiClient<{ success: boolean; data: { id: string } }>(`/api/studio/${entityId}/bookings`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  cancelBooking: (entityId: string, bookingId: string, reason?: string) =>
+    apiClient<{ success: boolean; data: { cancelled: boolean; credit_pack_id: string | null } }>(
+      `/api/studio/${entityId}/bookings/${bookingId}/cancel`,
+      { method: "POST", body: JSON.stringify({ reason: reason || null }) },
+    ),
 
   checkinBooking: (entityId: string, bookingId: string) =>
     apiClient<{ success: boolean; data: any }>(`/api/studio/${entityId}/bookings/${bookingId}/checkin`, {
@@ -771,10 +795,16 @@ export interface StudioBookingRow {
   notes: string | null;
   cancellation_reason: string | null;
   created_at: string;
+  // v2.0.0 desk states (V2-08)
+  payment_status: DeskPaymentStatus | null;
+  attendance_status: DeskAttendance;
+  sale_type: DeskSaleKind | null;
+  metadata: { source?: string } | null;
   service: { id: string; name: string } | null;
   session: {
     start_time: string;
     end_time: string;
+    closed_at?: string | null;
     provider: { name: string } | null;
   } | null;
   channel: { id: string; type: AcquisitionSource; label: string; slug: string } | null;

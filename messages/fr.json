@@ -1418,36 +1418,29 @@
       "sessionFallback": "Séance",
       "marketplace": "Marketplace",
       "direct": "Direct",
-      "atStudio": "au studio",
       "noAccess": "Aucun accès studio trouvé.",
-      "tabs": {
-        "all": "Toutes",
-        "today": "Aujourd'hui",
-        "marketplace": "Marketplace",
-        "direct": "Page Direct"
-      },
       "columns": {
         "customer": "Client",
         "session": "Séance",
         "channel": "Canal",
         "price": "Prix",
-        "status": "Statut"
+        "status": "Réservation",
+        "saleType": "Type de vente",
+        "payment": "Paiement",
+        "attendance": "Présence"
       },
       "status": {
         "pending": "En attente",
-        "confirmed": "Confirmée",
-        "checked_in": "Enregistrée",
-        "completed": "Terminée",
+        "confirmed": "Réservée",
+        "checked_in": "Réservée",
+        "completed": "Réservée",
         "cancelled": "Annulée",
-        "no_show": "Absence"
+        "no_show": "Réservée"
       },
       "actions": {
-        "checkin": "Enregistrer"
+        "cancel": "Annuler la réservation"
       },
-      "errors": {
-        "checkinFailed": "Échec de l'enregistrement"
-      },
-      "searchPlaceholder": "Rechercher par référence, nom ou e-mail",
+      "searchPlaceholder": "Rechercher par nom, e-mail, téléphone ou référence (BK-…)",
       "scan": {
         "placeholder": "Scannez ou saisissez le code (BK-…)",
         "action": "Enregistrer",
@@ -1467,6 +1460,64 @@
       "views": {
         "desk": "Check-in du jour",
         "all": "Toutes les réservations"
+      },
+      "filters": {
+        "all": "Toutes",
+        "today": "Aujourd'hui",
+        "to_pay": "À régler",
+        "unclosed": "Non clôturées"
+      },
+      "channels": {
+        "manual": "Manuel"
+      },
+      "saleType": {
+        "single": "Séance",
+        "trial": "Essai",
+        "pack": "Pack"
+      },
+      "payment": {
+        "to_pay": "À régler",
+        "paid": "Payé",
+        "covered_by_pack": "Pack",
+        "voided": "Paiement annulé"
+      },
+      "attendance": {
+        "present": "Présent",
+        "absent": "Absent",
+        "unmarked": "Non pointé"
+      },
+      "manual": {
+        "action": "Réservation manuelle",
+        "title": "Réservation manuelle",
+        "subtitle": "Réserver une séance pour un client (téléphone, comptoir…)",
+        "session": "Séance",
+        "chooseSession": "Choisir une séance",
+        "free": "{n, plural, =0 {complet} one {# place} other {# places}}",
+        "name": "Nom complet",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "notes": "Note (facultatif)",
+        "hint": "Le client reçoit l'e-mail de confirmation avec le montant à régler au studio.",
+        "save": "Réserver",
+        "saving": "Réservation…",
+        "cancel": "Annuler",
+        "errors": {
+          "DUPLICATE_BOOKING": "Ce client a déjà réservé cette séance.",
+          "OVERLAPPING_BOOKING": "Ce client a déjà une réservation au même moment.",
+          "SESSION_FULL": "Cette séance est complète.",
+          "SESSION_CANCELLED": "Cette séance est annulée.",
+          "NO_DIRECT_CHANNEL": "Le studio n'a pas de page de réservation active.",
+          "BOOKING_NOT_CANCELLABLE": "Seule une réservation à venir, non pointée, peut être annulée."
+        }
+      },
+      "cancel": {
+        "title": "Annuler la réservation",
+        "prompt": "Annuler cette réservation au nom du studio ?",
+        "seat": "La place est libérée.",
+        "packReturned": "La séance du pack est rendue au client.",
+        "paidCredit": "La séance déjà payée devient un pack d'une séance pour le client.",
+        "reason": "Motif (facultatif)",
+        "confirm": "Annuler la réservation"
       }
     },
     "customers": {
