@@ -56,7 +56,6 @@ export interface StudioDashboardMetrics {
   /** Marketplace vs direct bookings made in the range. */
   channelSplit: { marketplace: number; direct: number };
   /** Direct-channel bookings awaiting studio confirmation (not range-bound). */
-  pendingDirectBookings: number;
   /** Up to 5 sessions starting in the next 24 hours (not range-bound). */
   upcomingSessions: DashboardUpcomingSession[];
 }
@@ -313,18 +312,6 @@ export const studioApi = {
     }),
 
   // Spec C — direct-channel confirmation flow
-  confirmBooking: (entityId: string, bookingId: string) =>
-    apiClient<{ success: boolean; data: StudioBookingRow }>(
-      `/api/studio/${entityId}/bookings/${bookingId}/confirm`,
-      { method: "POST" },
-    ),
-
-  declineBooking: (entityId: string, bookingId: string, reason?: string) =>
-    apiClient<{ success: boolean; data: StudioBookingRow }>(
-      `/api/studio/${entityId}/bookings/${bookingId}/decline`,
-      { method: "POST", body: JSON.stringify({ reason }) },
-    ),
-
   // Scan a guest QR (or type its BK- code) at the desk: a pending direct
   // reservation is confirmed AND checked in one step.
   scanBooking: (entityId: string, code: string) =>

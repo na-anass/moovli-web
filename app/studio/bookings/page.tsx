@@ -10,11 +10,9 @@ import { studioApi, type StudioBookingRow } from "@/lib/api/studio";
 import { useActiveEntity } from "@/lib/studio/active-entity";
 import { useEntitlement } from "@/lib/studio/entitlement";
 import {
-  CheckIcon,
   ClipboardCheckIcon,
   GlobeIcon,
   ShoppingBagIcon,
-  XIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -29,7 +27,7 @@ const inCheckinWindow = (session: { start_time: string; end_time: string } | nul
   );
 };
 
-type FilterTab = "all" | "pending" | "today" | "marketplace" | "direct";
+type FilterTab = "all" | "today" | "marketplace" | "direct";
 
 const STATUS_VARIANT: Record<
   string,
@@ -84,7 +82,6 @@ export default function StudioBookingsPage() {
         page,
         limit: pageSize,
       };
-      if (tab === "pending") params.status = "pending";
       if (tab === "marketplace") params.channel_type = "marketplace";
       if (tab === "direct") params.channel_type = "direct_hosted";
       if (search) params.search = search;
@@ -124,34 +121,6 @@ export default function StudioBookingsPage() {
     if (tab === "marketplace" && !showMarketplace) setTab("all");
     if (tab === "direct" && !showDirect) setTab("all");
   }, [tab, showMarketplace, showDirect]);
-
-  const handleConfirm = async (bookingId: string) => {
-    if (!entityId) return;
-    setActionLoading(bookingId);
-    try {
-      await studioApi.confirmBooking(entityId, bookingId);
-      await fetchBookings();
-    } catch (e) {
-      alert((e as Error).message || t("bookings.errors.confirmFailed"));
-    } finally {
-      setActionLoading(null);
-    }
-  };
-
-  const handleDecline = async (bookingId: string) => {
-    if (!entityId) return;
-    const reason = prompt(t("bookings.declinePrompt")) ?? undefined;
-    if (reason === null) return;
-    setActionLoading(bookingId);
-    try {
-      await studioApi.declineBooking(entityId, bookingId, reason);
-      await fetchBookings();
-    } catch (e) {
-      alert((e as Error).message || t("bookings.errors.declineFailed"));
-    } finally {
-      setActionLoading(null);
-    }
-  };
 
   const handleCheckin = async (bookingId: string) => {
     if (!entityId) return;
@@ -258,31 +227,12 @@ export default function StudioBookingsPage() {
   ];
 
   const rowActions = (b: StudioBookingRow): RowAction[] => {
-    const isPendingDirect =
-      b.status === "pending" && b.channel?.type !== "marketplace";
     // Any confirmed booking can be checked in, whatever the channel, from 1h
     // before start until the session ends — the API enforces the same window
     // (BOOKING_POLICIES.CHECK_IN_WINDOW_HOURS). Outside it the button is hidden.
     const isConfirmed = b.status === "confirmed" && inCheckinWindow(b.session);
     const busy = actionLoading === b.id;
 
-    if (isPendingDirect) {
-      return [
-        {
-          label: t("bookings.actions.confirm"),
-          icon: CheckIcon,
-          disabled: busy,
-          onClick: () => handleConfirm(b.id),
-        },
-        {
-          label: t("bookings.actions.decline"),
-          icon: XIcon,
-          variant: "destructive",
-          disabled: busy,
-          onClick: () => handleDecline(b.id),
-        },
-      ];
-    }
     if (isConfirmed) {
       return [
         {
@@ -299,10 +249,6 @@ export default function StudioBookingsPage() {
   if (!entityId) {
     return <div className="p-8 text-muted-foreground">{t("bookings.noAccess")}</div>;
   }
-
-  const pendingCount = bookings.filter(
-    (b) => b.status === "pending" && b.channel?.type !== "marketplace",
-  ).length;
 
   return (
     <BaseLayout
@@ -348,7 +294,6 @@ export default function StudioBookingsPage() {
       <div className="flex flex-wrap gap-2">
         {([
           { id: "all", label: t("bookings.tabs.all") },
-          { id: "pending", label: `${t("bookings.tabs.pending")}${pendingCount > 0 ? ` · ${pendingCount}` : ""}` },
           { id: "today", label: t("bookings.tabs.today") },
           ...(showMarketplace
             ? [{ id: "marketplace" as FilterTab, label: t("bookings.tabs.marketplace") }]

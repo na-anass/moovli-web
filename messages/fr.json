@@ -651,7 +651,7 @@
     },
     "guestForm": {
       "title": "Réservez votre place",
-      "subtitle": "Le studio confirmera votre réservation par e-mail. Payez {price} au studio.",
+      "subtitle": "Votre réservation est confirmée tout de suite. Payez {price} au studio.",
       "nameLabel": "Votre nom *",
       "namePlaceholder": "Karima Tazi",
       "emailLabel": "E-mail *",
@@ -666,8 +666,8 @@
       "terms": "En réservant, vous acceptez les conditions de Moovli.",
       "bookingFailed": "Échec de la réservation. Veuillez réessayer.",
       "networkError": "Erreur réseau. Veuillez réessayer.",
-      "confirmationTitle": "Réservation reçue",
-      "confirmationBody": "Le studio confirmera votre réservation par e-mail sous peu. Vous paierez <strong>{price}</strong> au studio.",
+      "confirmationTitle": "Réservation confirmée",
+      "confirmationBody": "Votre place est réservée. Vous recevez un e-mail de confirmation et vous paierez <strong>{price}</strong> au studio.",
       "reference": "Référence :",
       "qrHint": "Présentez ce QR code au studio pour vous enregistrer.",
       "viewTicket": "Voir mon billet"
@@ -1275,8 +1275,6 @@
     "dashboard": {
       "title": "Tableau de bord",
       "newSession": "Nouvelle séance",
-      "pendingBanner": "{count, plural, one {# réservation en attente requiert votre action} other {# réservations en attente requièrent votre action}}",
-      "pendingBannerSub": "Réservations Direct en attente de confirmation ou de refus",
       "stats": {
         "revenue": "Revenus",
         "revenueTip": "Revenus gagnés sur les séances ayant eu lieu pendant la période sélectionnée, comptés à la date de la séance. Inclut les clients venus (enregistrés ou terminés) et les absences Marketplace, car la place a été réservée et payée. Les réservations Direct comptent au prix plein, les réservations Marketplace après la commission Moovli. Les réservations en attente, annulées et les absences Direct ne sont pas comptées. « Prévu » correspond aux réservations confirmées pour les séances de la période qui n'ont pas encore eu lieu.",
@@ -1422,10 +1420,8 @@
       "direct": "Direct",
       "atStudio": "au studio",
       "noAccess": "Aucun accès studio trouvé.",
-      "declinePrompt": "Motif du refus (facultatif)",
       "tabs": {
         "all": "Toutes",
-        "pending": "En attente",
         "today": "Aujourd'hui",
         "marketplace": "Marketplace",
         "direct": "Page Direct"
@@ -1446,13 +1442,9 @@
         "no_show": "Absence"
       },
       "actions": {
-        "confirm": "Confirmer",
-        "decline": "Refuser",
         "checkin": "Enregistrer"
       },
       "errors": {
-        "confirmFailed": "Échec de la confirmation",
-        "declineFailed": "Échec du refus",
         "checkinFailed": "Échec de l'enregistrement"
       },
       "searchPlaceholder": "Rechercher par référence, nom ou e-mail",

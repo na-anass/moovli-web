@@ -651,7 +651,7 @@
     },
     "guestForm": {
       "title": "Reserve your spot",
-      "subtitle": "The studio will confirm your reservation by email. Pay {price} at the studio.",
+      "subtitle": "Your booking is confirmed right away. Pay {price} at the studio.",
       "nameLabel": "Your name *",
       "namePlaceholder": "Karima Tazi",
       "emailLabel": "Email *",
@@ -666,8 +666,8 @@
       "terms": "By reserving, you agree to Moovli's terms.",
       "bookingFailed": "Booking failed. Please try again.",
       "networkError": "Network error. Please try again.",
-      "confirmationTitle": "Reservation received",
-      "confirmationBody": "The studio will confirm your booking by email shortly. You'll pay <strong>{price}</strong> at the studio.",
+      "confirmationTitle": "Booking confirmed",
+      "confirmationBody": "Your spot is reserved. A confirmation email is on its way and you will pay <strong>{price}</strong> at the studio.",
       "reference": "Reference:",
       "qrHint": "Show this QR code at the studio to check in.",
       "viewTicket": "View my ticket"
@@ -1275,8 +1275,6 @@
     "dashboard": {
       "title": "Dashboard",
       "newSession": "New Session",
-      "pendingBanner": "{count, plural, one {# pending booking needs your action} other {# pending bookings need your action}}",
-      "pendingBannerSub": "Direct page reservations awaiting confirm or decline",
       "stats": {
         "revenue": "Revenue",
         "revenueTip": "Money earned from sessions that took place in the selected period, counted on the session date. Includes customers who attended (checked in or completed) and Marketplace no-shows, since their spot was held and paid for. Direct bookings count at full price, Marketplace bookings after the Moovli commission. Pending, cancelled and Direct no-show bookings are not counted. \"Expected\" is confirmed bookings for sessions in the period that haven't happened yet.",
@@ -1422,10 +1420,8 @@
       "direct": "Direct",
       "atStudio": "at studio",
       "noAccess": "No studio access found.",
-      "declinePrompt": "Reason for declining (optional)",
       "tabs": {
         "all": "All",
-        "pending": "Pending",
         "today": "Today",
         "marketplace": "Marketplace",
         "direct": "Direct page"
@@ -1446,13 +1442,9 @@
         "no_show": "No-show"
       },
       "actions": {
-        "confirm": "Confirm",
-        "decline": "Decline",
         "checkin": "Check in"
       },
       "errors": {
-        "confirmFailed": "Failed to confirm",
-        "declineFailed": "Failed to decline",
         "checkinFailed": "Failed to check in"
       },
       "searchPlaceholder": "Search by reference, name or email",
