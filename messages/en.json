@@ -2042,7 +2042,10 @@
         "how": "Payment method",
         "confirm": "Take {amount}",
         "confirmEmpty": "Choose an offer",
-        "receiptHint": "A receipt is emailed to the client."
+        "receiptHint": "A receipt is emailed to the client.",
+        "discount": "Apply a discount",
+        "discountReason": "Reason for the discount (required)",
+        "discountSummary": "Catalogue price {catalog} − discount {discount} = {total} to take"
       },
       "close": {
         "action": "Close session",

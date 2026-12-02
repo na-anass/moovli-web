@@ -426,7 +426,12 @@ export const studioApi = {
   collectPayment: (
     entityId: string,
     bookingId: string,
-    data: { kind: DeskSaleKind; offer_id?: string; method: DeskPaymentMethod },
+    data: {
+      kind: DeskSaleKind;
+      offer_id?: string;
+      method: DeskPaymentMethod;
+      discount?: { type: "amount" | "percent"; value: number; reason: string } | null;
+    },
   ) =>
     apiClient<{ success: boolean }>(`/api/studio/${entityId}/bookings/${bookingId}/collect`, {
       method: "POST",

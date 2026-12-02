@@ -2042,7 +2042,10 @@
         "how": "Moyen de paiement",
         "confirm": "Encaisser {amount}",
         "confirmEmpty": "Choisissez une offre",
-        "receiptHint": "Un reçu est envoyé au client par e-mail."
+        "receiptHint": "Un reçu est envoyé au client par e-mail.",
+        "discount": "Appliquer une remise",
+        "discountReason": "Motif de la remise (obligatoire)",
+        "discountSummary": "Prix catalogue {catalog} − remise {discount} = {total} à encaisser"
       },
       "close": {
         "action": "Clôturer la séance",
