@@ -1418,36 +1418,29 @@
       "sessionFallback": "Session",
       "marketplace": "Marketplace",
       "direct": "Direct",
-      "atStudio": "at studio",
       "noAccess": "No studio access found.",
-      "tabs": {
-        "all": "All",
-        "today": "Today",
-        "marketplace": "Marketplace",
-        "direct": "Direct page"
-      },
       "columns": {
-        "customer": "Customer",
+        "customer": "Client",
         "session": "Session",
         "channel": "Channel",
         "price": "Price",
-        "status": "Status"
+        "status": "Booking",
+        "saleType": "Sale type",
+        "payment": "Payment",
+        "attendance": "Attendance"
       },
       "status": {
         "pending": "Pending",
-        "confirmed": "Confirmed",
-        "checked_in": "Checked in",
-        "completed": "Completed",
+        "confirmed": "Booked",
+        "checked_in": "Booked",
+        "completed": "Booked",
         "cancelled": "Cancelled",
-        "no_show": "No-show"
+        "no_show": "Booked"
       },
       "actions": {
-        "checkin": "Check in"
+        "cancel": "Cancel booking"
       },
-      "errors": {
-        "checkinFailed": "Failed to check in"
-      },
-      "searchPlaceholder": "Search by reference, name or email",
+      "searchPlaceholder": "Search by name, email, phone or reference (BK-…)",
       "scan": {
         "placeholder": "Scan or type booking code (BK-…)",
         "action": "Check in",
@@ -1467,6 +1460,64 @@
       "views": {
         "desk": "Today's check-in",
         "all": "All bookings"
+      },
+      "filters": {
+        "all": "All",
+        "today": "Today",
+        "to_pay": "To pay",
+        "unclosed": "Not closed"
+      },
+      "channels": {
+        "manual": "Manual"
+      },
+      "saleType": {
+        "single": "Session",
+        "trial": "Trial",
+        "pack": "Pack"
+      },
+      "payment": {
+        "to_pay": "To pay",
+        "paid": "Paid",
+        "covered_by_pack": "Pack",
+        "voided": "Payment voided"
+      },
+      "attendance": {
+        "present": "Present",
+        "absent": "Absent",
+        "unmarked": "Not marked"
+      },
+      "manual": {
+        "action": "Manual booking",
+        "title": "Manual booking",
+        "subtitle": "Book a session for a client (phone, front desk…)",
+        "session": "Session",
+        "chooseSession": "Choose a session",
+        "free": "{n, plural, =0 {full} one {# spot} other {# spots}}",
+        "name": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "notes": "Note (optional)",
+        "hint": "The client gets the confirmation email with the amount to pay at the studio.",
+        "save": "Book",
+        "saving": "Booking…",
+        "cancel": "Cancel",
+        "errors": {
+          "DUPLICATE_BOOKING": "This client already booked this session.",
+          "OVERLAPPING_BOOKING": "This client already has a booking at the same time.",
+          "SESSION_FULL": "This session is full.",
+          "SESSION_CANCELLED": "This session is cancelled.",
+          "NO_DIRECT_CHANNEL": "The studio has no active booking page.",
+          "BOOKING_NOT_CANCELLABLE": "Only an upcoming, unmarked booking can be cancelled."
+        }
+      },
+      "cancel": {
+        "title": "Cancel booking",
+        "prompt": "Cancel this booking on behalf of the studio?",
+        "seat": "The spot is freed.",
+        "packReturned": "The pack session goes back to the client.",
+        "paidCredit": "The already-paid session becomes a 1-session pack for the client.",
+        "reason": "Reason (optional)",
+        "confirm": "Cancel booking"
       }
     },
     "customers": {
