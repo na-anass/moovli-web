@@ -210,11 +210,11 @@
     },
     "bookingPolicies": {
       "term": "Politiques de réservation",
-      "tip": "Vos règles d'annulation, de frais de retard et de délai de réservation."
+      "tip": "Vos délais d’annulation et de réservation, et le nombre de réservations à venir autorisé par client."
     },
     "freeCancellationWindow": {
       "term": "Fenêtre d'annulation gratuite",
-      "tip": "Le délai avant une séance en dessous duquel l'annulation n'est plus remboursée intégralement."
+      "tip": "Jusqu’à ce délai avant la séance, l’annulation est gratuite. Après, elle est tardive : la séance du pack est consommée."
     },
     "moovliProSubscription": {
       "term": "Abonnement Moovli Pro",
@@ -2016,16 +2016,21 @@
     },
     "policies": {
       "title": "Règles de réservation",
-      "description": "Les règles de réservation appliquées par la plateforme sur tous les canaux du studio.",
+      "description": "Les règles de réservation de votre studio, appliquées sur votre page de réservation.",
       "noStudioAccess": "Aucun accès studio trouvé.",
       "sectionTitle": "Règles de réservation",
       "freeCancellationWindow": "Délai d'annulation gratuite (heures)",
-      "freeCancellationHint": "Les clients qui annulent au moins ce nombre d'heures avant la séance sont intégralement remboursés ; les annulations plus tardives entraînent des frais.",
+      "freeCancellationHint": "Annulation gratuite jusqu’à ce nombre d’heures avant la séance. Plus tard, l’annulation est tardive : la séance du pack est consommée. Sans pack, rien n’est dû.",
       "bookingCutoff": "Clôture des réservations (minutes avant le début)",
       "bookingCutoffHint": "Les nouvelles réservations se ferment ce nombre de minutes avant le début d'une séance. 0 = ouvert jusqu'au début.",
       "savePolicies": "Enregistrer les règles",
       "savingPolicies": "Enregistrement…",
-      "saved": "Enregistré"
+      "saved": "Enregistré",
+      "limitsTitle": "Limites de réservation",
+      "bookingHorizon": "Réservation à l’avance (jours)",
+      "bookingHorizonHint": "Vos clients peuvent réserver jusqu’à ce nombre de jours à l’avance.",
+      "maxOpenBookings": "Réservations à venir sans pack (maximum)",
+      "maxOpenBookingsHint": "Nombre maximum de réservations à venir par client sans pack. Avec un pack, la limite est le nombre de séances restantes. 0 = pas de limite."
     },
     "payouts": {
       "title": "Versements",

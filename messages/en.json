@@ -210,11 +210,11 @@
     },
     "bookingPolicies": {
       "term": "Booking policies",
-      "tip": "Your rules for cancellations, late fees, and booking cutoffs."
+      "tip": "Your cancellation and booking time limits, and how many upcoming bookings each client may hold."
     },
     "freeCancellationWindow": {
       "term": "Free cancellation window",
-      "tip": "The cutoff before a session below which cancellations aren't fully refunded."
+      "tip": "Up to this long before the session, cancelling is free. Later, it is a late cancellation: the pack session is used."
     },
     "moovliProSubscription": {
       "term": "Moovli Pro subscription",
@@ -2016,16 +2016,21 @@
     },
     "policies": {
       "title": "Booking Policies",
-      "description": "Studio-wide booking rules the platform enforces on every channel.",
+      "description": "Your studio’s booking rules, applied on your booking page.",
       "noStudioAccess": "No studio access found.",
       "sectionTitle": "Booking policies",
       "freeCancellationWindow": "Free-cancellation window (hours)",
-      "freeCancellationHint": "Customers who cancel at least this many hours before the session get a full refund; later cancellations incur the late fee.",
+      "freeCancellationHint": "Free cancellation up to this many hours before the session. Later, it is a late cancellation: the pack session is used. Without a pack, nothing is owed.",
       "bookingCutoff": "Booking cutoff (minutes before start)",
       "bookingCutoffHint": "New bookings close this many minutes before a session starts. 0 = open until start.",
       "savePolicies": "Save policies",
       "savingPolicies": "Saving…",
-      "saved": "Saved"
+      "saved": "Saved",
+      "limitsTitle": "Booking limits",
+      "bookingHorizon": "Book ahead (days)",
+      "bookingHorizonHint": "Your clients can book up to this many days ahead.",
+      "maxOpenBookings": "Upcoming bookings without a pack (maximum)",
+      "maxOpenBookingsHint": "Maximum upcoming bookings per client without a pack. With a pack, the limit is the sessions left. 0 = no limit."
     },
     "payouts": {
       "title": "Payouts",
