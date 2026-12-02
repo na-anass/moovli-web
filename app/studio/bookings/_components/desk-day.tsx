@@ -65,6 +65,8 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
   const [collecting, setCollecting] = useState<DeskBooking | null>(null);
   const [choice, setChoice] = useState<{ kind: DeskSaleKind; offerId?: string }>({ kind: "single" });
   const [method, setMethod] = useState<DeskPaymentMethod>("cash");
+  // Counter discount (V2-10): amount or %, reason required.
+  const [discount, setDiscount] = useState({ on: false, type: "percent" as "percent" | "amount", value: "", reason: "" });
   const [closing, setClosing] = useState(false);
 
   const load = useCallback(
@@ -155,6 +157,14 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
   }, [collecting, selected, offers, t]);
 
   const chosen = collectOptions.find((o) => o.kind === choice.kind && o.offerId === choice.offerId);
+  const discountValue = discount.on ? Math.max(0, Number(discount.value) || 0) : 0;
+  const discountMad = chosen
+    ? discount.type === "percent"
+      ? Math.round(chosen.price * Math.min(discountValue, 100)) / 100
+      : Math.min(discountValue, chosen.price)
+    : 0;
+  const toPay = chosen ? Math.max(0, chosen.price - discountMad) : 0;
+  const discountInvalid = discount.on && discountValue > 0 && !discount.reason.trim();
 
   const paymentChip = (b: DeskBooking) => {
     if (b.payment_status === "covered_by_pack") {
@@ -359,6 +369,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                                 setCollecting(b);
                                 setChoice({ kind: "single" });
                                 setMethod("cash");
+                                setDiscount({ on: false, type: "percent", value: "", reason: "" });
                               }}
                             >
                               <WalletIcon className="size-3.5 mr-1" />
@@ -391,7 +402,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
               {t("cancel")}
             </Button>
             <Button
-              disabled={!chosen || busy === "collect"}
+              disabled={!chosen || busy === "collect" || discountInvalid}
               onClick={async () => {
                 if (!collecting || !chosen) return;
                 const ok = await run("collect", () =>
@@ -399,12 +410,16 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                     kind: chosen.kind,
                     offer_id: chosen.offerId,
                     method,
+                    discount:
+                      discountMad > 0
+                        ? { type: discount.type, value: discountValue, reason: discount.reason.trim() }
+                        : null,
                   }),
                 );
                 if (ok) setCollecting(null);
               }}
             >
-              {chosen ? t("collect.confirm", { amount: money(chosen.price) }) : t("collect.confirmEmpty")}
+              {chosen ? t("collect.confirm", { amount: money(toPay) }) : t("collect.confirmEmpty")}
             </Button>
           </>
         }
@@ -449,6 +464,54 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                 </button>
               ))}
             </div>
+          </div>
+          {/* Counter discount (V2-10) */}
+          <div className="space-y-2 rounded-lg border p-3">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={discount.on}
+                onChange={(e) => setDiscount({ ...discount, on: e.target.checked })}
+              />
+              {t("collect.discount")}
+            </label>
+            {discount.on && (
+              <div className="space-y-2">
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    value={discount.value}
+                    onChange={(e) => setDiscount({ ...discount, value: e.target.value })}
+                    className="w-28 rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+                  />
+                  <select
+                    value={discount.type}
+                    onChange={(e) => setDiscount({ ...discount, type: e.target.value as "percent" | "amount" })}
+                    className="rounded-md border border-input bg-background px-2 py-1.5 text-sm"
+                  >
+                    <option value="percent">%</option>
+                    <option value="amount">{currency}</option>
+                  </select>
+                </div>
+                <input
+                  value={discount.reason}
+                  placeholder={t("collect.discountReason")}
+                  onChange={(e) => setDiscount({ ...discount, reason: e.target.value })}
+                  className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm"
+                />
+                {chosen && discountMad > 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("collect.discountSummary", {
+                      catalog: money(chosen.price),
+                      discount: money(discountMad),
+                      total: money(toPay),
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <p className="text-xs text-muted-foreground">{t("collect.receiptHint")}</p>
           {error && collecting && (
