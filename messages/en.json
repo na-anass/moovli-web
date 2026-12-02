@@ -1463,6 +1463,10 @@
           "CHECKIN_SESSION_ENDED": "This session has already ended.",
           "generic": "Could not check in. Please try again."
         }
+      },
+      "views": {
+        "desk": "Today's check-in",
+        "all": "All bookings"
       }
     },
     "customers": {
@@ -1945,6 +1949,67 @@
         "serviceInTrial": "One of these services already has an active trial. Turn it off or remove this service.",
         "hasSales": "This offer has been sold. Turn it off instead of deleting it.",
         "trialNeedsServices": "Choose at least one service."
+      }
+    },
+    "desk": {
+      "today": "Today",
+      "prevDay": "Previous day",
+      "nextDay": "Next day",
+      "noSessions": "No sessions that day.",
+      "noParticipants": "No participants in this session.",
+      "closed": "Closed",
+      "sessionStats": "{booked}/{capacity} booked · {present} present",
+      "toPayCount": "{n} to pay",
+      "cancel": "Cancel",
+      "methods": {
+        "cash": "Cash",
+        "card_tpe": "Card (POS)",
+        "transfer": "Transfer"
+      },
+      "chips": {
+        "toPay": "To pay · {amount}",
+        "paid": "Paid · {method}",
+        "pack": "Pack",
+        "packBalance": "Pack · {remaining}/{total}",
+        "hasPack": "Has a pack: {remaining}/{total} sessions",
+        "present": "Present",
+        "absent": "Absent"
+      },
+      "actions": {
+        "present": "Present",
+        "absent": "Absent",
+        "reset": "Correct",
+        "usePack": "Use their pack",
+        "collect": "Take payment"
+      },
+      "collect": {
+        "title": "Take payment",
+        "what": "What the client buys",
+        "single": "Single session",
+        "trialHint": "Once per client",
+        "packHint": "{n} sessions, this one included",
+        "how": "Payment method",
+        "confirm": "Take {amount}",
+        "confirmEmpty": "Choose an offer",
+        "receiptHint": "A receipt is emailed to the client."
+      },
+      "close": {
+        "action": "Close session",
+        "title": "Close session",
+        "withUnmarked": "{n, plural, one {# participant is not marked yet and will be marked absent.} other {# participants are not marked yet and will be marked absent.}}",
+        "allMarked": "Every participant is marked.",
+        "hint": "An absence uses a pack session. Remaining payments stay \"to pay\". You can still correct after closing.",
+        "confirm": "Close"
+      },
+      "errors": {
+        "CHECKIN_TOO_EARLY": "Check-in opens 1 hour before the session starts.",
+        "CHECKIN_SESSION_ENDED": "The session has ended.",
+        "SESSION_NOT_STARTED": "The session has not started yet.",
+        "ALREADY_SETTLED": "This booking is already settled.",
+        "TRIAL_ALREADY_USED": "This client has already used their trial session.",
+        "TRIAL_NOT_FOR_SERVICE": "This trial does not apply to this service.",
+        "NO_USABLE_PACK": "This client has no usable pack for this session.",
+        "BOOKING_NOT_ACTIVE": "This booking is no longer active."
       }
     }
   },

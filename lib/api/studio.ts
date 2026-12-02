@@ -146,6 +146,49 @@ export interface DashboardUpcomingSession {
   provider: { id: string; name: string } | null;
 }
 
+// Desk (V2-08)
+export type DeskAttendance = "unmarked" | "present" | "absent";
+export type DeskPaymentStatus = "to_pay" | "paid" | "covered_by_pack" | "voided";
+export type DeskSaleKind = "single" | "trial" | "pack";
+export type DeskPaymentMethod = "cash" | "card_tpe" | "transfer";
+
+export interface DeskPack {
+  pack_id: string;
+  label: string;
+  sessions_total: number;
+  remaining: number;
+  expires_at: string | null;
+}
+
+export interface DeskBooking {
+  id: string;
+  status: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  reference: string | null;
+  channel_type: string | null;
+  price_mad: number;
+  payment_status: DeskPaymentStatus | null;
+  attendance_status: DeskAttendance;
+  sale_type: DeskSaleKind | null;
+  sale: { amount_mad: number; payment_method: DeskPaymentMethod; label: string } | null;
+  customer_pack_id: string | null;
+  entity_customer_id: string | null;
+  packs: DeskPack[];
+}
+
+export interface DeskSession {
+  id: string;
+  start_time: string;
+  end_time: string;
+  capacity: number;
+  closed_at: string | null;
+  service: { id: string; name: string } | null;
+  provider: { name: string } | null;
+  bookings: DeskBooking[];
+}
+
 export type StudioOfferKind = "trial" | "pack";
 
 /** A trial (one session, linked to services) or a pack (N sessions, every service). */
@@ -345,6 +388,38 @@ export const studioApi = {
     apiClient<{ success: boolean }>(`/api/studio/${entityId}/services/${serviceId}`, {
       method: "DELETE",
     }),
+
+  // Desk (V2-08) — day view, attendance, payment at the desk, close session.
+  getDeskDay: (entityId: string, date: string) =>
+    apiClient<{ success: boolean; data: DeskSession[] }>(`/api/studio/${entityId}/desk/day?date=${date}`),
+
+  setAttendance: (entityId: string, bookingId: string, value: DeskAttendance) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/bookings/${bookingId}/attendance`, {
+      method: "POST",
+      body: JSON.stringify({ value }),
+    }),
+
+  collectPayment: (
+    entityId: string,
+    bookingId: string,
+    data: { kind: DeskSaleKind; offer_id?: string; method: DeskPaymentMethod },
+  ) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/bookings/${bookingId}/collect`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  usePack: (entityId: string, bookingId: string, packId?: string) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/bookings/${bookingId}/use-pack`, {
+      method: "POST",
+      body: JSON.stringify(packId ? { pack_id: packId } : {}),
+    }),
+
+  closeSession: (entityId: string, sessionId: string, markRemainingAbsent: boolean) =>
+    apiClient<{ success: boolean; data: { closed: boolean; marked_absent: number } }>(
+      `/api/studio/${entityId}/sessions/${sessionId}/close`,
+      { method: "POST", body: JSON.stringify({ mark_remaining_absent: markRemainingAbsent }) },
+    ),
 
   // Offers — trials (linked to services) and session packs (all services).
   getOffers: (entityId: string, all?: boolean) =>

@@ -15,6 +15,7 @@ import {
   ShoppingBagIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { DeskDay } from "./_components/desk-day";
 
 const CHECKIN_OPENS_BEFORE_MS = 60 * 60 * 1000;
 
@@ -55,6 +56,7 @@ export default function StudioBookingsPage() {
     allows("direct_hosted") || allows("direct_link") || allows("direct_embed");
   const formatPrice = (n: number | null) => (n != null ? formatMoneyWhole(n, currency) : "—");
 
+  const [view, setView] = useState<"desk" | "all">("desk");
   const [tab, setTab] = useState<FilterTab>("all");
   const [bookings, setBookings] = useState<StudioBookingRow[]>([]);
   const [total, setTotal] = useState(0);
@@ -290,6 +292,25 @@ export default function StudioBookingsPage() {
         )}
       </div>
 
+      {/* View: desk day (V2-08) or the full list */}
+      <div className="inline-flex rounded-lg border p-0.5">
+        {(["desk", "all"] as const).map((v) => (
+          <button
+            key={v}
+            onClick={() => setView(v)}
+            className={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+              view === v ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {v === "desk" ? t("bookings.views.desk") : t("bookings.views.all")}
+          </button>
+        ))}
+      </div>
+
+      {view === "desk" ? (
+        <DeskDay entityId={entityId} currency={currency} />
+      ) : (
+      <>
       {/* Tab chips */}
       <div className="flex flex-wrap gap-2">
         {([
@@ -334,6 +355,8 @@ export default function StudioBookingsPage() {
         rowActions={rowActions}
         isLoading={loading}
       />
+      </>
+      )}
     </BaseLayout>
   );
 }
