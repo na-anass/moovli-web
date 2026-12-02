@@ -662,6 +662,10 @@ export interface EntityPolicies {
   cancellation_free_hours: number;
   /** Bookings close this many minutes before start (0 = no cutoff). */
   booking_cutoff_minutes: number;
+  /** Customers can book at most this many days ahead (direct channels). */
+  booking_horizon_days: number;
+  /** Max upcoming bookings per customer without a pack (0 = no limit). */
+  max_open_bookings: number;
 }
 
 export interface ChannelPrefs {

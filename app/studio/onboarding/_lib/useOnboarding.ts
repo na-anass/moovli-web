@@ -85,6 +85,8 @@ const EMPTY_PROFILE: ProfileState = {
 const DEFAULT_POLICIES: EntityPolicies = {
   cancellation_free_hours: 24,
   booking_cutoff_minutes: 120,
+  booking_horizon_days: 30,
+  max_open_bookings: 3,
 };
 
 export interface OnboardingData {
@@ -217,6 +219,8 @@ export function useOnboarding(entityId: string, currency: string): OnboardingDat
       }
       if (policiesRes.status === "fulfilled" && policiesRes.value.data) {
         setPoliciesState({
+          ...DEFAULT_POLICIES,
+          ...policiesRes.value.data,
           cancellation_free_hours:
             policiesRes.value.data.cancellation_free_hours ??
             DEFAULT_POLICIES.cancellation_free_hours,
