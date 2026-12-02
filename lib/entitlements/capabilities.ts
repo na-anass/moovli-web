@@ -40,7 +40,8 @@ export interface PlanCapability {
   sort_order: number;
 }
 
-export type CapabilitySource = "plan" | "override" | "default";
+/** "platform" = switched off for every studio by a launch switch (API MARKETPLACE_ENABLED). */
+export type CapabilitySource = "plan" | "override" | "default" | "platform";
 
 /** What the API resolves for the active studio. */
 export interface ResolvedEntitlements {
@@ -60,7 +61,9 @@ export type CapabilityAccess =
   | "allowed"
   | "not_in_plan"
   | "limit_reached"
-  | "no_subscription";
+  | "no_subscription"
+  /** Not launched yet for anyone (platform switch) — no upgrade can unlock it. */
+  | "coming_soon";
 
 import type { ChannelType } from "@/lib/api/entityPlans";
 

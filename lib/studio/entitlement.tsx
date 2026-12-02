@@ -33,7 +33,7 @@ import {
  * The backend only resolves `plan` when a subscription is active/trialing, so a null
  * plan is unambiguously "no_subscription" (matches billing's "No active plan").
  */
-export type ChannelAccess = "allowed" | "not_in_plan" | "no_subscription";
+export type ChannelAccess = "allowed" | "not_in_plan" | "no_subscription" | "coming_soon";
 
 interface EntitlementValue {
   loading: boolean;
@@ -153,6 +153,8 @@ export function EntitlementProvider({ children }: { children: ReactNode }) {
     };
 
     const access = (key: CapabilityKey): CapabilityAccess => {
+      // A platform switch beats every plan: say "coming soon", never "upgrade".
+      if (entitlements?.source?.[key] === "platform" && !can(key)) return "coming_soon";
       const hasPlan = entitlements?.hasActivePlan ?? !!plan;
       if (!hasPlan) return "no_subscription";
       const cap = limit(key);

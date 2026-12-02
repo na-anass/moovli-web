@@ -69,7 +69,8 @@
       "billing": "Facturation",
       "docs": "Docs",
       "onboarding": "Intégration"
-    }
+    },
+    "statusSoon": "Bientôt"
   },
   "account": {
     "title": "Mon compte",
@@ -1061,7 +1062,7 @@
       "saveChanges": "Enregistrer les modifications"
     },
     "marketplace": {
-      "subtitle": "Vos séances visibles dans l'application mobile Moovli.",
+      "subtitle": "Bientôt disponible : vos séances visibles par les utilisateurs Moovli.",
       "active": "Actif",
       "off": "Désactivé",
       "toggleAria": "Activer/désactiver la mise en ligne sur la Marketplace",
@@ -1122,6 +1123,12 @@
           "q": "Combien vais-je gagner ?",
           "a": "Vous recevez toujours votre net — votre prix de vente moins votre remise — quel que soit le prix auquel Moovli le vend. La remise couvre l'acquisition de clients, le traitement des paiements et la découverte."
         }
+      },
+      "comingSoon": {
+        "title": "La Marketplace arrive bientôt",
+        "body": "Bientôt, vos séances pourront aussi être réservées par les utilisateurs de l’application Moovli. En attendant, vos clients réservent sur votre page de réservation.",
+        "cta": "Voir ma page de réservation",
+        "badge": "Bientôt disponible"
       }
     },
     "billing": {
@@ -1171,7 +1178,10 @@
         "limitReachedTitle": "Vous avez atteint votre limite de {feature}",
         "limitReachedBody": "Votre formule en inclut {limit} au maximum. Passez à une formule supérieure pour en avoir plus.",
         "planRequiredShort": "Formule supérieure requise",
-        "meter": "{used} sur {limit} {feature}"
+        "meter": "{used} sur {limit} {feature}",
+        "comingSoonTitle": "{feature} arrive bientôt",
+        "comingSoonBody": "{feature} n’est pas encore ouvert. Nous vous préviendrons dès son lancement.",
+        "comingSoonShort": "Bientôt"
       },
       "free": "Gratuit",
       "planCopy": {

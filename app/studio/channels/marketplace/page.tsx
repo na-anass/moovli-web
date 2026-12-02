@@ -16,6 +16,7 @@ import { useEntitlement } from "@/lib/studio/entitlement";
 import {
   ArrowRightIcon,
   CheckIcon,
+  ClockIcon,
   CoinsIcon,
   InfoIcon,
   LockIcon,
@@ -146,6 +147,44 @@ export default function StudioChannelMarketplacePage() {
   }
 
   const access = channelAccess("marketplace");
+
+  // v2.0.0 launches without the marketplace (API MARKETPLACE_ENABLED=false):
+  // a plain "coming soon" page, no upgrade path, no settings.
+  if (access === "coming_soon") {
+    return (
+      <BaseLayout
+        icon={ShoppingBagIcon}
+        iconAccent="violet"
+        title="Marketplace"
+        subtitle={t("subtitle")}
+        maxWidth="xl"
+        action={
+          <Badge variant="outline" className="text-muted-foreground">
+            <ClockIcon className="size-2.5 mr-1" /> {t("comingSoon.badge")}
+          </Badge>
+        }
+      >
+        <section className="rounded-xl border bg-muted/40 p-6">
+          <div className="flex items-start gap-3">
+            <div className="flex size-9 items-center justify-center rounded-lg bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300">
+              <ShoppingBagIcon className="size-4" />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-sm">{t("comingSoon.title")}</h3>
+              <p className="text-sm text-muted-foreground mt-1">{t("comingSoon.body")}</p>
+              <Button asChild size="sm" variant="outline" className="mt-4">
+                <Link href="/studio/channels/direct">
+                  {t("comingSoon.cta")}
+                  <ArrowRightIcon className="size-3.5 ml-1.5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+      </BaseLayout>
+    );
+  }
+
   const planAllows = access === "allowed";
   const marketplaceOn = !!prefs?.marketplace_enabled;
   const isLive = planAllows && marketplaceOn;

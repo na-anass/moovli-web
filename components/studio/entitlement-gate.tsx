@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { useTranslations } from "next-intl";
-import { LockIcon, TrendingUpIcon } from "lucide-react";
+import { ClockIcon, LockIcon, TrendingUpIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEntitlement } from "@/lib/studio/entitlement";
 import { isEntitlementError } from "@/lib/api/client";
@@ -36,6 +36,21 @@ export function UpgradeCta({
   const t = useTranslations("studioChannels.billing.gate");
   const { capabilityLabel, plan } = useEntitlement();
   const feature = capabilityLabel(capability);
+
+  // Not launched for anyone: a neutral notice, never an upgrade button.
+  if (reason === "coming_soon") {
+    return (
+      <div className={`rounded-xl border bg-muted/40 p-5 ${className ?? ""}`}>
+        <div className="flex items-start gap-3">
+          <ClockIcon className="size-5 shrink-0 text-muted-foreground" />
+          <div className="min-w-0">
+            <p className="font-semibold">{t("comingSoonTitle", { feature })}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("comingSoonBody", { feature })}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const body =
     reason === "no_subscription"
@@ -70,7 +85,17 @@ export function UpgradeCta({
 export function UpgradeBadge({ capability }: { capability: CapabilityKey }) {
   const t = useTranslations("studioChannels.billing.gate");
   const { access } = useEntitlement();
-  if (access(capability) === "allowed") return null;
+  const state = access(capability);
+  if (state === "allowed") return null;
+
+  if (state === "coming_soon") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
+        <ClockIcon className="size-3" />
+        {t("comingSoonShort")}
+      </span>
+    );
+  }
 
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200">
