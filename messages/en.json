@@ -1522,28 +1522,58 @@
     },
     "customers": {
       "title": "Customers",
-      "subtitle": "Everyone who has booked a session with you. {total} total.",
-      "searchPlaceholder": "Search by name or email...",
-      "allSources": "All sources",
+      "subtitle": "Everyone who booked or bought from you. {total} in total.",
+      "searchPlaceholder": "Search by name, email or phone...",
       "viewCustomer": "View customer",
-      "account": "Account",
-      "guest": "Guest",
       "noAccess": "No studio access found.",
-      "totalCount": "{count} total",
+      "trialUsed": "Trial already used",
+      "packsCount": "{count, plural, one {# pack} other {# packs}}",
+      "bookingsCount": "{count, plural, one {of # booking} other {of # bookings}}",
+      "noExpiry": "No expiry",
+      "openExisting": "Open their profile",
+      "cancel": "Cancel",
+      "saving": "Saving...",
+      "filters": {
+        "all": "All",
+        "active_pack": "Active pack",
+        "expiring": "Expires this week",
+        "balance_due": "Balance due"
+      },
       "columns": {
         "name": "Name",
         "contact": "Contact",
-        "source": "Source",
-        "bookings": "Bookings",
-        "lifetimeValue": "Lifetime value",
-        "lastBooking": "Last booking",
-        "accountType": "Type"
+        "sessionsLeft": "Sessions left",
+        "packExpiry": "Pack expiry",
+        "balanceDue": "Balance due",
+        "attendance": "Attended",
+        "lifetimeValue": "Total paid",
+        "lastBooking": "Last booking"
       },
-      "source": {
-        "marketplace": "Marketplace",
-        "direct": "Direct",
-        "manual": "Manual",
-        "unknown": "—"
+      "new": {
+        "action": "New customer",
+        "title": "New customer",
+        "subtitle": "Add a walk-in customer or someone who was a customer before Moovli.",
+        "name": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "notes": "Notes (optional)",
+        "trialUsed": "Trial already used",
+        "trialUsedHint": "Tick if this customer already had their trial with you: the trial won't be offered again.",
+        "withSale": "Sell a pack now",
+        "save": "Add customer",
+        "saveWithSale": "Add and collect {amount}"
+      },
+      "sale": {
+        "action": "Add a sale",
+        "title": "Add a sale",
+        "confirm": "Collect {amount}",
+        "confirmEmpty": "Choose a pack"
+      },
+      "errors": {
+        "CUSTOMER_EXISTS": "A customer with this email already exists.",
+        "OFFER_INVALID": "This pack is no longer available.",
+        "DISCOUNT_REASON_REQUIRED": "Enter a reason for the discount.",
+        "CUSTOMER_NOT_FOUND": "Customer not found."
       }
     },
     "docs": {
@@ -2064,6 +2094,12 @@
         "TRIAL_NOT_FOR_SERVICE": "This trial does not apply to this service.",
         "NO_USABLE_PACK": "This client has no usable pack for this session.",
         "BOOKING_NOT_ACTIVE": "This booking is no longer active."
+      },
+      "sale": {
+        "noPacks": "No active pack. Create one in Services › Offers and prices.",
+        "packHint": "{n} sessions, valid {days} days",
+        "packHintNoExpiry": "{n} sessions, no expiry",
+        "futureHint": "The pack will be used for the customer's next bookings."
       }
     }
   },
