@@ -1522,28 +1522,58 @@
     },
     "customers": {
       "title": "Clients",
-      "subtitle": "Toutes les personnes ayant réservé une séance chez vous. {total} au total.",
-      "searchPlaceholder": "Rechercher par nom ou e-mail...",
-      "allSources": "Toutes les sources",
+      "subtitle": "Toutes les personnes ayant réservé ou acheté chez vous. {total} au total.",
+      "searchPlaceholder": "Rechercher par nom, e-mail ou téléphone...",
       "viewCustomer": "Voir le client",
-      "account": "Compte",
-      "guest": "Invité",
       "noAccess": "Aucun accès studio trouvé.",
-      "totalCount": "{count} au total",
+      "trialUsed": "Essai déjà utilisé",
+      "packsCount": "{count, plural, one {# pack} other {# packs}}",
+      "bookingsCount": "{count, plural, one {sur # réservation} other {sur # réservations}}",
+      "noExpiry": "Sans expiration",
+      "openExisting": "Ouvrir la fiche",
+      "cancel": "Annuler",
+      "saving": "Enregistrement...",
+      "filters": {
+        "all": "Tous",
+        "active_pack": "Pack actif",
+        "expiring": "Expire cette semaine",
+        "balance_due": "Solde dû"
+      },
       "columns": {
         "name": "Nom",
         "contact": "Contact",
-        "source": "Source",
-        "bookings": "Réservations",
-        "lifetimeValue": "Valeur vie client",
-        "lastBooking": "Dernière réservation",
-        "accountType": "Type de compte"
+        "sessionsLeft": "Séances restantes",
+        "packExpiry": "Expiration du pack",
+        "balanceDue": "Solde dû",
+        "attendance": "Présences",
+        "lifetimeValue": "Total payé",
+        "lastBooking": "Dernière réservation"
       },
-      "source": {
-        "marketplace": "Marketplace",
-        "direct": "Direct",
-        "manual": "Manuel",
-        "unknown": "—"
+      "new": {
+        "action": "Nouveau client",
+        "title": "Nouveau client",
+        "subtitle": "Ajoutez un client venu au comptoir ou déjà client avant Moovli.",
+        "name": "Nom complet",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "notes": "Notes (facultatif)",
+        "trialUsed": "Essai déjà utilisé",
+        "trialUsedHint": "Cochez si ce client a déjà fait sa séance d'essai chez vous : l'essai ne lui sera plus proposé.",
+        "withSale": "Vendre un pack maintenant",
+        "save": "Ajouter le client",
+        "saveWithSale": "Ajouter et encaisser {amount}"
+      },
+      "sale": {
+        "action": "Ajouter une vente",
+        "title": "Ajouter une vente",
+        "confirm": "Encaisser {amount}",
+        "confirmEmpty": "Choisissez un pack"
+      },
+      "errors": {
+        "CUSTOMER_EXISTS": "Un client avec cet e-mail existe déjà.",
+        "OFFER_INVALID": "Ce pack n'est plus disponible.",
+        "DISCOUNT_REASON_REQUIRED": "Indiquez le motif de la remise.",
+        "CUSTOMER_NOT_FOUND": "Client introuvable."
       }
     },
     "docs": {
@@ -2064,6 +2094,12 @@
         "TRIAL_NOT_FOR_SERVICE": "Cette séance d'essai ne s'applique pas à ce service.",
         "NO_USABLE_PACK": "Ce client n'a pas de pack utilisable pour cette séance.",
         "BOOKING_NOT_ACTIVE": "Cette réservation n'est plus active."
+      },
+      "sale": {
+        "noPacks": "Aucun pack actif. Créez-en un dans Services › Offres et tarifs.",
+        "packHint": "{n} séances, valable {days} jours",
+        "packHintNoExpiry": "{n} séances, sans expiration",
+        "futureHint": "Le pack servira pour les prochaines réservations du client."
       }
     }
   },

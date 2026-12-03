@@ -608,7 +608,8 @@ export const studioApi = {
       search?: string;
       channelId?: string;
       acquisitionSource?: string;
-      sortBy?: "last_booking_at" | "lifetime_value_mad" | "total_bookings" | "created_at";
+      filter?: CustomerListFilter;
+      sortBy?: "last_booking_at" | "lifetime_value_mad" | "total_bookings" | "created_at" | "name";
       sortOrder?: "asc" | "desc";
       limit?: number;
       offset?: number;
@@ -618,6 +619,7 @@ export const studioApi = {
     if (params?.search) q.set("search", params.search);
     if (params?.channelId) q.set("channelId", params.channelId);
     if (params?.acquisitionSource) q.set("acquisitionSource", params.acquisitionSource);
+    if (params?.filter) q.set("filter", params.filter);
     if (params?.sortBy) q.set("sortBy", params.sortBy);
     if (params?.sortOrder) q.set("sortOrder", params.sortOrder);
     if (params?.limit != null) q.set("limit", String(params.limit));
@@ -635,11 +637,35 @@ export const studioApi = {
   updateCustomer: (
     entityId: string,
     customerId: string,
-    update: { notes?: string | null; tags?: string[]; marketing_email_consent?: boolean },
+    update: { notes?: string | null; tags?: string[]; marketing_email_consent?: boolean; trial_used?: boolean },
   ) =>
     apiClient<{ success: boolean; data: EntityCustomer }>(
       `/api/studio/${entityId}/customers/${customerId}`,
       { method: "PATCH", body: JSON.stringify(update) },
+    ),
+
+  /** V2-11 — "Nouveau client", optionally with a pack sold right away. */
+  createCustomer: (
+    entityId: string,
+    data: {
+      name: string;
+      email: string;
+      phone: string;
+      notes?: string | null;
+      trial_used?: boolean;
+      sale?: CounterSaleInput | null;
+    },
+  ) =>
+    apiClient<{ success: boolean; data: { customer: EntityCustomer; sale: CounterSaleResult | null } }>(
+      `/api/studio/${entityId}/customers`,
+      { method: "POST", body: JSON.stringify(data) },
+    ),
+
+  /** V2-11 — "Ajouter une vente": a pack sold at the counter, no booking. */
+  sellToCustomer: (entityId: string, customerId: string, data: CounterSaleInput) =>
+    apiClient<{ success: boolean; data: CounterSaleResult }>(
+      `/api/studio/${entityId}/customers/${customerId}/sales`,
+      { method: "POST", body: JSON.stringify(data) },
     ),
 
   // ==========================================================================
@@ -844,6 +870,27 @@ export interface EntityCustomer {
   notes: string | null;
   tags: string[];
   marketing_email_consent: boolean;
+  trial_used: boolean;
   created_at: string;
   updated_at: string;
+  // From the entity_customer_overview view (V2-11)
+  sessions_remaining: number;
+  active_packs: number;
+  pack_expires_at: string | null;
+  balance_due_mad: number;
+  unpaid_bookings: number;
+}
+
+export type CustomerListFilter = "active_pack" | "expiring" | "balance_due";
+
+export interface CounterSaleInput {
+  offer_id: string;
+  method: DeskPaymentMethod;
+  discount?: { type: "amount" | "percent"; value: number; reason: string } | null;
+}
+
+export interface CounterSaleResult {
+  sale_id: string;
+  pack_id: string | null;
+  amount_mad: number;
 }
