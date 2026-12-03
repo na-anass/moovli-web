@@ -68,7 +68,8 @@
       "customers": "Customers",
       "billing": "Billing",
       "docs": "Docs",
-      "onboarding": "Onboarding"
+      "onboarding": "Onboarding",
+      "detail": "Details"
     },
     "statusSoon": "Soon"
   },
@@ -2100,6 +2101,122 @@
         "packHint": "{n} sessions, valid {days} days",
         "packHintNoExpiry": "{n} sessions, no expiry",
         "futureHint": "The pack will be used for the customer's next bookings."
+      }
+    },
+    "customerPage": {
+      "back": "Customers",
+      "loading": "Loading...",
+      "notFound": "Customer not found",
+      "noAccess": "No studio access found.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "lateCancel": "Late cancellation",
+      "emptySessions": "No bookings yet.",
+      "emptyPurchases": "No purchases yet.",
+      "discountLine": "Catalogue price {catalog}, discount {discount} ({reason})",
+      "voidedLine": "Voided on {date}: {reason}",
+      "tabs": {
+        "sessions": "Sessions ({count})",
+        "purchases": "Purchases ({count})"
+      },
+      "summary": {
+        "sessionsLeft": "Sessions left",
+        "balanceDue": "Balance due",
+        "totalPaid": "Total paid",
+        "attendance": "Attended",
+        "attendanceValue": "{present} of {booked}",
+        "trial": "Trial session",
+        "trialUsed": "Already used",
+        "trialAvailable": "Available"
+      },
+      "packs": {
+        "title": "Packs",
+        "activeCount": "{count, plural, =0 {(none active)} one {(# active)} other {(# active)}}",
+        "none": "No packs. Use “Add a sale” to sell one.",
+        "bought": "Bought {date}",
+        "expires": "expires {date}",
+        "noExpiry": "no expiry",
+        "used": "{n} used",
+        "history": "History ({count})",
+        "adjust": "Edit",
+        "status": {
+          "active": "Active",
+          "exhausted": "Used up",
+          "expired": "Expired",
+          "voided": "Voided"
+        },
+        "entry": {
+          "purchase": "Purchase",
+          "consume": "Session used",
+          "return": "Session returned",
+          "adjust": "Correction",
+          "void": "Payment voided"
+        }
+      },
+      "edit": {
+        "action": "Edit",
+        "title": "Edit customer",
+        "name": "Full name",
+        "email": "Email",
+        "phone": "Phone",
+        "notes": "Notes",
+        "trialUsed": "Trial already used"
+      },
+      "sale": {
+        "action": "Add a sale",
+        "confirm": "Collect {amount}",
+        "confirmEmpty": "Choose a pack"
+      },
+      "adjust": {
+        "title": "Edit pack",
+        "left": "{n} session(s) left",
+        "sessions": "Sessions",
+        "after": "After correction: {n}",
+        "expiry": "Expiry date",
+        "noExpiry": "No expiry",
+        "reason": "Reason (required)",
+        "hint": "The correction is kept in the pack history."
+      },
+      "void": {
+        "action": "Void payment",
+        "title": "Void payment",
+        "badge": "Voided",
+        "reason": "Reason",
+        "note": "Comment (optional)",
+        "noteRequired": "Comment (required)",
+        "confirm": "Void payment",
+        "reasons": {
+          "entry_error": "Entry error",
+          "wrong_customer": "Wrong customer",
+          "wrong_amount_or_method": "Wrong amount or payment method",
+          "duplicate": "Duplicate payment",
+          "other": "Other"
+        },
+        "effectPack": "The pack is voided: its remaining sessions are removed and the bookings it covered go back to “Payment voided”. Attendance doesn't change. Any refund happens outside the app.",
+        "effectSingle": "The booking goes back to “Payment voided” and can be collected again. Attendance doesn't change."
+      },
+      "duplicates": {
+        "title": "Possible duplicate:",
+        "text": "{name} ({email}) has the same phone {phone}.",
+        "view": "View",
+        "merge": "Merge here",
+        "dismiss": "Not a duplicate"
+      },
+      "merge": {
+        "title": "Merge customers",
+        "text": "The bookings, purchases and packs of {source} will move to {target}. {source}'s profile will be deleted and the email kept is {email}.",
+        "hint": "This can't be undone.",
+        "confirm": "Merge"
+      },
+      "errors": {
+        "CUSTOMER_EXISTS": "Another customer already uses this email.",
+        "PACK_NEGATIVE": "A pack can't go below 0 sessions.",
+        "PACK_VOIDED": "This pack was voided.",
+        "NOTHING_TO_CHANGE": "Nothing to change.",
+        "NOTE_REQUIRED": "Add a comment for “Other”.",
+        "SALE_ALREADY_VOIDED": "This payment is already voided.",
+        "OFFER_INVALID": "This pack is no longer available.",
+        "DISCOUNT_REASON_REQUIRED": "Enter a reason for the discount."
       }
     }
   },

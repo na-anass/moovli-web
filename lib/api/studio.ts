@@ -661,6 +661,51 @@ export const studioApi = {
       { method: "POST", body: JSON.stringify(data) },
     ),
 
+  /** V2-12 — Fiche client. */
+  getCustomerProfile: (entityId: string, customerId: string) =>
+    apiClient<{ success: boolean; data: CustomerProfile }>(
+      `/api/studio/${entityId}/customers/${customerId}/profile`,
+    ),
+
+  /** V2-12 — contact edit (name / email / phone) + notes + trial flag. */
+  editCustomer: (
+    entityId: string,
+    customerId: string,
+    data: { name?: string; email?: string; phone?: string; notes?: string | null; trial_used?: boolean },
+  ) =>
+    apiClient<{ success: boolean; data: EntityCustomer }>(`/api/studio/${entityId}/customers/${customerId}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
+
+  adjustPack: (
+    entityId: string,
+    packId: string,
+    data: { delta?: number; expires_at?: string | null; reason: string },
+  ) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/packs/${packId}/adjust`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  voidSale: (entityId: string, saleId: string, data: { reason: SaleVoidReason; note?: string | null }) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/sales/${saleId}/void`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  mergeCustomer: (entityId: string, targetId: string, sourceId: string) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/customers/${targetId}/merge`, {
+      method: "POST",
+      body: JSON.stringify({ source_id: sourceId }),
+    }),
+
+  dismissDuplicate: (entityId: string, customerId: string, otherId: string) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/customers/${customerId}/not-duplicate`, {
+      method: "POST",
+      body: JSON.stringify({ other_id: otherId }),
+    }),
+
   /** V2-11 — "Ajouter une vente": a pack sold at the counter, no booking. */
   sellToCustomer: (entityId: string, customerId: string, data: CounterSaleInput) =>
     apiClient<{ success: boolean; data: CounterSaleResult }>(
@@ -887,6 +932,84 @@ export interface CounterSaleInput {
   offer_id: string;
   method: DeskPaymentMethod;
   discount?: { type: "amount" | "percent"; value: number; reason: string } | null;
+}
+
+export type SaleVoidReason = "entry_error" | "wrong_customer" | "wrong_amount_or_method" | "duplicate" | "other";
+
+export interface CustomerPackEntry {
+  id: string;
+  type: "purchase" | "consume" | "return" | "adjust" | "void";
+  delta: number;
+  booking_id: string | null;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface CustomerPack {
+  id: string;
+  label: string;
+  sessions_total: number;
+  unit_price_mad: number;
+  purchased_at: string;
+  expires_at: string | null;
+  voided_at: string | null;
+  sale_id: string | null;
+  remaining: number;
+  status: "active" | "exhausted" | "expired" | "voided";
+  entries: CustomerPackEntry[];
+}
+
+export interface CustomerSale {
+  id: string;
+  kind: DeskSaleKind;
+  label: string;
+  sessions_count: number;
+  catalog_price_mad: number;
+  discount_mad: number;
+  discount_reason: string | null;
+  amount_mad: number;
+  status: "to_pay" | "paid" | "voided";
+  payment_method: DeskPaymentMethod | null;
+  paid_at: string | null;
+  voided_at: string | null;
+  void_reason: SaleVoidReason | null;
+  void_note: string | null;
+  booking_id: string | null;
+  created_at: string;
+}
+
+export interface CustomerBooking {
+  id: string;
+  status: string;
+  payment_status: string | null;
+  attendance_status: string | null;
+  sale_type: DeskSaleKind | null;
+  price_mad_at_booking: number | null;
+  late_cancel: boolean | null;
+  qr_code: string | null;
+  created_at: string;
+  customer_pack_id: string | null;
+  cancellation_type: string | null;
+  session: { start_time: string; end_time: string } | null;
+  service: { name: string } | null;
+  channel: { type: string } | null;
+}
+
+export interface CustomerDuplicate {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  total_bookings: number;
+  created_at: string;
+}
+
+export interface CustomerProfile {
+  customer: EntityCustomer;
+  packs: CustomerPack[];
+  sales: CustomerSale[];
+  bookings: CustomerBooking[];
+  duplicates: CustomerDuplicate[];
 }
 
 export interface CounterSaleResult {
