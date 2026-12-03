@@ -705,6 +705,38 @@
       "metaTitle": "Moovli embed",
       "noSessions": "No sessions in the next 14 days.",
       "bookArrow": "Book →"
+    },
+    "steps": {
+      "labels": {
+        "1": "Session",
+        "2": "Your details",
+        "3": "Confirm"
+      },
+      "continue": "Continue",
+      "back": "Back",
+      "loading": "Loading…",
+      "sendCode": "Get a code",
+      "resend": "Resend",
+      "verify": "Verify",
+      "whyCode": "We email you a code to confirm your address. It's remembered for 30 days on this device.",
+      "codeLabel": "Code from the email (6 digits)",
+      "codeSent": "Code sent to {email}. It's valid for 10 minutes. Check your spam folder too.",
+      "verifiedAs": "Email confirmed",
+      "notMe": "Not me",
+      "phoneLabel": "Phone *",
+      "single": "Single session",
+      "recapName": "Name",
+      "recapEmail": "Email",
+      "recapPhone": "Phone",
+      "errors": {
+        "generic": "Something went wrong. Please try again.",
+        "CODE_INVALID": "Wrong or expired code.",
+        "TOO_MANY_ATTEMPTS": "Too many tries. Ask for a new code.",
+        "TOO_MANY_CODES": "Too many codes requested. Try again in a moment.",
+        "EMAIL_SEND_FAILED": "The code couldn't be sent. Check the address and try again.",
+        "EMAIL_NOT_VERIFIED": "Please confirm your email again.",
+        "PHONE_REQUIRED": "A phone number is required."
+      }
     }
   },
   "instructor": {
