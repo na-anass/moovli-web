@@ -68,7 +68,8 @@
       "customers": "Clients",
       "billing": "Facturation",
       "docs": "Docs",
-      "onboarding": "Intégration"
+      "onboarding": "Intégration",
+      "detail": "Détail"
     },
     "statusSoon": "Bientôt"
   },
@@ -2100,6 +2101,122 @@
         "packHint": "{n} séances, valable {days} jours",
         "packHintNoExpiry": "{n} séances, sans expiration",
         "futureHint": "Le pack servira pour les prochaines réservations du client."
+      }
+    },
+    "customerPage": {
+      "back": "Clients",
+      "loading": "Chargement...",
+      "notFound": "Client introuvable",
+      "noAccess": "Aucun accès studio trouvé.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "lateCancel": "Annulation tardive",
+      "emptySessions": "Aucune réservation pour l'instant.",
+      "emptyPurchases": "Aucun achat pour l'instant.",
+      "discountLine": "Prix catalogue {catalog}, remise {discount} ({reason})",
+      "voidedLine": "Annulé le {date} : {reason}",
+      "tabs": {
+        "sessions": "Séances ({count})",
+        "purchases": "Achats ({count})"
+      },
+      "summary": {
+        "sessionsLeft": "Séances restantes",
+        "balanceDue": "Solde dû",
+        "totalPaid": "Total payé",
+        "attendance": "Présences",
+        "attendanceValue": "{present} sur {booked}",
+        "trial": "Séance d'essai",
+        "trialUsed": "Déjà utilisée",
+        "trialAvailable": "Disponible"
+      },
+      "packs": {
+        "title": "Packs",
+        "activeCount": "{count, plural, =0 {(aucun actif)} one {(# actif)} other {(# actifs)}}",
+        "none": "Aucun pack. Utilisez « Ajouter une vente » pour en vendre un.",
+        "bought": "Acheté le {date}",
+        "expires": "expire le {date}",
+        "noExpiry": "sans expiration",
+        "used": "{n} utilisée(s)",
+        "history": "Historique ({count})",
+        "adjust": "Modifier",
+        "status": {
+          "active": "Actif",
+          "exhausted": "Épuisé",
+          "expired": "Expiré",
+          "voided": "Annulé"
+        },
+        "entry": {
+          "purchase": "Achat",
+          "consume": "Séance consommée",
+          "return": "Séance rendue",
+          "adjust": "Correction",
+          "void": "Paiement annulé"
+        }
+      },
+      "edit": {
+        "action": "Modifier",
+        "title": "Modifier le client",
+        "name": "Nom complet",
+        "email": "E-mail",
+        "phone": "Téléphone",
+        "notes": "Notes",
+        "trialUsed": "Essai déjà utilisé"
+      },
+      "sale": {
+        "action": "Ajouter une vente",
+        "confirm": "Encaisser {amount}",
+        "confirmEmpty": "Choisissez un pack"
+      },
+      "adjust": {
+        "title": "Modifier le pack",
+        "left": "{n} séance(s) restante(s)",
+        "sessions": "Séances",
+        "after": "Après correction : {n}",
+        "expiry": "Date d'expiration",
+        "noExpiry": "Sans expiration",
+        "reason": "Motif (obligatoire)",
+        "hint": "La correction est gardée dans l'historique du pack."
+      },
+      "void": {
+        "action": "Annuler le paiement",
+        "title": "Annuler le paiement",
+        "badge": "Annulé",
+        "reason": "Motif",
+        "note": "Commentaire (facultatif)",
+        "noteRequired": "Commentaire (obligatoire)",
+        "confirm": "Annuler le paiement",
+        "reasons": {
+          "entry_error": "Erreur de saisie",
+          "wrong_customer": "Mauvais client",
+          "wrong_amount_or_method": "Mauvais montant ou moyen de paiement",
+          "duplicate": "Paiement en double",
+          "other": "Autre"
+        },
+        "effectPack": "Le pack est annulé : ses séances restantes sont retirées et les réservations qu'il couvrait repassent en « Paiement annulé ». Les présences ne changent pas. Un éventuel remboursement se fait hors de l'application.",
+        "effectSingle": "La réservation repasse en « Paiement annulé » et pourra être encaissée à nouveau. La présence ne change pas."
+      },
+      "duplicates": {
+        "title": "Doublon possible :",
+        "text": "{name} ({email}) a le même téléphone {phone}.",
+        "view": "Voir",
+        "merge": "Fusionner ici",
+        "dismiss": "Ce n'est pas un doublon"
+      },
+      "merge": {
+        "title": "Fusionner les fiches",
+        "text": "Les réservations, achats et packs de {source} seront rattachés à {target}. La fiche de {source} sera supprimée et l'e-mail gardé est {email}.",
+        "hint": "Cette action est définitive.",
+        "confirm": "Fusionner"
+      },
+      "errors": {
+        "CUSTOMER_EXISTS": "Un autre client utilise déjà cet e-mail.",
+        "PACK_NEGATIVE": "Un pack ne peut pas descendre sous 0 séance.",
+        "PACK_VOIDED": "Ce pack a été annulé.",
+        "NOTHING_TO_CHANGE": "Aucune modification.",
+        "NOTE_REQUIRED": "Ajoutez un commentaire pour « Autre ».",
+        "SALE_ALREADY_VOIDED": "Ce paiement est déjà annulé.",
+        "OFFER_INVALID": "Ce pack n'est plus disponible.",
+        "DISCOUNT_REASON_REQUIRED": "Indiquez le motif de la remise."
       }
     }
   },

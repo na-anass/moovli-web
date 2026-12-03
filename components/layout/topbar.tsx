@@ -79,7 +79,12 @@ export function TopBar() {
 
   const segments = pathname.split("/").filter(Boolean);
   const crumbs = segments.map((seg, i) => ({
-    label: t.has(`crumbs.${seg}`) ? t(`crumbs.${seg}`) : seg,
+    // Record ids (uuid) read as "Détail" instead of the raw id.
+    label: t.has(`crumbs.${seg}`)
+      ? t(`crumbs.${seg}`)
+      : /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(seg)
+        ? t("crumbs.detail")
+        : seg,
     href: "/" + segments.slice(0, i + 1).join("/"),
     isLast: i === segments.length - 1,
   }));
