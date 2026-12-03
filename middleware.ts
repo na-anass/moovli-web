@@ -11,7 +11,8 @@ const PUBLIC_ROUTES = ["/login", "/forgot-password", "/set-password", "/auth/cal
  *   /embed/<embed-slug>              — embeddable widget iframe target
  *   /t/<qr-code>                     — guest booking ticket (QR landing)
  */
-const PUBLIC_PATH_PREFIXES = ["/booking/", "/c/", "/embed/", "/t/"];
+// /api/booking/ = booking page route handlers (email code + verified cookie, V2-13)
+const PUBLIC_PATH_PREFIXES = ["/booking/", "/c/", "/embed/", "/t/", "/api/booking/"];
 
 /**
  * On `booking.*` subdomain, rewrite the path so it lands in the public routes.

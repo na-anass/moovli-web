@@ -705,6 +705,38 @@
       "metaTitle": "Widget Moovli",
       "noSessions": "Aucune séance dans les 14 prochains jours.",
       "bookArrow": "Réserver →"
+    },
+    "steps": {
+      "labels": {
+        "1": "Séance",
+        "2": "Vos coordonnées",
+        "3": "Confirmation"
+      },
+      "continue": "Continuer",
+      "back": "Retour",
+      "loading": "Chargement…",
+      "sendCode": "Recevoir un code",
+      "resend": "Renvoyer",
+      "verify": "Vérifier",
+      "whyCode": "Nous vous envoyons un code par e-mail pour confirmer votre adresse. Il est mémorisé 30 jours sur cet appareil.",
+      "codeLabel": "Code reçu par e-mail (6 chiffres)",
+      "codeSent": "Code envoyé à {email}. Il est valable 10 minutes. Pensez à vérifier vos indésirables.",
+      "verifiedAs": "E-mail confirmé",
+      "notMe": "Ce n'est pas moi",
+      "phoneLabel": "Téléphone *",
+      "single": "Séance à l'unité",
+      "recapName": "Nom",
+      "recapEmail": "E-mail",
+      "recapPhone": "Téléphone",
+      "errors": {
+        "generic": "Une erreur est survenue. Veuillez réessayer.",
+        "CODE_INVALID": "Code incorrect ou expiré.",
+        "TOO_MANY_ATTEMPTS": "Trop d'essais. Demandez un nouveau code.",
+        "TOO_MANY_CODES": "Trop de codes demandés. Réessayez dans un moment.",
+        "EMAIL_SEND_FAILED": "Le code n'a pas pu être envoyé. Vérifiez l'adresse et réessayez.",
+        "EMAIL_NOT_VERIFIED": "Confirmez à nouveau votre e-mail.",
+        "PHONE_REQUIRED": "Le téléphone est obligatoire."
+      }
     }
   },
   "instructor": {
