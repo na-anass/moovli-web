@@ -7,16 +7,17 @@ test.describe("studio dashboard surfaces", () => {
     await expect(page.getByRole("button", { name: "New Session" })).toBeVisible();
   });
 
-  test("settings has the photo gallery with upload", async ({ page }) => {
-    await page.goto("/studio/settings", { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Photo gallery")).toBeVisible();
+  test("branding settings has the photo gallery with upload", async ({ page }) => {
+    await page.goto("/studio/settings/branding", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("Photo gallery").first()).toBeVisible();
     await expect(page.getByRole("button", { name: /Upload photo/ })).toBeVisible();
   });
 
-  test("marketplace markup slider enforces the 20% floor", async ({ page }) => {
+  // Marketplace is off at launch (V2-02): the page says so and points to the
+  // studio's own booking page.
+  test("marketplace page shows coming soon and links to the booking page", async ({ page }) => {
     await page.goto("/studio/channels/marketplace", { waitUntil: "domcontentloaded" });
-    const slider = page.locator('input[type="range"]');
-    await expect(slider).toBeVisible();
-    await expect(slider).toHaveAttribute("min", "20");
+    await expect(page.getByText("Coming soon").first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /View my booking page/ })).toBeVisible();
   });
 });
