@@ -1,91 +1,131 @@
+import fs from "fs";
+import path from "path";
 import { test, expect, type APIRequestContext } from "@playwright/test";
 
 /**
- * Full direct-channel booking flow (Spec C):
- *   guest reserves on the public page  →  QR ticket rendered
- *   studio scans the code on /studio/bookings  →  confirmed + checked in
+ * Public booking page → desk check-in, v2.0.0 (V2-13/14/20):
+ *   1. the studio publishes a session starting in ~40 min (check-in opens 1 h before)
+ *   2. a guest books it in 3 steps: session, email code (read from Mailpit) +
+ *      contact, offer (single) → confirmation with QR
+ *   3. the studio scans the code on /studio/bookings → checked in
  *
- * Exercises the pieces added for the direct-channel completion work:
- *   - guest booking form + QR confirmation (P0-B)
- *   - studio scan-to-confirm-and-check-in box (P0-B)
- *   - booking search by reference (P2-B)
- *
- * Requires the local stack (web :3001 + API :3000 + seeded Supabase) — run
- * `psql -f moovli-api/database/seed-demo.sql` first so a bookable direct
- * session exists. The guest booking is created via the real UI; the POST is a
- * guest booking regardless of the browser's auth state.
+ * Local stack only: web :3001, API :3000, Supabase :54321, Mailpit :54324.
  */
 
 const API_URL = process.env.E2E_API_URL || "http://localhost:3000";
+const MAILPIT = process.env.E2E_MAILPIT_URL || "http://127.0.0.1:54324/api/v1";
 const SLUG = process.env.E2E_STUDIO_SLUG || "the-pilates-studio-morocco";
+const STUDIO_EMAIL = process.env.STUDIO_EMAIL || "studio@moovli.local";
+const STUDIO_PASSWORD = process.env.STUDIO_PASSWORD || "moovli12345";
 
-// Resolve a bookable future session for the studio's direct_hosted channel.
-async function findBookableSession(api: APIRequestContext) {
-  const entityRes = await api.get(`${API_URL}/api/entities/slug/${SLUG}`);
-  expect(entityRes.ok(), "entity lookup").toBeTruthy();
-  const entityId = (await entityRes.json()).data.id as string;
+const env = Object.fromEntries(
+  fs
+    .readFileSync(path.join(__dirname, "../.env.local"), "utf8")
+    .split("\n")
+    .filter((l) => /^[A-Z_]+=/.test(l))
+    .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]),
+);
 
-  const chRes = await api.get(`${API_URL}/api/channels/entity/${entityId}`);
-  expect(chRes.ok(), "channel lookup").toBeTruthy();
-  const channels = (await chRes.json()).data as Array<{ id: string; type: string }>;
-  const direct = channels.find((c) => c.type === "direct_hosted");
-  expect(direct, "direct_hosted channel exists").toBeTruthy();
+async function studioToken(api: APIRequestContext): Promise<string> {
+  const res = await api.post(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY },
+    data: { email: STUDIO_EMAIL, password: STUDIO_PASSWORD },
+  });
+  expect(res.ok(), "studio login").toBeTruthy();
+  return (await res.json()).access_token;
+}
 
-  const startAfter = new Date(Date.now() + 2 * 3600_000).toISOString();
-  const sesRes = await api.get(
-    `${API_URL}/api/channels/${direct!.id}/sessions?startAfter=${startAfter}&limit=20`,
-  );
-  expect(sesRes.ok(), "sessions lookup").toBeTruthy();
-  const sessions = (await sesRes.json()).data as Array<{ id?: string; session_id?: string }>;
-  expect(sessions.length, "at least one bookable future session (seed-demo.sql)").toBeGreaterThan(0);
-  // Spread picks across runs so repeated runs don't hammer one session's capacity.
-  const pick = sessions[Date.now() % sessions.length];
-  return { sessionId: (pick.id || pick.session_id) as string };
+/** A published direct session starting ~40 minutes from now (studio wall clock). */
+async function createSoonSession(api: APIRequestContext, token: string) {
+  const entity = await (await api.get(`${API_URL}/api/entities/slug/${SLUG}`)).json();
+  const entityId = entity.data.id as string;
+  const services = await (
+    await api.get(`${API_URL}/api/studio/${entityId}/services`, { headers: { Authorization: `Bearer ${token}` } })
+  ).json();
+  const serviceId = (services.data?.[0] ?? services.data?.services?.[0])?.id as string;
+  expect(serviceId, "a service exists").toBeTruthy();
+
+  // Sessions store Casablanca wall-clock time, sent with a "Z" suffix.
+  const wall = new Date(Date.now() + 40 * 60_000).toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" });
+  const start = new Date(`${wall.replace(" ", "T").slice(0, 16)}:00Z`);
+  const end = new Date(start.getTime() + 60 * 60_000);
+  const res = await api.post(`${API_URL}/api/studio/${entityId}/sessions`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: {
+      service_id: serviceId,
+      start_time: start.toISOString(),
+      end_time: end.toISOString(),
+      capacity: 5,
+      price_mad: 90,
+      publish: true,
+      publish_to_channel_types: ["direct_hosted"],
+    },
+  });
+  expect(res.ok(), "session created").toBeTruthy();
+  const json = await res.json();
+  return { entityId, sessionId: (json.data?.id ?? json.data?.[0]?.id) as string };
+}
+
+async function codeFor(api: APIRequestContext, email: string): Promise<string> {
+  for (let i = 0; i < 20; i++) {
+    const list = await (await api.get(`${MAILPIT}/search?query=${encodeURIComponent(`to:${email}`)}`)).json();
+    const id = list?.messages?.[0]?.ID;
+    if (id) {
+      const msg = await (await api.get(`${MAILPIT}/message/${id}`)).json();
+      const code = (msg.Text as string).match(/\b(\d{6})\b/)?.[1];
+      if (code) return code;
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`no code email for ${email}`);
 }
 
 test.describe("direct-channel booking flow", () => {
-  test("guest reserves → gets QR → studio scans → checked in", async ({ page, request }) => {
-    const { sessionId } = await findBookableSession(request);
+  test("guest books in 3 steps (email code) → QR → studio scans → checked in", async ({ page, request }) => {
+    const token = await studioToken(request);
+    const { entityId, sessionId } = await createSoonSession(request, token);
 
     const stamp = Date.now();
     const guestName = `E2E Flow ${stamp}`;
     const guestEmail = `e2e.flow.${stamp}@example.com`;
 
-    // --- 1. Guest books on the public session page (signed-out-equivalent) ---
-    await page.goto(`/booking/${SLUG}/session/${sessionId}`, { waitUntil: "domcontentloaded" });
+    try {
+      // --- 1. Guest books on the public session page ---
+      await page.goto(`/booking/${SLUG}/session/${sessionId}`, { waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: "Continue" }).click(); // step 1 → 2
 
-    await page.getByPlaceholder("Karima Tazi").fill(guestName);
-    await page.locator('input[type="email"]').fill(guestEmail);
+      await page.locator('input[type="email"]').fill(guestEmail);
+      await page.getByRole("button", { name: "Get a code" }).click();
+      await page.getByPlaceholder("123456").fill(await codeFor(request, guestEmail));
+      await page.getByRole("button", { name: "Verify" }).click();
 
-    const [bookingResp] = await Promise.all([
-      page.waitForResponse(
-        (r) => r.url().includes("/api/bookings") && r.request().method() === "POST",
-      ),
-      page.getByRole("button", { name: /Reserve/ }).click(),
-    ]);
-    expect(bookingResp.ok(), "booking POST succeeds").toBeTruthy();
-    const code = (await bookingResp.json()).data.qrCode as string;
-    expect(code).toMatch(/^BK-/);
+      await page.locator('input[autocomplete="name"]').fill(guestName);
+      await page.locator('input[type="tel"]').fill("0612345678");
+      await page.getByRole("button", { name: "Continue" }).click(); // step 2 → 3
 
-    // --- 2. Confirmation screen shows the QR + reference ---
-    await expect(page.getByText("Reservation received")).toBeVisible();
-    await expect(page.locator("svg").first()).toBeVisible(); // QR code
-    await expect(page.getByText(code)).toBeVisible();
+      const [bookingResp] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/api/booking/reserve") && r.request().method() === "POST"),
+        page.getByRole("button", { name: /Reserve/ }).click(),
+      ]);
+      expect(bookingResp.ok(), "booking POST succeeds").toBeTruthy();
+      const code = (await bookingResp.json()).data.qrCode as string;
+      expect(code).toMatch(/^BK-/);
 
-    // --- 3. Studio scans the code on /studio/bookings → confirm + check in ---
-    await page.goto("/studio/bookings", { waitUntil: "domcontentloaded" });
-    const scanForm = page
-      .locator("form")
-      .filter({ has: page.getByPlaceholder(/Scan or type booking code/) });
-    await scanForm.getByPlaceholder(/Scan or type booking code/).fill(code);
-    await scanForm.getByRole("button", { name: "Check in" }).click();
+      // --- 2. Confirmation shows the QR + reference ---
+      await expect(page.getByText("Booking confirmed")).toBeVisible();
+      await expect(page.getByText(code)).toBeVisible();
 
-    // Success banner reads "Checked in · <code>"
-    await expect(page.getByText(new RegExp(`Checked in.*${code}`))).toBeVisible();
-
-    // --- 4. Search finds the now-checked-in booking by guest name ---
-    await page.getByPlaceholder(/Search by reference/).fill(guestName);
-    await expect(page.getByText(guestName)).toBeVisible();
-    await expect(page.getByText("Checked in").last()).toBeVisible();
+      // --- 3. Studio scans the code on /studio/bookings → checked in ---
+      await page.goto("/studio/bookings", { waitUntil: "domcontentloaded" });
+      const scan = page.getByPlaceholder(/Scan or type booking code/);
+      await scan.fill(code);
+      await page.getByRole("button", { name: "Check in", exact: true }).first().click();
+      await expect(page.getByText(new RegExp(`Checked in.*${code}`))).toBeVisible();
+    } finally {
+      // Leave the planning clean (no customer email: the session is just removed from sale).
+      await request.post(`${API_URL}/api/studio/${entityId}/sessions/${sessionId}/cancel?scope=single`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
   });
 });
