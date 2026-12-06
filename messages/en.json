@@ -1369,10 +1369,8 @@
       "title": "Dashboard",
       "newSession": "New Session",
       "stats": {
-        "revenue": "Revenue",
-        "revenueTip": "Money earned from sessions that took place in the selected period, counted on the session date. Includes customers who attended (checked in or completed) and Marketplace no-shows, since their spot was held and paid for. Direct bookings count at full price, Marketplace bookings after the Moovli commission. Pending, cancelled and Direct no-show bookings are not counted. \"Expected\" is confirmed bookings for sessions in the period that haven't happened yet.",
-        "revenueByChannel": "Marketplace {marketplace} · Direct {direct}",
-        "expectedRevenue": "+ {amount} expected from upcoming sessions",
+        "revenue": "Declared revenue",
+        "revenueTip": "Sales collected and declared by the studio (sessions, trials, packs) in the period, on the payment date. Voided payments don't count. Same figure as in Statistics.",
         "bookings": "Bookings",
         "bookingsTip": "Bookings made in the selected period (pending, confirmed, checked-in or completed), counted on the day they were booked, not the day of the session. Cancellations and no-shows are excluded.",
         "vsPreviousPeriod": "vs previous period",
@@ -1406,7 +1404,18 @@
         "customersDesc": "See who has booked with you and their history"
       },
       "totalBookingsRange": "{count, plural, one {# booking in this period} other {# bookings in this period}}",
-      "noBookingsRange": "No bookings in this period."
+      "noBookingsRange": "No bookings in this period.",
+      "toCollect": {
+        "title": "To collect",
+        "detail": "{customers, plural, one {# customer} other {# customers}} · {bookings, plural, one {# past session unpaid} other {# past sessions unpaid}}",
+        "none": "Everything is paid."
+      },
+      "packsToFollowUp": {
+        "title": "Packs to follow up",
+        "none": "No pack expires in the next 14 days with sessions left to book.",
+        "item": "{count, plural, one {# session} other {# sessions}} · expires {date}",
+        "seeAll": "See all {count} packs"
+      }
     },
     "insights": {
       "title": "Insights",

@@ -6,8 +6,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { EyeIcon, PlusIcon, ShoppingBagIcon, UserPlusIcon, WalletIcon } from "lucide-react";
 import { BaseLayout } from "@/components/layout/base-layout";
 import { DataTable, type Column } from "@/components/shared/data-table";
@@ -38,8 +38,19 @@ const WEEK_MS = 7 * 86_400_000;
 
 const emptyNewCustomer = () => ({ name: "", email: "", phone: "", notes: "", trialUsed: false, withSale: false });
 
+// useSearchParams needs a Suspense boundary in the App Router.
 export default function StudioCustomersPage() {
+  return (
+    <Suspense fallback={null}>
+      <StudioCustomers />
+    </Suspense>
+  );
+}
+
+function StudioCustomers() {
   const t = useTranslations("studioMain.customers");
+  // ?filter=balance_due etc. (links from the dashboard cards, V2-19)
+  const initialFilter = useSearchParams().get("filter");
   const locale = useLocale();
   const router = useRouter();
   const { entityId, currencyCode: currency } = useActiveEntity();
@@ -49,7 +60,9 @@ export default function StudioCustomersPage() {
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | CustomerListFilter>("all");
+  const [filter, setFilter] = useState<"all" | CustomerListFilter>(
+    FILTERS.includes(initialFilter as CustomerListFilter) ? (initialFilter as CustomerListFilter) : "all",
+  );
   const [loading, setLoading] = useState(true);
   const pageSize = 25;
 
