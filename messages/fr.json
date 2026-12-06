@@ -692,14 +692,9 @@
         "cancelled": "Annulée",
         "no_show": "Manquée"
       },
-      "cancel": {
-        "action": "Annuler ma réservation",
-        "confirmQuestion": "Annuler cette réservation ? Cette action est irréversible.",
-        "confirmYes": "Oui, annuler",
-        "keep": "Conserver",
-        "cancelling": "Annulation…",
-        "error": "Annulation impossible. Veuillez réessayer."
-      }
+      "manage": "Gérer ou annuler ma réservation",
+      "coveredByPack": "Couverte par votre {pack}",
+      "paid": "payée"
     },
     "embed": {
       "metaTitle": "Widget Moovli",
@@ -756,6 +751,51 @@
         "pendingPack": "Votre {label} sera activé après paiement au studio. En attendant, il couvre uniquement la séance réservée avec.",
         "reserveWithPack": "Réserver avec mon pack",
         "confirmationCovered": "Votre place est réservée et couverte par votre pack : rien à payer. Vous recevez un e-mail de confirmation."
+      }
+    },
+    "manage": {
+      "link": "Gérer mes réservations",
+      "title": "Mes réservations",
+      "intro": "Entrez l'e-mail utilisé pour réserver. Nous vous envoyons un code pour confirmer que c'est bien vous.",
+      "upcoming": "À venir",
+      "past": "Historique",
+      "noUpcoming": "Aucune réservation à venir.",
+      "bookOne": "Réserver une séance",
+      "ticket": "Billet",
+      "cancel": "Annuler la réservation",
+      "keep": "Garder",
+      "confirmCancel": "Oui, annuler",
+      "cancelling": "Annulation…",
+      "cancelledFree": "Réservation annulée. Votre place est libérée.",
+      "cancelledLate": "Réservation annulée (annulation tardive). Votre place est libérée.",
+      "policy": "Annulation gratuite jusqu'à {hours} h avant la séance. Ensuite, l'annulation reste possible jusqu'au début mais elle est tardive.",
+      "callStudio": "Une question ou la séance a commencé ? Appelez le studio :",
+      "pay": {
+        "pack": "Couverte par votre {formula}",
+        "paid": "Déjà payée",
+        "toPay": "{formula} · {price} à payer au studio"
+      },
+      "effect": {
+        "free": "Annulation gratuite : rien à payer.",
+        "pack_kept": "Annulation gratuite : la séance reste sur votre pack.",
+        "credit_pack": "Annulation gratuite : la séance déjà payée vous reste, à utiliser sur une prochaine séance.",
+        "pack_used": "Annulation tardive (moins de {hours} h avant) : la séance de votre pack est consommée.",
+        "late_nothing_due": "Annulation tardive (moins de {hours} h avant) : rien à payer, mais le studio en est informé.",
+        "late_paid": "Annulation tardive (moins de {hours} h avant) : la séance déjà payée n'est pas remboursée."
+      },
+      "status": {
+        "confirmed": "Confirmée",
+        "pending": "Confirmée",
+        "checked_in": "Présent",
+        "completed": "Terminée",
+        "no_show": "Absent",
+        "cancelled": "Annulée",
+        "lateCancel": "Annulation tardive"
+      },
+      "errors": {
+        "BOOKING_NOT_CANCELLABLE": "Cette réservation ne peut plus être annulée.",
+        "SESSION_ALREADY_STARTED": "La séance a commencé : contactez le studio.",
+        "BOOKING_NOT_FOUND": "Réservation introuvable."
       }
     }
   },
@@ -2268,8 +2308,12 @@
         "NOTE_REQUIRED": "Ajoutez un commentaire pour « Autre ».",
         "SALE_ALREADY_VOIDED": "Ce paiement est déjà annulé.",
         "OFFER_INVALID": "Ce pack n'est plus disponible.",
-        "DISCOUNT_REASON_REQUIRED": "Indiquez le motif de la remise."
-      }
+        "DISCOUNT_REASON_REQUIRED": "Indiquez le motif de la remise.",
+        "NOT_LATE_CANCEL": "Ce n'est pas une annulation tardive.",
+        "ALREADY_WAIVED": "La séance a déjà été rendue."
+      },
+      "lateCancelWaived": "Séance rendue",
+      "waiveLateCancel": "Rendre la séance"
     }
   },
   "studioSettings": {

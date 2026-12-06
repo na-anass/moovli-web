@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { QRCodeSVG } from "qrcode.react";
 import { CheckCircleIcon, ClockIcon, XCircleIcon } from "lucide-react";
 import { formatMoneyWhole, type CurrencyCode, DEFAULT_CURRENCY } from "@/lib/money";
 import { formatDateFull, formatTimeRange } from "@/lib/datetime";
-import { TicketActions } from "./ticket-actions";
+import Link from "next/link";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API_BASE = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 const BOOKING_BASE = process.env.NEXT_PUBLIC_BOOKING_BASE_URL || "http://localhost:3001";
 
 interface Ticket {
@@ -15,6 +15,9 @@ interface Ticket {
   guestName: string | null;
   price: number | null;
   bookingDate: string | null;
+  paymentStatus: string | null;
+  packLabel: string | null;
+  bookingSlug: string | null;
   service: { name: string } | null;
   session: { start_time: string; end_time: string; provider: { name: string } | null } | null;
   entity: { name: string; slug: string; currency_code: string | null } | null;
@@ -40,7 +43,8 @@ const STATUS_STYLE: Record<string, { tone: string; Icon: typeof CheckCircleIcon 
 
 export default async function TicketPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const t = await getTranslations("ticket");
+  const t = await getTranslations("booking.ticket");
+  const locale = await getLocale();
   const ticket = await getTicket(code);
   if (!ticket) notFound();
 
@@ -86,7 +90,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
             )}
             {ticket.session && (
               <>
-                <Row label={t("date")} value={formatDateFull(ticket.session.start_time)} />
+                <Row label={t("date")} value={formatDateFull(ticket.session.start_time, locale)} />
                 <Row
                   label={t("time")}
                   value={formatTimeRange(ticket.session.start_time, ticket.session.end_time)}
@@ -97,25 +101,27 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
               <Row label={t("instructor")} value={ticket.session.provider.name} />
             )}
             {ticket.guestName && <Row label={t("name")} value={ticket.guestName} />}
-            {ticket.price != null && (
-              <Row label={t("price")} value={`${formatMoneyWhole(ticket.price, currency)} · ${t("payAtStudio")}`} />
+            {ticket.paymentStatus === "covered_by_pack" ? (
+              <Row label={t("price")} value={t("coveredByPack", { pack: ticket.packLabel ?? "Pack" })} />
+            ) : ticket.paymentStatus === "paid" ? (
+              <Row label={t("price")} value={`${formatMoneyWhole(ticket.price ?? 0, currency)} · ${t("paid")}`} />
+            ) : (
+              ticket.price != null && (
+                <Row label={t("price")} value={`${formatMoneyWhole(ticket.price, currency)} · ${t("payAtStudio")}`} />
+              )
             )}
             <Row label={t("reference")} value={ticket.reference} mono />
           </dl>
 
-          {canCancel && (
-            <TicketActions
-              code={ticket.reference}
-              apiBase={API_BASE}
-              labels={{
-                cancelAction: t("cancel.action"),
-                confirmQuestion: t("cancel.confirmQuestion"),
-                confirmYes: t("cancel.confirmYes"),
-                keep: t("cancel.keep"),
-                cancelling: t("cancel.cancelling"),
-                error: t("cancel.error"),
-              }}
-            />
+          {/* Cancelling goes through "Gérer mes réservations" (V2-15): the
+              customer confirms their email there, the QR code alone is not enough. */}
+          {canCancel && ticket.bookingSlug && (
+            <Link
+              href={`/booking/${ticket.bookingSlug}/manage?ref=${encodeURIComponent(ticket.reference)}`}
+              className="block w-full rounded-lg border py-2.5 text-center text-sm font-medium transition hover:bg-muted/50"
+            >
+              {t("manage")}
+            </Link>
           )}
         </div>
       </main>

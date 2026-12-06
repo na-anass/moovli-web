@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
-import { CalendarOffIcon, MapPinIcon, StarIcon } from "lucide-react";
+import { CalendarOffIcon, MapPinIcon, StarIcon, TicketIcon } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { BookingView, type SessionRow } from "./booking-view";
@@ -111,6 +112,16 @@ export default async function StudioPublicPage({ params }: PageProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
         </div>
       )}
+
+      {/* Manage my bookings (V2-15) */}
+      <div className="flex justify-end">
+        <Link
+          href={`/booking/${studioSlug}/manage`}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+        >
+          <TicketIcon className="size-4" /> {t("manage.link")}
+        </Link>
+      </div>
 
       {/* Header */}
       <div className="flex items-start gap-4">
