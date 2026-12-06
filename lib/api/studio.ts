@@ -174,6 +174,10 @@ export interface DeskBooking {
   sale_type: DeskSaleKind | null;
   sale: { amount_mad: number; payment_method: DeskPaymentMethod; label: string } | null;
   customer_pack_id: string | null;
+  /** Trial / pack chosen on the booking page (V2-14). */
+  offer_id: string | null;
+  /** Price of a single session for this booking (price_mad may be an offer price). */
+  single_price_mad: number;
   entity_customer_id: string | null;
   packs: DeskPack[];
 }

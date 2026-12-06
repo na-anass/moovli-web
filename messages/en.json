@@ -735,7 +735,27 @@
         "TOO_MANY_CODES": "Too many codes requested. Try again in a moment.",
         "EMAIL_SEND_FAILED": "The code couldn't be sent. Check the address and try again.",
         "EMAIL_NOT_VERIFIED": "Please confirm your email again.",
-        "PHONE_REQUIRED": "A phone number is required."
+        "PHONE_REQUIRED": "A phone number is required.",
+        "TRIAL_ALREADY_USED": "The trial session was already used.",
+        "NO_USABLE_PACK": "Your pack can no longer cover this session. Pick another option.",
+        "PACK_UNPAID": "A pack is already waiting for payment at the studio.",
+        "OFFER_INVALID": "This option is no longer available. Pick another one."
+      },
+      "offer": {
+        "title": "Your option",
+        "usePack": "Use my {label}",
+        "packLeft": "{n, plural, one {# session available} other {# sessions available}}",
+        "packExpires": "expires {date}",
+        "included": "Included",
+        "trialHint": "First session at this studio",
+        "trialUsed": "Already used: the trial is available once",
+        "buyPack": "Buy: {name}",
+        "packSessions": "{n} sessions",
+        "packValidity": "valid {days} days",
+        "buyPackHint": "this session included, paid at the studio",
+        "pendingPack": "Your {label} becomes active once paid at the studio. Until then it only covers the session booked with it.",
+        "reserveWithPack": "Book with my pack",
+        "confirmationCovered": "Your spot is booked and covered by your pack: nothing to pay. A confirmation email is on its way."
       }
     }
   },
