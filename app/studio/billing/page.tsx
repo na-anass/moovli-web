@@ -54,6 +54,10 @@ const STATUS_BADGE: Record<
 
 export default function StudioBillingPage() {
   const t = useTranslations("studioChannels.billing");
+  const tcap = useTranslations("capabilities");
+  // Catalogue labels come from the API in English: translate by key (V2-01).
+  const capLabel = (c: { key: string; label: string }) =>
+    tcap.has(c.key.replace(/\./g, "_")) ? tcap(c.key.replace(/\./g, "_")) : c.label;
   const tc = useTranslations("common");
   const activeEntity = useActiveEntity();
   const currency = activeEntity.currencyCode;
@@ -131,13 +135,13 @@ export default function StudioBillingPage() {
             key: capability.key,
             text:
               granted === null
-                ? t("featureUnlimited", { feature: capability.label })
-                : t("featureUpTo", { count: granted as number, feature: capability.label }),
+                ? t("featureUnlimited", { feature: capLabel(capability) })
+                : t("featureUpTo", { count: granted as number, feature: capLabel(capability) }),
           };
         }
 
         if (!granted) return null;
-        return { key: capability.key, text: capability.label };
+        return { key: capability.key, text: capLabel(capability) };
       })
       .filter((f): f is PlanFeature => f !== null);
 
@@ -267,7 +271,11 @@ export default function StudioBillingPage() {
                   ? t("noActivePlan")
                   : Number(activePlan.price_mad) === 0
                     ? `${activePlan.name} — ${t("free")}`
-                    : `${activePlan.name} — ${formatMoneyWhole(activePlan.price_mad, currency)} / ${activePlan.billing_interval}`}
+                    : `${activePlan.name} — ${formatMoneyWhole(activePlan.price_mad, currency)} / ${
+                        t.has(`interval.${activePlan.billing_interval}`)
+                          ? t(`interval.${activePlan.billing_interval}`)
+                          : activePlan.billing_interval
+                      }`}
               </CardDescription>
             </div>
             {subscription && (

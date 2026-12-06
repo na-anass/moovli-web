@@ -1285,6 +1285,10 @@
       "free": "Gratuit",
       "planCopy": {
         "moovli": "Votre propre page de réservation, des liens partageables, un widget intégrable et une visibilité auprès des utilisateurs de l'app Moovli. Commence par un essai gratuit de 60 jours. Les réservations directes sont sans commission."
+      },
+      "interval": {
+        "month": "mois",
+        "year": "an"
       }
     },
     "deactivate": {
@@ -2569,5 +2573,18 @@
   "meta": {
     "appTitle": "Moovli — Tableau de bord",
     "appDescription": "Tableau de bord Moovli pour les studios, instructeurs et administrateurs"
+  },
+  "capabilities": {
+    "channel_marketplace": "Marketplace Moovli",
+    "channel_direct_hosted": "Page de réservation",
+    "channel_direct_link": "Liens de réservation partageables",
+    "channel_direct_embed": "Widget à intégrer",
+    "feature_insights_advanced": "Statistiques avancées",
+    "feature_customers_export": "Export des clients",
+    "limit_team_members": "Membres de l'équipe",
+    "limit_instructors": "Instructeurs",
+    "limit_services": "Services",
+    "limit_sessions_per_month": "Séances par mois",
+    "pricing_tier_delta_pct": "Écart de prix marketplace"
   }
 }
