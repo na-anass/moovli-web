@@ -692,6 +692,12 @@ export const studioApi = {
       body: JSON.stringify(data),
     }),
 
+  /** Give a late cancellation back (V2-15, manager). */
+  waiveLateCancel: (entityId: string, bookingId: string) =>
+    apiClient<{ success: boolean }>(`/api/studio/${entityId}/bookings/${bookingId}/waive-late-cancel`, {
+      method: "POST",
+    }),
+
   voidSale: (entityId: string, saleId: string, data: { reason: SaleVoidReason; note?: string | null }) =>
     apiClient<{ success: boolean }>(`/api/studio/${entityId}/sales/${saleId}/void`, {
       method: "POST",
@@ -990,6 +996,8 @@ export interface CustomerBooking {
   sale_type: DeskSaleKind | null;
   price_mad_at_booking: number | null;
   late_cancel: boolean | null;
+  /** Late cancellation given back by the studio (V2-15). */
+  late_cancel_waived_at: string | null;
   qr_code: string | null;
   created_at: string;
   customer_pack_id: string | null;

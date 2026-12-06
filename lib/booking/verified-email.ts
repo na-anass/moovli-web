@@ -33,3 +33,25 @@ export const forwardHeaders = (req: NextRequest): Record<string, string> => {
   if (ip) h["X-Forwarded-For"] = ip;
   return h;
 };
+
+/**
+ * Forward a booking-page call to the API with the verified-email token from
+ * the cookie (V2-15). 401 EMAIL_NOT_VERIFIED when there is no cookie.
+ */
+export const forwardWithToken = async (req: NextRequest, path: string, body: Record<string, unknown>) => {
+  const { NextResponse } = await import("next/server");
+  const token = req.cookies.get(VERIFIED_COOKIE)?.value;
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Please verify your email first", details: { code: "EMAIL_NOT_VERIFIED" } },
+      { status: 401 },
+    );
+  }
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: forwardHeaders(req),
+    body: JSON.stringify({ ...body, token }),
+  });
+  const json = await res.json().catch(() => ({}));
+  return NextResponse.json(json, { status: res.status });
+};

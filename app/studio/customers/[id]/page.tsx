@@ -372,9 +372,30 @@ export default function CustomerProfilePage() {
                   <div className="flex flex-1 flex-wrap items-center gap-1.5">
                     {b.sale_type && <Badge variant="outline">{tb(`saleType.${b.sale_type}`)}</Badge>}
                     {cancelled ? (
-                      <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
-                        {b.late_cancel ? t("lateCancel") : tb("status.cancelled")}
-                      </Badge>
+                      <>
+                        <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
+                          {b.late_cancel ? t("lateCancel") : tb("status.cancelled")}
+                        </Badge>
+                        {b.late_cancel && b.late_cancel_waived_at && (
+                          <Badge variant="outline">{t("lateCancelWaived")}</Badge>
+                        )}
+                        {/* V2-15: give the late cancellation back (pack session
+                            returned, paid session kept as a 1-session pack). */}
+                        {isManager &&
+                          b.late_cancel &&
+                          !b.late_cancel_waived_at &&
+                          (b.payment_status === "covered_by_pack" || b.payment_status === "paid") && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7"
+                              disabled={busy}
+                              onClick={() => run(() => studioApi.waiveLateCancel(entityId!, b.id), () => {})}
+                            >
+                              {t("waiveLateCancel")}
+                            </Button>
+                          )}
+                      </>
                     ) : (
                       <>
                         {b.payment_status && (

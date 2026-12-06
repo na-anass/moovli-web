@@ -692,14 +692,9 @@
         "cancelled": "Cancelled",
         "no_show": "Missed"
       },
-      "cancel": {
-        "action": "Cancel my reservation",
-        "confirmQuestion": "Cancel this reservation? This can't be undone.",
-        "confirmYes": "Yes, cancel",
-        "keep": "Keep it",
-        "cancelling": "Cancelling…",
-        "error": "Could not cancel. Please try again."
-      }
+      "manage": "Manage or cancel my booking",
+      "coveredByPack": "Covered by your {pack}",
+      "paid": "paid"
     },
     "embed": {
       "metaTitle": "Moovli embed",
@@ -756,6 +751,51 @@
         "pendingPack": "Your {label} becomes active once paid at the studio. Until then it only covers the session booked with it.",
         "reserveWithPack": "Book with my pack",
         "confirmationCovered": "Your spot is booked and covered by your pack: nothing to pay. A confirmation email is on its way."
+      }
+    },
+    "manage": {
+      "link": "Manage my bookings",
+      "title": "My bookings",
+      "intro": "Enter the email you booked with. We'll send you a code to confirm it's you.",
+      "upcoming": "Upcoming",
+      "past": "History",
+      "noUpcoming": "No upcoming bookings.",
+      "bookOne": "Book a session",
+      "ticket": "Ticket",
+      "cancel": "Cancel booking",
+      "keep": "Keep it",
+      "confirmCancel": "Yes, cancel",
+      "cancelling": "Cancelling…",
+      "cancelledFree": "Booking cancelled. Your spot is freed.",
+      "cancelledLate": "Booking cancelled (late cancellation). Your spot is freed.",
+      "policy": "Free cancellation up to {hours} h before the session. After that you can still cancel until it starts, but it counts as late.",
+      "callStudio": "A question, or the session has started? Call the studio:",
+      "pay": {
+        "pack": "Covered by your {formula}",
+        "paid": "Already paid",
+        "toPay": "{formula} · {price} to pay at the studio"
+      },
+      "effect": {
+        "free": "Free cancellation: nothing to pay.",
+        "pack_kept": "Free cancellation: the session stays on your pack.",
+        "credit_pack": "Free cancellation: you keep the session you paid for, to use on another session.",
+        "pack_used": "Late cancellation (less than {hours} h before): the session on your pack is used.",
+        "late_nothing_due": "Late cancellation (less than {hours} h before): nothing to pay, but the studio is told.",
+        "late_paid": "Late cancellation (less than {hours} h before): the session you paid for is not refunded."
+      },
+      "status": {
+        "confirmed": "Confirmed",
+        "pending": "Confirmed",
+        "checked_in": "Attended",
+        "completed": "Completed",
+        "no_show": "Absent",
+        "cancelled": "Cancelled",
+        "lateCancel": "Late cancellation"
+      },
+      "errors": {
+        "BOOKING_NOT_CANCELLABLE": "This booking can no longer be cancelled.",
+        "SESSION_ALREADY_STARTED": "The session has started: please contact the studio.",
+        "BOOKING_NOT_FOUND": "Booking not found."
       }
     }
   },
@@ -2268,8 +2308,12 @@
         "NOTE_REQUIRED": "Add a comment for “Other”.",
         "SALE_ALREADY_VOIDED": "This payment is already voided.",
         "OFFER_INVALID": "This pack is no longer available.",
-        "DISCOUNT_REASON_REQUIRED": "Enter a reason for the discount."
-      }
+        "DISCOUNT_REASON_REQUIRED": "Enter a reason for the discount.",
+        "NOT_LATE_CANCEL": "This is not a late cancellation.",
+        "ALREADY_WAIVED": "The session was already given back."
+      },
+      "lateCancelWaived": "Session given back",
+      "waiveLateCancel": "Give the session back"
     }
   },
   "studioSettings": {
