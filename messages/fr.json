@@ -1875,7 +1875,8 @@
         "published": "Séance publiée — désormais en ligne sur vos canaux.",
         "draftSaved": "Brouillon enregistré — invisible pour les clients jusqu'à sa publication.",
         "deleted": "Séance supprimée.",
-        "cancelled": "Séance annulée."
+        "cancelled": "Séance annulée.",
+        "bookingsCancelled": "{count, plural, one {# réservation annulée, le client a été prévenu} other {# réservations annulées, les clients ont été prévenus}}."
       },
       "errors": {
         "saveTitle": "Impossible d'enregistrer la séance",
@@ -1897,7 +1898,7 @@
       },
       "cancel": {
         "title": "Annuler la séance",
-        "desc": "Les participants conservent leur historique de réservation. Cette action est irréversible.",
+        "desc": "Toutes les réservations de la séance sont annulées et chaque client reçoit un e-mail. Les séances de pack sont rendues ; une séance déjà payée devient un pack d'une séance. Cette action est irréversible.",
         "confirm": "Annuler la séance"
       },
       "scope": {
@@ -2006,7 +2007,13 @@
         "notesPlaceholder": "Notes internes pour cette séance..."
       },
       "loadFailed": "Impossible de charger votre planning",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "move": {
+        "title": "Changer l'horaire ?",
+        "desc": "{count, plural, one {# réservation sera annulée} other {# réservations seront annulées}} : chaque client reçoit un e-mail avec le nouvel horaire pour réserver à nouveau. Les séances de pack sont rendues ; une séance déjà payée devient un pack d'une séance.",
+        "descSeries": "Les réservations des séances déplacées seront annulées : chaque client reçoit un e-mail avec le nouvel horaire pour réserver à nouveau. Les séances de pack sont rendues ; une séance déjà payée devient un pack d'une séance.",
+        "confirm": "Changer l'horaire"
+      }
     },
     "instructorsPage": {
       "title": "Instructeurs ou coachs",

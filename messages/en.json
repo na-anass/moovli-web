@@ -1875,7 +1875,8 @@
         "published": "Session published — now live on your channels.",
         "draftSaved": "Draft saved — not visible to customers until you publish it.",
         "deleted": "Session deleted.",
-        "cancelled": "Session cancelled."
+        "cancelled": "Session cancelled.",
+        "bookingsCancelled": "{count, plural, one {# booking cancelled, the customer was notified} other {# bookings cancelled, customers were notified}}."
       },
       "errors": {
         "saveTitle": "Couldn't save session",
@@ -1897,7 +1898,7 @@
       },
       "cancel": {
         "title": "Cancel session",
-        "desc": "Attendees keep their booking history. This can't be undone.",
+        "desc": "Every booking on this session is cancelled and each customer gets an email. Pack sessions are given back; a session already paid becomes a 1-session pack. This cannot be undone.",
         "confirm": "Cancel session"
       },
       "scope": {
@@ -2006,7 +2007,13 @@
         "notesPlaceholder": "Internal notes for this session..."
       },
       "loadFailed": "Couldn't load your planning",
-      "retry": "Retry"
+      "retry": "Retry",
+      "move": {
+        "title": "Change the time?",
+        "desc": "{count, plural, one {# booking will be cancelled} other {# bookings will be cancelled}}: each customer gets an email with the new time to book again. Pack sessions are given back; a session already paid becomes a 1-session pack.",
+        "descSeries": "Bookings on the moved sessions will be cancelled: each customer gets an email with the new time to book again. Pack sessions are given back; a session already paid becomes a 1-session pack.",
+        "confirm": "Change the time"
+      }
     },
     "instructorsPage": {
       "title": "Instructors or coaches",

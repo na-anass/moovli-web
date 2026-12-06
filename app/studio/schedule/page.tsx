@@ -745,14 +745,18 @@ export default function SchedulePage() {
           : {}),
         ...(recurrence ? { recurrence } : {}),
       };
+      let bookingsCancelled = 0;
       if (editingSession) {
-        await studioApi.updateSession(entityId, editingSession.id, payload, scope);
+        const res = await studioApi.updateSession(entityId, editingSession.id, payload, scope);
+        bookingsCancelled = res.bookings_cancelled ?? 0;
       } else {
         await studioApi.createSession(entityId, payload);
       }
       setDialogOpen(false);
       fetchSessions();
-      if (editingSession) {
+      if (bookingsCancelled > 0) {
+        showToast(t("schedule.toast.bookingsCancelled", { count: bookingsCancelled }), "info");
+      } else if (editingSession) {
         showToast(t("schedule.toast.updated"));
       } else if (publish) {
         showToast(t("schedule.toast.published"));
@@ -859,9 +863,10 @@ export default function SchedulePage() {
       async (scope) => {
         if (!entityId) return;
         try {
-          await studioApi.cancelSession(entityId, session.id, scope);
+          const res = await studioApi.cancelSession(entityId, session.id, scope);
           fetchSessions();
-          showToast(t("schedule.toast.cancelled"), "info");
+          const n = res.bookings_cancelled ?? 0;
+          showToast(n > 0 ? t("schedule.toast.bookingsCancelled", { count: n }) : t("schedule.toast.cancelled"), "info");
         } catch (e) {
           console.error(e);
           showAlert(t("schedule.errors.cancelTitle"), (e as Error).message || t("schedule.errors.tryAgain"));
@@ -884,7 +889,7 @@ export default function SchedulePage() {
   // Drag-and-drop reschedule: drop a session onto `day` at `startMinutes`
   // (minutes since local midnight). Keeps the original duration; recurring
   // sessions move just the dropped occurrence (scope "single").
-  const rescheduleSession = async (session: Session, day: Date, startMinutes: number) => {
+  const rescheduleSession = async (session: Session, day: Date, startMinutes: number, confirmed = false) => {
     if (!entityId) return;
     // Work in wall-clock minutes (the column is naive — never apply an offset).
     const durationMin = minutesBetweenTimes(toTimeInput(session.start_time), toTimeInput(session.end_time));
@@ -896,8 +901,19 @@ export default function SchedulePage() {
     if (dateStr === toDateInput(session.start_time) && fmtMin(startMinutes) === toTimeInput(session.start_time)) {
       return;
     }
+    // V2-16: moving a booked session cancels its bookings — ask first.
+    if (!confirmed && (session.booked_count ?? 0) > 0 && (session.lifecycle_status ?? "published") === "published") {
+      setConfirmDialog({
+        title: t("schedule.move.title"),
+        description: t("schedule.move.desc", { count: session.booked_count }),
+        confirmLabel: t("schedule.move.confirm"),
+        destructive: true,
+        onConfirm: () => rescheduleSession(session, day, startMinutes, true),
+      });
+      return;
+    }
     try {
-      await studioApi.updateSession(
+      const res = await studioApi.updateSession(
         entityId,
         session.id,
         {
@@ -907,6 +923,9 @@ export default function SchedulePage() {
         "single",
       );
       fetchSessions();
+      if ((res.bookings_cancelled ?? 0) > 0) {
+        showToast(t("schedule.toast.bookingsCancelled", { count: res.bookings_cancelled ?? 0 }), "info");
+      }
     } catch (e) {
       console.error(e);
       showAlert(t("schedule.errors.moveTitle"), (e as Error).message || t("schedule.errors.tryAgain"));
@@ -1622,19 +1641,38 @@ export default function SchedulePage() {
                     </Button>
                   )}
                   <Button
-                    onClick={() =>
-                      editingSession.recurrence_group_id
-                        ? withScope(
-                            editingSession,
-                            {
-                              title: t("schedule.form.updateTitle"),
-                              description: t("schedule.form.applyChangesTo"),
-                              confirmLabel: t("schedule.form.update"),
-                            },
-                            (scope) => handleSave(false, scope),
-                          )
-                        : handleSave(false)
-                    }
+                    onClick={() => {
+                      const save = () =>
+                        editingSession.recurrence_group_id
+                          ? withScope(
+                              editingSession,
+                              {
+                                title: t("schedule.form.updateTitle"),
+                                description: t("schedule.form.applyChangesTo"),
+                                confirmLabel: t("schedule.form.update"),
+                              },
+                              (scope) => handleSave(false, scope),
+                            )
+                          : handleSave(false);
+                      // V2-16: a new date/time cancels the bookings — ask first.
+                      const moved =
+                        form.date !== toDateInput(editingSession.start_time) ||
+                        form.start_time !== toTimeInput(editingSession.start_time);
+                      const booked = (editingSession.booked_count ?? 0) > 0 && !isDraft;
+                      if (moved && (booked || (editingSession.recurrence_group_id && !isDraft))) {
+                        setConfirmDialog({
+                          title: t("schedule.move.title"),
+                          description: editingSession.recurrence_group_id
+                            ? t("schedule.move.descSeries")
+                            : t("schedule.move.desc", { count: editingSession.booked_count }),
+                          confirmLabel: t("schedule.move.confirm"),
+                          destructive: true,
+                          onConfirm: save,
+                        });
+                        return;
+                      }
+                      save();
+                    }}
                     disabled={formInvalid}
                   >
                     {saving ? t("schedule.form.saving") : t("schedule.form.update")}
