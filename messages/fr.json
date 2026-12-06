@@ -750,7 +750,13 @@
         "buyPackHint": "cette séance incluse, payé au studio",
         "pendingPack": "Votre {label} sera activé après paiement au studio. En attendant, il couvre uniquement la séance réservée avec.",
         "reserveWithPack": "Réserver avec mon pack",
-        "confirmationCovered": "Votre place est réservée et couverte par votre pack : rien à payer. Vous recevez un e-mail de confirmation."
+        "confirmationCovered": "Votre place est réservée et couverte par votre pack : rien à payer. Vous recevez un e-mail de confirmation.",
+        "packNotice": {
+          "expires_before": "Votre {label} expire le {date}, avant cette séance : il ne peut pas la couvrir. Choisissez un nouveau pack ou une séance à l'unité.",
+          "all_booked": "Les séances restantes de votre {label} sont déjà réservées. Choisissez un nouveau pack ou une séance à l'unité.",
+          "expired": "Votre {label} a expiré le {date} ({left, plural, one {# séance non utilisée} other {# séances non utilisées}}). Choisissez un nouveau pack ou une séance à l'unité.",
+          "exhausted": "Votre {label} est épuisé. Choisissez un nouveau pack ou une séance à l'unité."
+        }
       }
     },
     "manage": {
