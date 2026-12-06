@@ -24,11 +24,14 @@ export const clearVerifiedCookie = (res: NextResponse) => {
   res.cookies.set(VERIFIED_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
 };
 
-/** Headers forwarded to the API (language for emails, client IP for rate limits). */
+/**
+ * Headers forwarded to the API (language for emails, client IP for rate
+ * limits). The language is the one shown on the page (NEXT_LOCALE cookie,
+ * French by default), not the browser's, so emails match the page (V2-01).
+ */
 export const forwardHeaders = (req: NextRequest): Record<string, string> => {
   const h: Record<string, string> = { "Content-Type": "application/json" };
-  const lang = req.headers.get("accept-language");
-  if (lang) h["Accept-Language"] = lang;
+  h["Accept-Language"] = req.cookies.get("NEXT_LOCALE")?.value === "en" ? "en" : "fr";
   const ip = req.headers.get("x-forwarded-for");
   if (ip) h["X-Forwarded-For"] = ip;
   return h;

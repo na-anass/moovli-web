@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { QRCodeSVG } from "qrcode.react";
@@ -22,6 +23,14 @@ interface Ticket {
   session: { start_time: string; end_time: string; provider: { name: string } | null } | null;
   entity: { name: string; slug: string; currency_code: string | null } | null;
 }
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("booking.ticket");
+  return { title: `${t("title")} — Moovli` };
+}
+
+/** Server-rendered per request (no-store), so "now" is the request time. */
+const isFuture = (iso: string | undefined | null) => !!iso && new Date(iso).getTime() > Date.now();
 
 async function getTicket(code: string): Promise<Ticket | null> {
   const res = await fetch(`${API_BASE}/api/bookings/ticket/${encodeURIComponent(code)}`, {
@@ -52,9 +61,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
   const status = STATUS_STYLE[ticket.status] ?? STATUS_STYLE.pending;
   const StatusIcon = status.Icon;
   const isActive = !["cancelled", "no_show", "completed"].includes(ticket.status);
-  const sessionInFuture = ticket.session?.start_time
-    ? new Date(ticket.session.start_time).getTime() > Date.now()
-    : false;
+  const sessionInFuture = isFuture(ticket.session?.start_time);
   const canCancel = ["pending", "confirmed"].includes(ticket.status) && sessionInFuture;
 
   return (

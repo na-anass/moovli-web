@@ -7,6 +7,7 @@
 // its own `currency_code` (entities.currency_code) — pass that here.
 // ============================================================================
 
+import { getDefaultIntlLocale } from "@/lib/datetime";
 export type CurrencyCode =
   | "MAD"
   | "TND"
@@ -48,7 +49,7 @@ function getFormatter(currency: string, locale: string, opts: Intl.NumberFormatO
 }
 
 interface FormatMoneyOptions {
-  /** Browser locale by default. Pass e.g. "fr-MA" or "en-US" to override. */
+  /** Page language by default. Pass e.g. "fr-MA" or "en-US" to override. */
   locale?: string;
   /** Minimum + maximum fraction digits. Defaults to the currency's standard. */
   minimumFractionDigits?: number;
@@ -71,9 +72,10 @@ export function formatMoney(
   const n = amount == null || amount === "" ? 0 : Number(amount);
   if (!Number.isFinite(n)) return "—";
   const cur = currency || DEFAULT_CURRENCY;
+  // The page language, not the browser's: identical on server and client
+  // (no hydration mismatch) and consistent with dates (V2-01).
   const locale =
-    options.locale ||
-    (typeof navigator !== "undefined" ? navigator.language : "en-US");
+    options.locale === "fr" ? "fr-FR" : options.locale === "en" ? "en-GB" : options.locale || getDefaultIntlLocale();
   const f = getFormatter(cur, locale, {
     minimumFractionDigits: options.minimumFractionDigits,
     maximumFractionDigits: options.maximumFractionDigits,

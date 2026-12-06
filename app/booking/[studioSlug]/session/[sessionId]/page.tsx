@@ -4,7 +4,7 @@ import { formatDateFull, formatTimeRange, isPast as isPastInstant } from "@/lib/
 import { ArrowLeftIcon, CalendarIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { GuestBookingForm } from "./guest-booking-form";
 
 interface PageProps {
@@ -15,6 +15,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
   const { studioSlug, sessionId } = await params;
   const supabase = await createClient();
   const t = await getTranslations("booking");
+  const locale = await getLocale();
 
   // Resolve channel
   const { data: channel } = await supabase
@@ -101,7 +102,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
             <CalendarIcon className="size-4 text-muted-foreground" />
             <div>
               <dt className="text-xs text-muted-foreground">{t("session.dateLabel")}</dt>
-              <dd className="font-medium">{formatDateFull(session.start_time)}</dd>
+              <dd className="font-medium">{formatDateFull(session.start_time, locale)}</dd>
             </div>
           </div>
           <div className="flex items-center gap-2">
