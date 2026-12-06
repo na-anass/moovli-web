@@ -735,7 +735,27 @@
         "TOO_MANY_CODES": "Trop de codes demandés. Réessayez dans un moment.",
         "EMAIL_SEND_FAILED": "Le code n'a pas pu être envoyé. Vérifiez l'adresse et réessayez.",
         "EMAIL_NOT_VERIFIED": "Confirmez à nouveau votre e-mail.",
-        "PHONE_REQUIRED": "Le téléphone est obligatoire."
+        "PHONE_REQUIRED": "Le téléphone est obligatoire.",
+        "TRIAL_ALREADY_USED": "La séance d'essai a déjà été utilisée.",
+        "NO_USABLE_PACK": "Votre pack ne peut plus couvrir cette séance. Choisissez une autre formule.",
+        "PACK_UNPAID": "Un pack attend déjà son paiement au studio.",
+        "OFFER_INVALID": "Cette formule n'est plus disponible. Choisissez-en une autre."
+      },
+      "offer": {
+        "title": "Votre formule",
+        "usePack": "Utiliser mon {label}",
+        "packLeft": "{n, plural, one {# séance disponible} other {# séances disponibles}}",
+        "packExpires": "expire le {date}",
+        "included": "Inclus",
+        "trialHint": "Première séance chez ce studio",
+        "trialUsed": "Déjà utilisée : l'essai est valable une seule fois",
+        "buyPack": "Acheter : {name}",
+        "packSessions": "{n} séances",
+        "packValidity": "valable {days} jours",
+        "buyPackHint": "cette séance incluse, payé au studio",
+        "pendingPack": "Votre {label} sera activé après paiement au studio. En attendant, il couvre uniquement la séance réservée avec.",
+        "reserveWithPack": "Réserver avec mon pack",
+        "confirmationCovered": "Votre place est réservée et couverte par votre pack : rien à payer. Vous recevez un e-mail de confirmation."
       }
     }
   },

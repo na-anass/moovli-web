@@ -137,7 +137,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
     if (!collecting || !selected) return [];
     const serviceId = selected.service?.id;
     const opts: { kind: DeskSaleKind; offerId?: string; label: string; price: number; hint?: string }[] = [
-      { kind: "single", label: t("collect.single"), price: collecting.price_mad },
+      { kind: "single", label: t("collect.single"), price: collecting.single_price_mad ?? collecting.price_mad },
     ];
     offers
       .filter((o) => o.kind === "trial" && serviceId && o.service_ids.includes(serviceId))
@@ -367,7 +367,12 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                               disabled={busy === b.id}
                               onClick={() => {
                                 setCollecting(b);
-                                setChoice({ kind: "single" });
+                                // Preselect what the customer chose online (V2-14).
+                                setChoice(
+                                  b.offer_id && b.sale_type
+                                    ? { kind: b.sale_type, offerId: b.offer_id }
+                                    : { kind: "single" },
+                                );
                                 setMethod("cash");
                                 setDiscount({ on: false, type: "percent", value: "", reason: "" });
                               }}

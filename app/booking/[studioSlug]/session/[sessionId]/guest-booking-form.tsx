@@ -4,17 +4,20 @@
 //   1. Séance     — what is being booked
 //   2. Vous       — email confirmed by a 6-digit code (remembered 30 days on
 //                   this device via an httpOnly cookie), phone required, name
-//   3. Confirmer  — offer + recap (V2-14 adds pack / trial choices here)
+//   3. Confirmer  — offer + recap (V2-14): the customer's pack is picked
+//                   automatically; trial once per studio; a pack can be
+//                   bought (paid at the studio); otherwise a single session
 // All calls go through /api/booking/* route handlers so the verified-email
 // token never reaches page JavaScript.
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatDate } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { CheckCircleIcon, CheckIcon, MailCheckIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { CheckCircleIcon, CheckIcon, InfoIcon, MailCheckIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 
 interface Props {
@@ -32,6 +35,22 @@ const EMAIL_RE = /^\S+@\S+\.\S+$/;
 
 type Step = 1 | 2 | 3;
 
+interface OfferOptions {
+  single: { price: number };
+  trial: { offer_id: string; name: string; price: number; eligible: boolean } | null;
+  packs: { pack_id: string; label: string; available: number; sessions_total: number; expires_at: string | null }[];
+  pack_offers: { offer_id: string; name: string; price: number; sessions: number; validity_days: number | null }[];
+  pending_pack: { label: string } | null;
+}
+type Choice =
+  | { type: "single" }
+  | { type: "trial"; offerId: string }
+  | { type: "pack"; packId: string }
+  | { type: "buy_pack"; offerId: string };
+const sameChoice = (a: Choice | null, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
+/** Errors that mean the options changed: reload them. */
+const STALE_CHOICE = ["TRIAL_ALREADY_USED", "NO_USABLE_PACK", "PACK_UNPAID", "OFFER_INVALID"];
+
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, {
     method: "POST",
@@ -44,7 +63,9 @@ const post = async (url: string, body: unknown) => {
 
 export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, priceMad, currency }: Props) {
   const t = useTranslations("booking");
-  const price = formatMoneyWhole(priceMad, currency);
+  const locale = useLocale();
+  const money = (n: number) => formatMoneyWhole(n, currency);
+  const price = money(priceMad);
 
   const [step, setStep] = useState<Step>(1);
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
@@ -62,7 +83,37 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [confirmation, setConfirmation] = useState<{ bookingId: string; qrCode: string } | null>(null);
+  const [confirmation, setConfirmation] = useState<{
+    bookingId: string;
+    qrCode: string;
+    covered: boolean;
+    due: string;
+  } | null>(null);
+
+  // Step 3 — offer
+  const [options, setOptions] = useState<OfferOptions | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+
+  const loadOptions = useCallback(async () => {
+    setLoadingOptions(true);
+    try {
+      const { ok, json } = await post("/api/booking/offers", { entityId, sessionId, phone: phone.trim() });
+      if (!ok) {
+        setOptions(null);
+        setChoice({ type: "single" });
+        return;
+      }
+      const o = json.data as OfferOptions;
+      setOptions(o);
+      // A usable pack is used by default (expiring first).
+      setChoice(o.packs[0] ? { type: "pack", packId: o.packs[0].pack_id } : { type: "single" });
+    } catch {
+      setChoice({ type: "single" });
+    } finally {
+      setLoadingOptions(false);
+    }
+  }, [entityId, sessionId, phone]);
 
   // Is an email already verified on this device?
   useEffect(() => {
@@ -148,15 +199,23 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
         guestName: name.trim(),
         guestPhone: phone.trim(),
         notes: notes.trim() || undefined,
+        choice: choice ?? { type: "single" },
       });
       if (!ok) {
-        if (json?.details?.code === "EMAIL_NOT_VERIFIED") {
+        const code = json?.details?.code;
+        if (code === "EMAIL_NOT_VERIFIED") {
           setVerifiedEmail(null);
           setStep(2);
         }
+        if (STALE_CHOICE.includes(code)) void loadOptions();
         return setError(errorText(json, t("guestForm.bookingFailed")));
       }
-      setConfirmation({ bookingId: json.data.bookingId, qrCode: json.data.qrCode });
+      setConfirmation({
+        bookingId: json.data.bookingId,
+        qrCode: json.data.qrCode,
+        covered: json.data.paymentStatus === "covered_by_pack",
+        due: money(Number(json.data.priceMadAtBooking ?? priceMad)),
+      });
     } catch {
       setError(t("guestForm.networkError"));
     } finally {
@@ -170,10 +229,12 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
         <CheckCircleIcon className="size-12 text-emerald-600 mx-auto" />
         <h2 className="text-lg font-semibold">{t("guestForm.confirmationTitle")}</h2>
         <p className="text-sm text-muted-foreground">
-          {t.rich("guestForm.confirmationBody", {
-            price,
-            strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
-          })}
+          {confirmation.covered
+            ? t("steps.offer.confirmationCovered")
+            : t.rich("guestForm.confirmationBody", {
+                price: confirmation.due,
+                strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+              })}
         </p>
         {confirmation.qrCode && (
           <div className="flex flex-col items-center gap-2 pt-2">
@@ -357,6 +418,7 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
               onClick={() => {
                 setError(null);
                 setStep(3);
+                void loadOptions();
               }}
             >
               {t("steps.continue")}
@@ -368,12 +430,68 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
       {/* Step 3 — offer + confirm */}
       {step === 3 && (
         <div className="space-y-4">
-          <div className="rounded-md border px-3 py-2.5 flex items-center justify-between gap-3">
-            <span>
-              <span className="block text-sm font-medium">{t("steps.single")}</span>
-              <span className="text-xs text-muted-foreground">{t("session.payAtStudioShort")}</span>
-            </span>
-            <span className="text-sm font-semibold tabular-nums">{price}</span>
+          <div>
+            <p className="mb-2 text-xs font-medium text-muted-foreground">{t("steps.offer.title")}</p>
+            {loadingOptions || !choice ? (
+              <p className="text-sm text-muted-foreground">{t("steps.loading")}</p>
+            ) : (
+              <div className="space-y-2" role="radiogroup">
+                {options?.packs.map((p) => (
+                  <OfferCard
+                    key={p.pack_id}
+                    active={sameChoice(choice, { type: "pack", packId: p.pack_id })}
+                    onSelect={() => setChoice({ type: "pack", packId: p.pack_id })}
+                    title={t("steps.offer.usePack", { label: p.label })}
+                    hint={[
+                      t("steps.offer.packLeft", { n: p.available }),
+                      p.expires_at ? t("steps.offer.packExpires", { date: formatDate(p.expires_at, locale) }) : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    right={t("steps.offer.included")}
+                  />
+                ))}
+                {options?.trial && (
+                  <OfferCard
+                    active={sameChoice(choice, { type: "trial", offerId: options.trial.offer_id })}
+                    disabled={!options.trial.eligible}
+                    onSelect={() => setChoice({ type: "trial", offerId: options.trial!.offer_id })}
+                    title={options.trial.name}
+                    hint={options.trial.eligible ? t("steps.offer.trialHint") : t("steps.offer.trialUsed")}
+                    right={money(options.trial.price)}
+                  />
+                )}
+                <OfferCard
+                  active={sameChoice(choice, { type: "single" })}
+                  onSelect={() => setChoice({ type: "single" })}
+                  title={t("steps.single")}
+                  hint={t("session.payAtStudioShort")}
+                  right={price}
+                />
+                {options?.pack_offers.map((o) => (
+                  <OfferCard
+                    key={o.offer_id}
+                    active={sameChoice(choice, { type: "buy_pack", offerId: o.offer_id })}
+                    onSelect={() => setChoice({ type: "buy_pack", offerId: o.offer_id })}
+                    title={t("steps.offer.buyPack", { name: o.name })}
+                    hint={[
+                      t("steps.offer.packSessions", { n: o.sessions }),
+                      o.validity_days ? t("steps.offer.packValidity", { days: o.validity_days }) : null,
+                      t("steps.offer.buyPackHint"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    right={money(o.price)}
+                  />
+                ))}
+                {options?.pending_pack && (
+                  <p className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                    <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                    {t("steps.offer.pendingPack", { label: options.pending_pack.label })}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <dl className="space-y-1 text-sm">
             {[
@@ -392,14 +510,74 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
             <Button variant="ghost" onClick={() => setStep(2)}>
               {t("steps.back")}
             </Button>
-            <Button className="flex-1" disabled={busy} onClick={reserve}>
-              {busy ? t("guestForm.reserving") : t("guestForm.reserveCta", { price })}
+            <Button className="flex-1" disabled={busy || loadingOptions || !choice} onClick={reserve}>
+              {busy
+                ? t("guestForm.reserving")
+                : choice?.type === "pack"
+                  ? t("steps.offer.reserveWithPack")
+                  : t("guestForm.reserveCta", { price: money(choicePrice(options, choice, priceMad)) })}
             </Button>
           </div>
           <p className="text-[10px] text-muted-foreground text-center">{t("guestForm.terms")}</p>
         </div>
       )}
     </div>
+  );
+}
+
+/** Amount to pay at the studio for the chosen offer. */
+function choicePrice(options: OfferOptions | null, choice: Choice | null, fallback: number): number {
+  if (!options || !choice) return fallback;
+  if (choice.type === "trial") return options.trial?.price ?? fallback;
+  if (choice.type === "buy_pack") return options.pack_offers.find((o) => o.offer_id === choice.offerId)?.price ?? fallback;
+  if (choice.type === "pack") return 0;
+  return options.single.price;
+}
+
+function OfferCard({
+  active,
+  disabled,
+  onSelect,
+  title,
+  hint,
+  right,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+  title: string;
+  hint?: string;
+  right: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      disabled={disabled}
+      onClick={onSelect}
+      className={cn(
+        "flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors",
+        active ? "border-primary bg-primary/5" : "hover:bg-muted/50",
+        disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
+      )}
+    >
+      <span className="flex items-start gap-2.5">
+        <span
+          className={cn(
+            "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+            active && "border-primary",
+          )}
+        >
+          {active && <span className="size-2 rounded-full bg-primary" />}
+        </span>
+        <span>
+          <span className="block text-sm font-medium">{title}</span>
+          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        </span>
+      </span>
+      <span className="shrink-0 text-sm font-semibold tabular-nums">{right}</span>
+    </button>
   );
 }
 
