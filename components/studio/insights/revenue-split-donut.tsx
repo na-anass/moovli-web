@@ -14,26 +14,36 @@ export function RevenueSplitDonut({
   marketplace,
   other,
   currency,
+  labels,
 }: {
   direct: number;
   marketplace: number;
   other: number;
   currency: string;
+  /** Custom slice names (V2-18: sale types instead of channels). */
+  labels?: { direct: string; marketplace: string; other: string };
 }) {
   const t = useTranslations("studioMain.insights");
   const total = direct + marketplace + other;
 
   const slices = [
-    { key: "direct", value: direct, color: "var(--chart-1)", name: t("sources.direct") },
+    { key: "direct", value: direct, color: "var(--chart-1)", name: labels?.direct ?? t("sources.direct") },
     {
       key: "marketplace",
       value: marketplace,
       color: "var(--chart-2)",
-      name: t("sources.marketplace"),
+      name: labels?.marketplace ?? t("sources.marketplace"),
     },
     // Only when channel-less bookings actually exist.
     ...(other > 0
-      ? [{ key: "other", value: other, color: "var(--muted-foreground)", name: t("sources.other") }]
+      ? [
+          {
+            key: "other",
+            value: other,
+            color: labels ? "var(--chart-3)" : "var(--muted-foreground)",
+            name: labels?.other ?? t("sources.other"),
+          },
+        ]
       : []),
   ];
 

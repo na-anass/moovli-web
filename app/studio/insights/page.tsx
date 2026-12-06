@@ -20,6 +20,7 @@ import { RevenueChart } from "@/components/studio/insights/revenue-chart";
 import { RevenueSplitDonut } from "@/components/studio/insights/revenue-split-donut";
 import { FillHeatmap } from "@/components/studio/insights/fill-heatmap";
 import { ServicesTable } from "@/components/studio/insights/services-table";
+import { DeclaredSections } from "@/components/studio/insights/declared-sections";
 import { studioApi, type StudioInsights } from "@/lib/api/studio";
 import { useActiveEntity } from "@/lib/studio/active-entity";
 import { formatMoneyWhole } from "@/lib/money";
@@ -42,6 +43,7 @@ export default function InsightsPage() {
 
 function Insights() {
   const t = useTranslations("studioMain.insights");
+  const td = useTranslations("studioMain.insights.declared");
   const activeEntity = useActiveEntity();
   const router = useRouter();
   const pathname = usePathname();
@@ -106,8 +108,13 @@ function Insights() {
           [t("stats.cancelled"), insights.cancelledCount],
           [t("stats.cancellationRate"), `${insights.cancellationRate}%`],
           [t("stats.noShows"), insights.noShowCount],
-          [t("sources.direct"), insights.revenueByChannel.direct],
-          [t("sources.marketplace"), insights.revenueByChannel.marketplace],
+          [td("kinds.single"), insights.declared.sales.byKind.single.amount],
+          [td("kinds.pack"), insights.declared.sales.byKind.pack.amount],
+          [td("kinds.trial"), insights.declared.sales.byKind.trial.amount],
+          [td("checkin.rate"), `${insights.declared.checkin.present}/${insights.declared.checkin.bookings}`],
+          [td("checkin.unpaid"), insights.declared.checkin.unpaid],
+          [td("trials.conversion"), `${insights.declared.trials.converted}/${insights.declared.trials.customers}`],
+          [td("packs.usage"), `${insights.declared.packs.usedSessions}/${insights.declared.packs.soldSessions}`],
           [t("fill.rate"), `${insights.fill.rate}%`],
           [t("fill.emptySeats"), insights.fill.emptySeats],
         ],
@@ -116,15 +123,17 @@ function Insights() {
         name: t("export.perDay"),
         columns: [
           t("export.date"),
-          t("sources.direct"),
-          t("sources.marketplace"),
+          td("kinds.single"),
+          td("kinds.pack"),
+          td("kinds.trial"),
           t("stats.totalBookings"),
           t("stats.cancelled"),
         ],
-        rows: insights.dailyRevenue.map((day, i) => [
+        rows: insights.declared.sales.daily.map((day, i) => [
           day.date,
-          day.direct,
-          day.marketplace,
+          day.single,
+          day.pack,
+          day.trial,
           insights.daily[i]?.bookings ?? 0,
           insights.daily[i]?.cancelled ?? 0,
         ]),
@@ -176,6 +185,8 @@ function Insights() {
   }
 
   const emptySeats = insights?.fill.emptySeats ?? 0;
+  // Sales are split by sale type (V2-18), shown in the channel-shaped charts.
+  const kindLabels = { direct: td("kinds.single"), marketplace: td("kinds.pack"), other: td("kinds.trial") };
   const quietSlots = findQuietSlots(insights);
 
   return (
@@ -206,10 +217,9 @@ function Insights() {
           />
           <StatsCard
             title={t("stats.averageBasket")}
-            value={formatMoneyWhole(insights?.averageBasket ?? 0, currency)}
+            value={insights?.declared.consumed.unitPrice == null ? "—" : formatMoneyWhole(insights.averageBasket, currency)}
             icon={<ShoppingBagIcon className="size-4.5" />}
             accent="sky"
-            trend={delta(insights?.averageBasket ?? 0, insights?.previousAverageBasket ?? 0)}
             description={t("stats.perBooking")}
             tooltip={t("stats.averageBasketTip")}
           />
@@ -245,7 +255,24 @@ function Insights() {
               </h3>
               <p className="text-xs text-muted-foreground">{t("revenuePerDaySub")}</p>
             </div>
-            <RevenueChart daily={insights?.dailyRevenue ?? []} currency={currency} />
+            <RevenueChart
+              daily={(insights?.declared.sales.daily ?? []).map((d) => ({
+                date: d.date,
+                direct: d.single,
+                marketplace: d.pack,
+                other: d.trial,
+              }))}
+              currency={currency}
+              labels={kindLabels}
+            />
+            {(insights?.declared.sales.discounts ?? 0) > 0 && (
+              <p className="mt-3 text-xs text-muted-foreground">
+                {td("discounts", {
+                  amount: formatMoneyWhole(insights!.declared.sales.discounts, currency),
+                  catalog: formatMoneyWhole(insights!.declared.sales.catalog, currency),
+                })}
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl border border-border bg-card p-5">
@@ -254,13 +281,17 @@ function Insights() {
               <p className="text-xs text-muted-foreground">{t("revenueSplitSub")}</p>
             </div>
             <RevenueSplitDonut
-              direct={insights?.revenueByChannel.direct ?? 0}
-              marketplace={insights?.revenueByChannel.marketplace ?? 0}
-              other={insights?.revenueByChannel.other ?? 0}
+              direct={insights?.declared.sales.byKind.single.amount ?? 0}
+              marketplace={insights?.declared.sales.byKind.pack.amount ?? 0}
+              other={insights?.declared.sales.byKind.trial.amount ?? 0}
               currency={currency}
+              labels={kindLabels}
             />
           </div>
         </div>
+
+        {/* ── Declared-sales indicators (V2-18) ───────────────────────────── */}
+        {insights?.declared && <DeclaredSections stats={insights.declared} currency={currency} />}
 
         {/* ── Fill rate ────────────────────────────────────────────────────── */}
         <SectionLabel>{t("sections.fill")}</SectionLabel>

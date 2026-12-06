@@ -97,8 +97,62 @@ export interface InsightsService {
   listedOnMarketplace: boolean;
 }
 
+/** Declared-sales indicators (V2-18, API migration 074). Amounts in MAD. */
+export type SaleKindKey = "trial" | "single" | "pack";
+export interface DeclaredSalesStats {
+  sales: {
+    total: number;
+    previousTotal: number;
+    count: number;
+    catalog: number;
+    discounts: number;
+    byKind: Record<SaleKindKey, { amount: number; count: number }>;
+    daily: { date: string; trial: number; single: number; pack: number }[];
+  };
+  consumed: {
+    total: number;
+    unitPrice: number | null;
+    byKind: Record<SaleKindKey, { sessions: number; unitPrice: number | null }>;
+  };
+  yield: { value: number; potential: number };
+  trials: {
+    booked: number;
+    attended: number;
+    customers: number;
+    converted: number;
+    toSingle: number;
+    toPack: number;
+    avgDays: number | null;
+  };
+  checkin: { bookings: number; present: number; absent: number; unpaid: number };
+  loyalty: { activeCustomers: number; attendedSessions: number; recurringCustomers: number };
+  packs: {
+    sold: number;
+    soldSessions: number;
+    usedSessions: number;
+    dormantSessions: number;
+    dormantValue: number;
+    speed: number | null;
+    timeToUseUp: number | null;
+    ended: number;
+    renewed: number;
+  };
+  followUp: {
+    pack_id: string;
+    label: string;
+    expires_at: string;
+    customer_id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+    left: number;
+  }[];
+}
+
 export interface StudioInsights {
   range: { from: string; to: string };
+  /** V2-18: sales declared by the studio and the indicators built on them. */
+  declared: DeclaredSalesStats;
 
   // ── Counted on the day the booking was MADE ───────────────────────────────
   /** All statuses except waitlist. */

@@ -1418,11 +1418,11 @@
       "stats": {
         "totalBookings": "Total des réservations",
         "totalBookingsTip": "Réservations effectuées sur la période sélectionnée, quel que soit leur statut (annulations et absences comprises). Les inscriptions en liste d'attente ne sont pas comptées. Comptées le jour de la réservation.",
-        "revenue": "Chiffre d'affaires",
-        "revenueTip": "Ce que votre studio gagne sur les séances ayant eu lieu pendant la période : réservations Direct au prix plein, réservations Marketplace après la commission Moovli. Compté à la date de la séance, donc toujours identique à votre tableau de bord.",
-        "averageBasket": "Panier moyen",
-        "averageBasketTip": "Chiffre d'affaires divisé par les réservations qui l'ont généré — ce que rapporte en moyenne un client par séance honorée.",
-        "perBooking": "Par réservation",
+        "revenue": "CA déclaré",
+        "revenueTip": "Ventes encaissées et déclarées par le studio (séances, essais, packs), à la date du paiement. Les paiements annulés ne comptent pas.",
+        "averageBasket": "Prix moyen par séance",
+        "averageBasketTip": "Montants déclarés ÷ séances consommées : pour un pack, son prix divisé par ses séances ; pour une séance ou un essai, le montant payé.",
+        "perBooking": "Par séance consommée",
         "cancelled": "Annulées",
         "cancelledTip": "Réservations effectuées sur la période puis annulées, par le client ou par votre studio.",
         "cancellationRate": "Taux d'annulation",
@@ -1437,10 +1437,10 @@
         "marketplace": "Marketplace",
         "other": "Autre"
       },
-      "revenuePerDay": "Chiffre d'affaires par jour",
-      "revenuePerDaySub": "Réparti par source de réservation",
-      "revenueSplit": "Répartition du CA",
-      "revenueSplitSub": "Par source de réservation",
+      "revenuePerDay": "Ventes déclarées par jour",
+      "revenuePerDaySub": "Par type de vente, à la date du paiement",
+      "revenueSplit": "Répartition des ventes",
+      "revenueSplitSub": "Par type de vente",
       "noRevenue": "Aucun chiffre d'affaires sur cette période.",
       "fill": {
         "title": "Remplissage par créneau",
@@ -1503,6 +1503,64 @@
         "5": "Ven",
         "6": "Sam",
         "7": "Dim"
+      },
+      "declared": {
+        "kinds": {
+          "trial": "Essais",
+          "single": "Séances à l'unité",
+          "pack": "Packs"
+        },
+        "discounts": "{amount} de remises accordées sur {catalog} au prix catalogue.",
+        "sections": {
+          "price": "Prix et revenu",
+          "trials": "Séances d'essai",
+          "checkin": "Check-in et fidélité",
+          "packs": "Packs"
+        },
+        "price": {
+          "unitPrice": "Prix effectif · {kind}",
+          "sessions": "{count} séances · {share} % des séances",
+          "yield": "Rendement des séances",
+          "yieldHint": "Valeur des présences ÷ (capacité × prix catalogue)",
+          "none": "—"
+        },
+        "trials": {
+          "conversion": "Conversion des essais",
+          "conversionHint": "{converted} sur {customers} clients ayant fait leur essai",
+          "split": "Type de conversion",
+          "splitValue": "{single} à l'unité · {pack} en pack",
+          "delay": "Délai moyen de conversion",
+          "delayValue": "{days} j",
+          "attendance": "Présence aux essais",
+          "attendanceHint": "{attended} présents sur {booked} essais réservés"
+        },
+        "checkin": {
+          "rate": "Taux de check-in",
+          "rateHint": "{present} présences sur {bookings} réservations",
+          "unpaid": "Check-in non réglés",
+          "unpaidHint": "{count} présences encore à régler après 48 h",
+          "frequency": "Séances par client",
+          "frequencyHint": "{sessions} séances · {customers} clients actifs",
+          "recurring": "Clients récurrents",
+          "recurringHint": "{count} clients venus au moins 2 fois"
+        },
+        "packs": {
+          "usage": "Utilisation des packs vendus",
+          "usageHint": "{used} séances utilisées sur {bought} · {sold} packs vendus sur la période",
+          "dormant": "Séances dormantes",
+          "dormantHint": "{sessions} séances non utilisées sur des packs expirés",
+          "speed": "Vitesse de consommation",
+          "speedHint": "Au-dessus de 1 : consommé plus vite que la validité",
+          "timeToUseUp": "Délai d'épuisement",
+          "timeToUseUpHint": "Part de la validité utilisée pour épuiser un pack",
+          "renewal": "Renouvellement",
+          "renewalHint": "{renewed} sur {ended} clients ont racheté un pack dans les 30 jours",
+          "followUp": "Packs à relancer",
+          "followUpSub": "Séances restantes et expiration dans moins de 14 jours",
+          "followUpEmpty": "Aucun pack à relancer.",
+          "left": "{count, plural, one {# séance} other {# séances}}",
+          "expires": "expire le {date}"
+        }
       }
     },
     "bookings": {
