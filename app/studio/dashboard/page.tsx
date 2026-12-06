@@ -17,7 +17,7 @@ import {
   serializeDateRange,
   type DateRange,
 } from "@/lib/date-range";
-import { formatTime, formatDateCustom } from "@/lib/datetime";
+import { formatDate, formatTime, formatDateCustom } from "@/lib/datetime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -27,15 +27,14 @@ import {
   CalendarIcon,
   ClockIcon,
   GlobeIcon,
+  HandCoinsIcon,
+  PackageIcon,
   PlusIcon,
   ShoppingBagIcon,
   TrendingUpIcon,
   UsersIcon,
   WalletIcon,
 } from "lucide-react";
-
-/** Keep an amount on one line so a wrapped description breaks between channels, not inside one. */
-const noWrap = (text: string) => text.replace(/\s/g, "\u00A0");
 
 /**
  * Percent change vs the previous period; undefined when there is nothing to compare
@@ -155,27 +154,18 @@ function StudioDashboard() {
         className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 transition-opacity ${refreshing ? "opacity-60" : ""}`}
         aria-busy={refreshing}
       >
+        {/* V2-19: revenue = sales declared by the studio, by payment date. */}
         <StatsCard
           title={t("dashboard.stats.revenue")}
-          value={formatMoneyWhole(metrics?.revenueMad ?? 0, currency)}
+          value={formatMoneyWhole(metrics?.declaredRevenueMad ?? 0, currency)}
           icon={<WalletIcon className="size-5" />}
-          trend={trendVs(metrics?.revenueMad ?? 0, metrics?.previousRevenueMad ?? 0, rangeComplete)}
+          trend={trendVs(
+            metrics?.declaredRevenueMad ?? 0,
+            metrics?.previousDeclaredRevenueMad ?? 0,
+            rangeComplete,
+          )}
           description={
-            showChannelMix
-              ? t("dashboard.stats.revenueByChannel", {
-                  marketplace: noWrap(formatMoneyWhole(metrics?.revenueByChannel.marketplace ?? 0, currency)),
-                  direct: noWrap(formatMoneyWhole(metrics?.revenueByChannel.direct ?? 0, currency)),
-                })
-              : rangeComplete
-                ? t("dashboard.stats.vsPreviousPeriod")
-                : t("dashboard.stats.periodInProgress")
-          }
-          footnote={
-            (metrics?.expectedRevenueMad ?? 0) > 0
-              ? t("dashboard.stats.expectedRevenue", {
-                  amount: noWrap(formatMoneyWhole(metrics?.expectedRevenueMad ?? 0, currency)),
-                })
-              : undefined
+            rangeComplete ? t("dashboard.stats.vsPreviousPeriod") : t("dashboard.stats.periodInProgress")
           }
           tooltip={t("dashboard.stats.revenueTip")}
         />
@@ -203,6 +193,66 @@ function StudioDashboard() {
           description={t("dashboard.stats.scheduledInPeriod")}
           tooltip={t("dashboard.stats.sessionsTip")}
         />
+      </div>
+
+      {/* V2-19: what is left to collect, and packs worth a reminder */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Link
+          href="/studio/customers?filter=balance_due"
+          className="group rounded-xl border border-border bg-card p-5 transition-colors hover:bg-muted/30"
+        >
+          <div className="flex items-center gap-2">
+            <HandCoinsIcon className="size-5 text-amber-600" />
+            <h2 className="font-semibold">{t("dashboard.toCollect.title")}</h2>
+            <ArrowRightIcon className="ml-auto size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+          </div>
+          <p className="mt-3 text-2xl font-semibold tabular-nums">
+            {formatMoneyWhole(metrics?.toCollect.amountMad ?? 0, currency)}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {(metrics?.toCollect.amountMad ?? 0) > 0
+              ? t("dashboard.toCollect.detail", {
+                  customers: metrics?.toCollect.customers ?? 0,
+                  bookings: metrics?.toCollect.bookings ?? 0,
+                })
+              : t("dashboard.toCollect.none")}
+          </p>
+        </Link>
+
+        <div className="rounded-xl border border-border bg-card p-5">
+          <div className="flex items-center gap-2">
+            <PackageIcon className="size-5 text-primary" />
+            <h2 className="font-semibold">{t("dashboard.packsToFollowUp.title")}</h2>
+            <span className="ml-auto text-sm tabular-nums text-muted-foreground">
+              {metrics?.packsToFollowUp.length ?? 0}
+            </span>
+          </div>
+          {(metrics?.packsToFollowUp.length ?? 0) === 0 ? (
+            <p className="mt-3 text-sm text-muted-foreground">{t("dashboard.packsToFollowUp.none")}</p>
+          ) : (
+            <ul className="mt-2 divide-y">
+              {metrics!.packsToFollowUp.slice(0, 4).map((p) => (
+                <li key={p.pack_id} className="flex items-center gap-3 py-2 text-sm">
+                  <Link href={`/studio/customers/${p.customer_id}`} className="truncate font-medium hover:underline">
+                    {p.name}
+                  </Link>
+                  <span className="truncate text-xs text-muted-foreground">{p.phone ?? p.email}</span>
+                  <span className="ml-auto shrink-0 text-xs text-amber-700 dark:text-amber-400">
+                    {t("dashboard.packsToFollowUp.item", {
+                      count: p.left,
+                      date: formatDate(p.expires_at),
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(metrics?.packsToFollowUp.length ?? 0) > 4 && (
+            <Link href="/studio/insights" className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
+              {t("dashboard.packsToFollowUp.seeAll", { count: metrics!.packsToFollowUp.length })}
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Two-column: Upcoming sessions + Channel mix (mix hidden on single-channel plans) */}

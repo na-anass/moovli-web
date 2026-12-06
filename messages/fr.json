@@ -1369,10 +1369,8 @@
       "title": "Tableau de bord",
       "newSession": "Nouvelle séance",
       "stats": {
-        "revenue": "Revenus",
-        "revenueTip": "Revenus gagnés sur les séances ayant eu lieu pendant la période sélectionnée, comptés à la date de la séance. Inclut les clients venus (enregistrés ou terminés) et les absences Marketplace, car la place a été réservée et payée. Les réservations Direct comptent au prix plein, les réservations Marketplace après la commission Moovli. Les réservations en attente, annulées et les absences Direct ne sont pas comptées. « Prévu » correspond aux réservations confirmées pour les séances de la période qui n'ont pas encore eu lieu.",
-        "revenueByChannel": "Marketplace {marketplace} · Direct {direct}",
-        "expectedRevenue": "+ {amount} prévus sur les séances à venir",
+        "revenue": "CA déclaré",
+        "revenueTip": "Ventes encaissées et déclarées par le studio (séances, essais, packs) sur la période, à la date du paiement. Les paiements annulés ne comptent pas. Même chiffre que dans Statistiques.",
         "bookings": "Réservations",
         "bookingsTip": "Réservations effectuées sur la période sélectionnée (en attente, confirmées, enregistrées ou terminées), comptées le jour de la réservation, pas le jour de la séance. Les annulations et absences sont exclues.",
         "vsPreviousPeriod": "vs période précédente",
@@ -1406,7 +1404,18 @@
         "customersDesc": "Voir qui a réservé chez vous et leur historique"
       },
       "totalBookingsRange": "{count, plural, one {# réservation sur la période} other {# réservations sur la période}}",
-      "noBookingsRange": "Aucune réservation sur la période."
+      "noBookingsRange": "Aucune réservation sur la période.",
+      "toCollect": {
+        "title": "À régler",
+        "detail": "{customers, plural, one {# client} other {# clients}} · {bookings, plural, one {# séance passée non réglée} other {# séances passées non réglées}}",
+        "none": "Tout est réglé."
+      },
+      "packsToFollowUp": {
+        "title": "Packs à relancer",
+        "none": "Aucun pack n'expire dans les 14 prochains jours avec des séances à réserver.",
+        "item": "{count, plural, one {# séance} other {# séances}} · expire le {date}",
+        "seeAll": "Voir les {count} packs"
+      }
     },
     "insights": {
       "title": "Statistiques",

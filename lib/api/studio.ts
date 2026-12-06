@@ -58,6 +58,13 @@ export interface StudioDashboardMetrics {
   /** Direct-channel bookings awaiting studio confirmation (not range-bound). */
   /** Up to 5 sessions starting in the next 24 hours (not range-bound). */
   upcomingSessions: DashboardUpcomingSession[];
+  /** V2-19: sales declared by the studio in the range (payment date). */
+  declaredRevenueMad: number;
+  previousDeclaredRevenueMad: number;
+  /** V2-19: owed for sessions already held (not range-bound). */
+  toCollect: { amountMad: number; customers: number; bookings: number };
+  /** V2-19: packs with sessions to book, expiring within 14 days. */
+  packsToFollowUp: DeclaredSalesStats["followUp"];
 }
 
 export interface InsightsDailyPoint {
