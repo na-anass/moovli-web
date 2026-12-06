@@ -1418,11 +1418,11 @@
       "stats": {
         "totalBookings": "Total bookings",
         "totalBookingsTip": "Bookings made in the selected period, whatever their status (cancellations and no-shows included). Waitlist entries are not counted. Counted on the day the booking was made.",
-        "revenue": "Revenue",
-        "revenueTip": "What your studio earns from sessions that took place in the selected period: Direct bookings at full price, Marketplace bookings after the Moovli commission. Counted on the session date, so this always matches your dashboard.",
-        "averageBasket": "Average basket",
-        "averageBasketTip": "Revenue divided by the bookings that produced it — the average a customer is worth per attended session.",
-        "perBooking": "Per booking",
+        "revenue": "Declared revenue",
+        "revenueTip": "Sales collected and declared by the studio (sessions, trials, packs), on the payment date. Voided payments don't count.",
+        "averageBasket": "Average price per session",
+        "averageBasketTip": "Declared amounts ÷ sessions used: for a pack, its price divided by its sessions; for a single session or a trial, the amount paid.",
+        "perBooking": "Per session used",
         "cancelled": "Cancelled",
         "cancelledTip": "Bookings made in the selected period that were later cancelled, by the customer or by your studio.",
         "cancellationRate": "Cancellation rate",
@@ -1437,10 +1437,10 @@
         "marketplace": "Marketplace",
         "other": "Other"
       },
-      "revenuePerDay": "Revenue per day",
-      "revenuePerDaySub": "Split by where the booking came from",
-      "revenueSplit": "Revenue split",
-      "revenueSplitSub": "By booking source",
+      "revenuePerDay": "Declared sales per day",
+      "revenuePerDaySub": "By sale type, on the payment date",
+      "revenueSplit": "Sales split",
+      "revenueSplitSub": "By sale type",
       "noRevenue": "No revenue in this period yet.",
       "fill": {
         "title": "Fill rate by time slot",
@@ -1503,6 +1503,64 @@
         "5": "Fri",
         "6": "Sat",
         "7": "Sun"
+      },
+      "declared": {
+        "kinds": {
+          "trial": "Trials",
+          "single": "Single sessions",
+          "pack": "Packs"
+        },
+        "discounts": "{amount} in discounts on {catalog} at catalogue price.",
+        "sections": {
+          "price": "Price and revenue",
+          "trials": "Trial sessions",
+          "checkin": "Check-in and loyalty",
+          "packs": "Packs"
+        },
+        "price": {
+          "unitPrice": "Effective price · {kind}",
+          "sessions": "{count} sessions · {share}% of sessions",
+          "yield": "Session yield",
+          "yieldHint": "Value of attendances ÷ (capacity × catalogue price)",
+          "none": "—"
+        },
+        "trials": {
+          "conversion": "Trial conversion",
+          "conversionHint": "{converted} of {customers} customers who took their trial",
+          "split": "Conversion type",
+          "splitValue": "{single} single · {pack} pack",
+          "delay": "Average time to convert",
+          "delayValue": "{days} d",
+          "attendance": "Trial attendance",
+          "attendanceHint": "{attended} attended of {booked} trials booked"
+        },
+        "checkin": {
+          "rate": "Check-in rate",
+          "rateHint": "{present} attended of {bookings} bookings",
+          "unpaid": "Unpaid check-ins",
+          "unpaidHint": "{count} attendances still unpaid after 48 h",
+          "frequency": "Sessions per customer",
+          "frequencyHint": "{sessions} sessions · {customers} active customers",
+          "recurring": "Recurring customers",
+          "recurringHint": "{count} customers came at least twice"
+        },
+        "packs": {
+          "usage": "Usage of packs sold",
+          "usageHint": "{used} sessions used of {bought} · {sold} packs sold in the period",
+          "dormant": "Dormant sessions",
+          "dormantHint": "{sessions} sessions unused on expired packs",
+          "speed": "Consumption speed",
+          "speedHint": "Above 1: used faster than the validity",
+          "timeToUseUp": "Time to use up",
+          "timeToUseUpHint": "Share of the validity used to finish a pack",
+          "renewal": "Renewal",
+          "renewalHint": "{renewed} of {ended} customers bought a new pack within 30 days",
+          "followUp": "Packs to follow up",
+          "followUpSub": "Sessions left and expiring within 14 days",
+          "followUpEmpty": "No pack to follow up.",
+          "left": "{count, plural, one {# session} other {# sessions}}",
+          "expires": "expires {date}"
+        }
       }
     },
     "bookings": {

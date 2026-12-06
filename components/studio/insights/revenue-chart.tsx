@@ -62,9 +62,12 @@ const bucketize = (
 export function RevenueChart({
   daily,
   currency,
+  labels,
 }: {
   daily: InsightsDailyRevenuePoint[];
   currency: string;
+  /** Custom series names (V2-18: sale types instead of channels). */
+  labels?: { direct: string; marketplace: string; other: string };
 }) {
   const t = useTranslations("studioMain.insights");
   const locale = useLocale();
@@ -79,10 +82,16 @@ export function RevenueChart({
   };
 
   const series = [
-    { key: "direct" as const, color: "var(--chart-1)", name: t("sources.direct") },
-    { key: "marketplace" as const, color: "var(--chart-2)", name: t("sources.marketplace") },
+    { key: "direct" as const, color: "var(--chart-1)", name: labels?.direct ?? t("sources.direct") },
+    { key: "marketplace" as const, color: "var(--chart-2)", name: labels?.marketplace ?? t("sources.marketplace") },
     ...(hasOther
-      ? [{ key: "other" as const, color: "var(--muted-foreground)", name: t("sources.other") }]
+      ? [
+          {
+            key: "other" as const,
+            color: labels ? "var(--chart-3)" : "var(--muted-foreground)",
+            name: labels?.other ?? t("sources.other"),
+          },
+        ]
       : []),
   ];
 
