@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 
 export const locales = ["en", "fr"] as const;
 export type Locale = (typeof locales)[number];
-export const defaultLocale: Locale = "en";
+// French-first product (V2-01): visitors with no cookie (booking page,
+// ticket) see French. Logged-in users get their saved language (middleware).
+export const defaultLocale: Locale = "fr";
 export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export function isLocale(value: string | undefined | null): value is Locale {
@@ -13,7 +15,7 @@ export function isLocale(value: string | undefined | null): value is Locale {
 /**
  * next-intl in "without i18n routing" mode: the active locale comes from the
  * `NEXT_LOCALE` cookie (set by the account language switcher / middleware),
- * not from the URL. Falls back to English.
+ * not from the URL. Falls back to French.
  */
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();

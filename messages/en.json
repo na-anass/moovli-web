@@ -41,15 +41,15 @@
     "crumbs": {
       "admin": "Admin",
       "studio": "Studio",
-      "instructor": "Instructor",
+      "instructor": "Coach",
       "dashboard": "Dashboard",
       "users": "Users",
       "studios": "Studios",
       "bookings": "Bookings",
-      "analytics": "Analytics",
+      "analytics": "Statistics",
       "schedule": "Schedule",
       "pricing": "Pricing",
-      "instructors": "Instructors",
+      "instructors": "Coaches",
       "insights": "Insights",
       "team": "Team",
       "settings": "Settings",
@@ -206,7 +206,7 @@
       "tip": "The total a customer has spent with you since their first booking."
     },
     "instructor": {
-      "term": "Instructor",
+      "term": "Coach",
       "tip": "The teacher or coach assigned to a session."
     },
     "bookingPolicies": {
@@ -234,7 +234,7 @@
       "tip": "Your team's accounts with dashboard access."
     },
     "analytics": {
-      "term": "Analytics",
+      "term": "Statistics",
       "tip": "Your stats: bookings, cancellations, channel split."
     }
   },
@@ -606,7 +606,7 @@
       "openFullPage": "Open full session page"
     },
     "view": {
-      "searchPlaceholder": "Search by class, instructor, day…",
+      "searchPlaceholder": "Search by class, coach, day…",
       "sessionCount": "{count, plural, one {# session} other {# sessions}}",
       "pickDate": "Pick a date",
       "dateChips": {
@@ -616,7 +616,7 @@
         "week": "This week"
       },
       "allServices": "All services",
-      "allInstructors": "All instructors",
+      "allInstructors": "All coaches",
       "timeAny": "Any time",
       "timeMorning": "Morning",
       "timeAfternoon": "Afternoon",
@@ -645,7 +645,7 @@
       "backToAll": "Back to all sessions",
       "dateLabel": "Date",
       "timeLabel": "Time",
-      "instructorLabel": "Instructor",
+      "instructorLabel": "Coach",
       "locationLabel": "Location",
       "fullyBooked": "This session is fully booked.",
       "alreadyStarted": "This session has already started."
@@ -679,7 +679,7 @@
       "service": "Class",
       "date": "Date",
       "time": "Time",
-      "instructor": "Instructor",
+      "instructor": "Coach",
       "name": "Name",
       "price": "Price",
       "payAtStudio": "pay at studio",
@@ -968,16 +968,16 @@
     },
     "team": {
       "title": "Your team",
-      "subtitle": "Add your instructors so you can assign them to classes. This step is optional.",
+      "subtitle": "Add your coaches so you can assign them to classes. This step is optional.",
       "inactive": "Inactive",
-      "instructor": "Instructor",
-      "addInstructor": "Add an instructor",
-      "editInstructor": "Edit instructor",
-      "updateInstructor": "Update instructor",
-      "editSubtitle": "Update this instructor's profile.",
+      "instructor": "Coach",
+      "addInstructor": "Add a coach",
+      "editInstructor": "Edit coach",
+      "updateInstructor": "Update coach",
+      "editSubtitle": "Update this coach's profile.",
       "addSubtitle": "Add someone who teaches at your studio. Add an email to give them a login.",
       "errors": {
-        "nameRequired": "Please enter the instructor's name."
+        "nameRequired": "Please enter the coach's name."
       }
     },
     "planning": {
@@ -987,7 +987,7 @@
       "addClass": "Add class",
       "noServices": "Add a service first (Studio → Services) to schedule classes.",
       "noClass": "No class",
-      "noInstructor": "No instructor",
+      "noInstructor": "No coach",
       "spots": "{count, plural, one {# spot} other {# spots}}",
       "add": "Add",
       "days": {
@@ -1004,7 +1004,7 @@
         "service": "Service",
         "day": "Day",
         "startTime": "Start time",
-        "instructor": "Instructor",
+        "instructor": "Coach",
         "capacity": "Capacity",
         "price": "Price ({currency})",
         "repeatWeekly": "Repeat weekly",
@@ -1126,7 +1126,7 @@
       },
       "yourPage": "Your page",
       "preview": "Preview",
-      "pageHelpLive": "Your page is visible to anyone with this link. Bookings show up in your Bookings inbox as pending — confirm to lock in the seat.",
+      "pageHelpLive": "Your page is visible to anyone with this link. Bookings are confirmed right away and show up in Bookings; the customer pays at the studio.",
       "pageHelpConfiguredOff": "Your page is configured but the channel is currently off.",
       "pageHelpPreview": "Preview your page, then publish to make it live.",
       "publishing": "Publishing…",
@@ -1348,10 +1348,10 @@
       "bookings": "Bookings",
       "customers": "Customers",
       "services": "Services",
-      "instructors": "Instructors or coaches",
+      "instructors": "Coaches",
       "marketplace": "Marketplace",
       "direct": "Direct",
-      "analytics": "Analytics",
+      "analytics": "Statistics",
       "members": "Members",
       "billing": "Billing",
       "docs": "Docs",
@@ -1372,7 +1372,7 @@
         "revenue": "Declared revenue",
         "revenueTip": "Sales collected and declared by the studio (sessions, trials, packs) in the period, on the payment date. Voided payments don't count. Same figure as in Statistics.",
         "bookings": "Bookings",
-        "bookingsTip": "Bookings made in the selected period (pending, confirmed, checked-in or completed), counted on the day they were booked, not the day of the session. Cancellations and no-shows are excluded.",
+        "bookingsTip": "Bookings made in the selected period (confirmed, checked-in or completed), counted on the day they were booked, not the day of the session. Cancellations and no-shows are excluded.",
         "vsPreviousPeriod": "vs previous period",
         "periodInProgress": "Period in progress",
         "customers": "Customers",
@@ -1397,7 +1397,7 @@
       "directPage": "Direct page",
       "quickLinks": {
         "manageBookings": "Manage bookings",
-        "manageBookingsDesc": "Check in attendees, confirm pending direct bookings",
+        "manageBookingsDesc": "Today's check-in, payments and upcoming bookings",
         "servicesPricing": "Services & pricing",
         "servicesPricingDesc": "Edit duration, capacity, and price defaults",
         "customers": "Customers",
@@ -1853,7 +1853,7 @@
         },
         "manager": {
           "label": "Manager",
-          "description": "Manage sessions, pricing, instructors, insights"
+          "description": "Manage sessions, pricing, coaches, insights"
         },
         "staff": {
           "label": "Staff",
@@ -1895,7 +1895,7 @@
       "working": "Working…",
       "ok": "OK",
       "dismiss": "Dismiss",
-      "searchPlaceholder": "Search service or instructor…",
+      "searchPlaceholder": "Search service or coach…",
       "shownCount": "{shown} of {total} shown",
       "daySessionCount": "{count, plural, one {# session} other {# sessions}}",
       "waitlistShort": "+{count} wl",
@@ -2004,7 +2004,7 @@
         "selectService": "Select a service",
         "serviceMeta": "{duration}min · {price} · {capacity} spots",
         "whoTeaches": "Who teaches",
-        "noInstructor": "No instructor assigned",
+        "noInstructor": "No coach assigned",
         "when": "When",
         "startTime": "Start time",
         "endTime": "End time",
@@ -2083,9 +2083,9 @@
       }
     },
     "instructorsPage": {
-      "title": "Instructors or coaches",
-      "count": "{count, plural, =0 {No instructors} one {# instructor} other {# instructors}}",
-      "add": "Add instructor",
+      "title": "Coaches",
+      "count": "{count, plural, =0 {No coaches} one {# coach} other {# coaches}}",
+      "add": "Add coach",
       "searchPlaceholder": "Search name, email or title…",
       "statusPlaceholder": "Status",
       "allStatuses": "All statuses",
@@ -2093,7 +2093,7 @@
       "statusInactive": "Inactive",
       "shown": "{filtered} of {total} shown",
       "col": {
-        "instructor": "Instructor",
+        "instructor": "Coach",
         "contact": "Contact",
         "tier": "Tier",
         "sessions": "Sessions",
@@ -2106,29 +2106,29 @@
         "delete": "Delete"
       },
       "form": {
-        "editTitle": "Edit instructor",
-        "addTitle": "Add instructor",
-        "editSubtitle": "Update this instructor’s profile.",
+        "editTitle": "Edit coach",
+        "addTitle": "Add coach",
+        "editSubtitle": "Update this coach’s profile.",
         "addSubtitle": "Add someone who teaches at your studio. Add an email to give them a login.",
         "cancel": "Cancel",
         "saving": "Saving…",
-        "update": "Update instructor",
-        "add": "Add instructor",
-        "saveError": "Couldn’t save instructor. Please try again."
+        "update": "Update coach",
+        "add": "Add coach",
+        "saveError": "Couldn’t save coach. Please try again."
       },
       "del": {
-        "title": "Delete instructor?",
+        "title": "Delete coach?",
         "subtitle": "This action cannot be undone.",
         "cancel": "Cancel",
         "deleting": "Deleting…",
-        "confirm": "Delete instructor",
+        "confirm": "Delete coach",
         "confirmText": "Permanently delete <b>{name}</b>?",
         "hint": "If they’re assigned to any sessions, the delete is blocked — deactivate them instead (toggle Active off), which hides them without breaking existing bookings.",
-        "error": "Couldn’t delete instructor."
+        "error": "Couldn’t delete coach."
       },
       "preview": {
-        "title": "Instructor preview",
-        "subtitle": "How this instructor’s profile reads.",
+        "title": "Coach preview",
+        "subtitle": "How this coach’s profile reads.",
         "close": "Close",
         "edit": "Edit",
         "email": "Email",
@@ -2505,11 +2505,11 @@
     },
     "providerForm": {
       "name": "Name *",
-      "namePlaceholder": "Instructor name",
+      "namePlaceholder": "Coach name",
       "titleLabel": "Title",
       "titlePlaceholder": "e.g. Senior Pilates Coach",
       "email": "Email",
-      "emailHint": "Adding an email provisions an instructor login.",
+      "emailHint": "Adding an email provisions a coach login.",
       "phone": "Phone",
       "experience": "Experience (yrs)",
       "rate": "Rate ({currency})",
@@ -2559,5 +2559,9 @@
       "lastMonth": "Last month",
       "custom": "Custom range"
     }
+  },
+  "meta": {
+    "appTitle": "Moovli Dashboard",
+    "appDescription": "Moovli studio, coach and admin dashboard"
   }
 }

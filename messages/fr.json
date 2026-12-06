@@ -46,7 +46,7 @@
       "users": "Utilisateurs",
       "studios": "Studios",
       "bookings": "Réservations",
-      "analytics": "Analytics",
+      "analytics": "Statistiques",
       "schedule": "Planning",
       "pricing": "Tarification",
       "instructors": "Instructeurs",
@@ -207,7 +207,7 @@
     },
     "instructor": {
       "term": "Instructeur",
-      "tip": "Le professeur ou coach assigné à une séance."
+      "tip": "L'instructeur assigné à une séance."
     },
     "bookingPolicies": {
       "term": "Politiques de réservation",
@@ -234,7 +234,7 @@
       "tip": "Les comptes de votre équipe ayant accès au dashboard."
     },
     "analytics": {
-      "term": "Analytics",
+      "term": "Statistiques",
       "tip": "Vos statistiques : réservations, annulations, répartition par canal."
     }
   },
@@ -606,7 +606,7 @@
       "openFullPage": "Ouvrir la page complète de la séance"
     },
     "view": {
-      "searchPlaceholder": "Rechercher par cours, coach, jour…",
+      "searchPlaceholder": "Rechercher par cours, instructeur, jour…",
       "sessionCount": "{count, plural, one {# séance} other {# séances}}",
       "pickDate": "Choisir une date",
       "dateChips": {
@@ -616,7 +616,7 @@
         "week": "Cette semaine"
       },
       "allServices": "Tous les cours",
-      "allInstructors": "Tous les coachs",
+      "allInstructors": "Tous les instructeurs",
       "timeAny": "Tout moment",
       "timeMorning": "Matin",
       "timeAfternoon": "Après-midi",
@@ -645,7 +645,7 @@
       "backToAll": "Retour à toutes les séances",
       "dateLabel": "Date",
       "timeLabel": "Heure",
-      "instructorLabel": "Coach",
+      "instructorLabel": "Instructeur",
       "locationLabel": "Lieu",
       "fullyBooked": "Cette séance est complète.",
       "alreadyStarted": "Cette séance a déjà commencé."
@@ -679,7 +679,7 @@
       "service": "Cours",
       "date": "Date",
       "time": "Heure",
-      "instructor": "Intervenant",
+      "instructor": "Instructeur",
       "name": "Nom",
       "price": "Prix",
       "payAtStudio": "à payer au studio",
@@ -1126,7 +1126,7 @@
       },
       "yourPage": "Votre page",
       "preview": "Aperçu",
-      "pageHelpLive": "Votre page est visible par toute personne disposant de ce lien. Les réservations apparaissent dans votre boîte Réservations en attente — confirmez pour valider la place.",
+      "pageHelpLive": "Votre page est visible par toute personne disposant de ce lien. Les réservations sont confirmées tout de suite et apparaissent dans Réservations ; le client paie au studio.",
       "pageHelpConfiguredOff": "Votre page est configurée mais le canal est actuellement désactivé.",
       "pageHelpPreview": "Prévisualisez votre page, puis publiez-la pour la mettre en ligne.",
       "publishing": "Publication…",
@@ -1348,10 +1348,10 @@
       "bookings": "Réservations",
       "customers": "Clients",
       "services": "Services",
-      "instructors": "Instructeurs ou coachs",
+      "instructors": "Instructeurs",
       "marketplace": "Marketplace",
       "direct": "Direct",
-      "analytics": "Analytics",
+      "analytics": "Statistiques",
       "members": "Membres",
       "billing": "Facturation",
       "docs": "Aide",
@@ -1372,7 +1372,7 @@
         "revenue": "CA déclaré",
         "revenueTip": "Ventes encaissées et déclarées par le studio (séances, essais, packs) sur la période, à la date du paiement. Les paiements annulés ne comptent pas. Même chiffre que dans Statistiques.",
         "bookings": "Réservations",
-        "bookingsTip": "Réservations effectuées sur la période sélectionnée (en attente, confirmées, enregistrées ou terminées), comptées le jour de la réservation, pas le jour de la séance. Les annulations et absences sont exclues.",
+        "bookingsTip": "Réservations effectuées sur la période sélectionnée (confirmées, enregistrées ou terminées), comptées le jour de la réservation, pas le jour de la séance. Les annulations et absences sont exclues.",
         "vsPreviousPeriod": "vs période précédente",
         "periodInProgress": "Période en cours",
         "customers": "Clients",
@@ -1397,7 +1397,7 @@
       "directPage": "Page Direct",
       "quickLinks": {
         "manageBookings": "Gérer les réservations",
-        "manageBookingsDesc": "Enregistrer les arrivées, confirmer les réservations Direct en attente",
+        "manageBookingsDesc": "Check-in du jour, encaissements et réservations à venir",
         "servicesPricing": "Services et tarifs",
         "servicesPricingDesc": "Modifier la durée, la capacité et les tarifs par défaut",
         "customers": "Clients",
@@ -1853,7 +1853,7 @@
         },
         "manager": {
           "label": "Manager",
-          "description": "Gérer les séances, les tarifs, les intervenants, les analyses"
+          "description": "Gérer les séances, les tarifs, les instructeurs, les statistiques"
         },
         "staff": {
           "label": "Personnel",
@@ -1895,7 +1895,7 @@
       "working": "En cours…",
       "ok": "OK",
       "dismiss": "Fermer",
-      "searchPlaceholder": "Rechercher un service ou un intervenant…",
+      "searchPlaceholder": "Rechercher un service ou un instructeur…",
       "shownCount": "{shown} sur {total} affichées",
       "daySessionCount": "{count, plural, one {# séance} other {# séances}}",
       "waitlistShort": "+{count} la",
@@ -2004,7 +2004,7 @@
         "selectService": "Sélectionner un service",
         "serviceMeta": "{duration}min · {price} · {capacity} places",
         "whoTeaches": "Qui anime",
-        "noInstructor": "Aucun intervenant assigné",
+        "noInstructor": "Aucun instructeur assigné",
         "when": "Quand",
         "startTime": "Heure de début",
         "endTime": "Heure de fin",
@@ -2083,7 +2083,7 @@
       }
     },
     "instructorsPage": {
-      "title": "Instructeurs ou coachs",
+      "title": "Instructeurs",
       "count": "{count, plural, =0 {Aucun instructeur} one {# instructeur} other {# instructeurs}}",
       "add": "Ajouter un instructeur",
       "searchPlaceholder": "Rechercher par nom, e-mail ou titre…",
@@ -2507,7 +2507,7 @@
       "name": "Nom *",
       "namePlaceholder": "Nom de l'instructeur",
       "titleLabel": "Titre",
-      "titlePlaceholder": "ex. Coach Pilates senior",
+      "titlePlaceholder": "ex. Instructeur Pilates senior",
       "email": "E-mail",
       "emailHint": "Renseigner un e-mail crée un accès instructeur.",
       "phone": "Téléphone",
@@ -2559,5 +2559,9 @@
       "lastMonth": "Mois dernier",
       "custom": "Période personnalisée"
     }
+  },
+  "meta": {
+    "appTitle": "Moovli — Tableau de bord",
+    "appDescription": "Tableau de bord Moovli pour les studios, instructeurs et administrateurs"
   }
 }

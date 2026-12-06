@@ -1,7 +1,24 @@
 import { test, expect } from "@playwright/test";
 
 // Public booking page — no auth.
-test.use({ storageState: { cookies: [], origins: [] } });
+// Signed out, but in English: the specs assert English labels (default is French).
+test.use({
+  storageState: {
+    cookies: [
+      {
+        name: "NEXT_LOCALE",
+        value: "en",
+        domain: "localhost",
+        path: "/",
+        expires: -1,
+        httpOnly: false,
+        secure: false,
+        sameSite: "Lax",
+      },
+    ],
+    origins: [],
+  },
+});
 
 const SLUG = process.env.E2E_STUDIO_SLUG || "the-pilates-studio-morocco";
 

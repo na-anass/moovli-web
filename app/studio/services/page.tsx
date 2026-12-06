@@ -394,12 +394,12 @@ export default function ServicesPage() {
             canManage
               ? (s) => [
                   {
-                    label: "Edit",
+                    label: t("schedule.rowActions.edit"),
                     icon: PencilIcon,
                     onClick: () => openEdit(s),
                   },
                   {
-                    label: "Delete",
+                    label: t("schedule.rowActions.delete"),
                     icon: Trash2Icon,
                     variant: "destructive",
                     separatorBefore: true,

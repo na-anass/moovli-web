@@ -22,14 +22,25 @@
 import {
   addDays as dfAddDays,
   differenceInMinutes,
-  formatDistanceToNow,
   isPast as dfIsPast,
   isSameDay,
   startOfWeek,
 } from "date-fns";
 
-/** Fallback locale when the caller doesn't pass the active app locale. */
-const LOCALE = "en-GB";
+/**
+ * Locale used when a caller doesn't pass one (V2-01). French by default (the
+ * product is French-first); <DateLocaleSync> in the root layout sets it to the
+ * active next-intl locale while rendering, so every date follows the language
+ * the viewer chose. Callers that pass `locale` explicitly are unaffected.
+ */
+let defaultLocale = "fr-FR";
+
+export const setDefaultDateLocale = (locale: string | undefined) => {
+  defaultLocale = locale === "en" ? "en-GB" : "fr-FR";
+};
+
+/** The page's Intl locale ("fr-FR" / "en-GB"), shared with lib/money. */
+export const getDefaultIntlLocale = (): string => defaultLocale;
 
 /**
  * Map the app locale ("en"/"fr", from next-intl) to a BCP-47 tag for Intl.
@@ -38,7 +49,7 @@ const LOCALE = "en-GB";
  * explicitly keeps SSR and client output identical (no hydration mismatch).
  */
 const resolveLocale = (locale?: string): string =>
-  locale === "fr" ? "fr-FR" : locale === "en" ? "en-GB" : LOCALE;
+  locale === "fr" ? "fr-FR" : locale === "en" ? "en-GB" : defaultLocale;
 
 /** undefined = viewer's local timezone. Set to an IANA zone to pin display tz. */
 const DISPLAY_TIME_ZONE: string | undefined = undefined;
@@ -140,9 +151,18 @@ export const formatTimeRange = (start: DateInput, end: DateInput): string =>
   `${formatTime(start)} – ${formatTime(end)}`;
 
 /** "in 2 hours" / "3 days ago" */
-export const formatRelative = (value: DateInput): string => {
+export const formatRelative = (value: DateInput, locale?: string): string => {
   const d = toDate(value);
-  return d ? formatDistanceToNow(d, { addSuffix: true }) : PLACEHOLDER;
+  if (!d) return PLACEHOLDER;
+  // Intl's relative-time wording, in the active language.
+  const rtf = new Intl.RelativeTimeFormat(resolveLocale(locale), { numeric: "auto" });
+  const diffMin = Math.round((d.getTime() - Date.now()) / 60_000);
+  const abs = Math.abs(diffMin);
+  if (abs < 60) return rtf.format(diffMin, "minute");
+  if (abs < 60 * 24) return rtf.format(Math.round(diffMin / 60), "hour");
+  if (abs < 60 * 24 * 30) return rtf.format(Math.round(diffMin / 1440), "day");
+  if (abs < 60 * 24 * 365) return rtf.format(Math.round(diffMin / 43200), "month");
+  return rtf.format(Math.round(diffMin / 525600), "year");
 };
 
 /**
