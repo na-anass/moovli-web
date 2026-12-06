@@ -294,7 +294,7 @@ export const studioApi = {
     data: Record<string, any>,
     scope: SessionScope = "single",
   ) =>
-    apiClient<{ success: boolean; updated: number; session?: any }>(
+    apiClient<{ success: boolean; updated: number; session?: any; bookings_cancelled?: number }>(
       `/api/studio/${entityId}/sessions/${sessionId}?scope=${scope}`,
       { method: "PUT", body: JSON.stringify(data) },
     ),
@@ -309,7 +309,7 @@ export const studioApi = {
 
   // Cancel a published session. scope selects the slice of a recurring series.
   cancelSession: (entityId: string, sessionId: string, scope: SessionScope = "single") =>
-    apiClient<{ success: boolean; message: string; cancelled: number }>(
+    apiClient<{ success: boolean; message: string; cancelled: number; bookings_cancelled?: number }>(
       `/api/studio/${entityId}/sessions/${sessionId}/cancel?scope=${scope}`,
       { method: "POST" },
     ),
