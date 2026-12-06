@@ -1285,6 +1285,10 @@
       "free": "Free",
       "planCopy": {
         "moovli": "Your own booking page, shareable links, an embeddable widget, and exposure to Moovli app users. Starts with a 60-day free trial. Direct bookings carry no commission."
+      },
+      "interval": {
+        "month": "month",
+        "year": "year"
       }
     },
     "deactivate": {
@@ -2569,5 +2573,18 @@
   "meta": {
     "appTitle": "Moovli Dashboard",
     "appDescription": "Moovli studio, coach and admin dashboard"
+  },
+  "capabilities": {
+    "channel_marketplace": "Moovli marketplace",
+    "channel_direct_hosted": "Booking page",
+    "channel_direct_link": "Shareable booking links",
+    "channel_direct_embed": "Embeddable widget",
+    "feature_insights_advanced": "Advanced statistics",
+    "feature_customers_export": "Customer export",
+    "limit_team_members": "Team members",
+    "limit_instructors": "Coaches",
+    "limit_services": "Services",
+    "limit_sessions_per_month": "Sessions per month",
+    "pricing_tier_delta_pct": "Marketplace price delta"
   }
 }
