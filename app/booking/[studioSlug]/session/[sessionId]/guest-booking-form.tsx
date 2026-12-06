@@ -41,6 +41,13 @@ interface OfferOptions {
   packs: { pack_id: string; label: string; available: number; sessions_total: number; expires_at: string | null }[];
   pack_offers: { offer_id: string; name: string; price: number; sessions: number; validity_days: number | null }[];
   pending_pack: { label: string } | null;
+  /** Why the customer's pack can't cover this session (#22, #23). */
+  pack_notice:
+    | { reason: "expires_before"; label: string; expires_at: string }
+    | { reason: "all_booked"; label: string }
+    | { reason: "expired"; label: string; expires_at: string; left: number }
+    | { reason: "exhausted"; label: string }
+    | null;
 }
 type Choice =
   | { type: "single" }
@@ -436,6 +443,19 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
               <p className="text-sm text-muted-foreground">{t("steps.loading")}</p>
             ) : (
               <div className="space-y-2" role="radiogroup">
+                {options?.pack_notice && (
+                  <p className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
+                    <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+                    {t(`steps.offer.packNotice.${options.pack_notice.reason}`, {
+                      label: options.pack_notice.label,
+                      date:
+                        "expires_at" in options.pack_notice
+                          ? formatDate(options.pack_notice.expires_at, locale)
+                          : "",
+                      left: "left" in options.pack_notice ? options.pack_notice.left : 0,
+                    })}
+                  </p>
+                )}
                 {options?.packs.map((p) => (
                   <OfferCard
                     key={p.pack_id}

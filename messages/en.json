@@ -750,7 +750,13 @@
         "buyPackHint": "this session included, paid at the studio",
         "pendingPack": "Your {label} becomes active once paid at the studio. Until then it only covers the session booked with it.",
         "reserveWithPack": "Book with my pack",
-        "confirmationCovered": "Your spot is booked and covered by your pack: nothing to pay. A confirmation email is on its way."
+        "confirmationCovered": "Your spot is booked and covered by your pack: nothing to pay. A confirmation email is on its way.",
+        "packNotice": {
+          "expires_before": "Your {label} expires on {date}, before this session: it can't cover it. Pick a new pack or a single session.",
+          "all_booked": "The sessions left on your {label} are already booked. Pick a new pack or a single session.",
+          "expired": "Your {label} expired on {date} ({left, plural, one {# unused session} other {# unused sessions}}). Pick a new pack or a single session.",
+          "exhausted": "Your {label} is used up. Pick a new pack or a single session."
+        }
       }
     },
     "manage": {
