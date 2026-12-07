@@ -21,6 +21,7 @@ import {
 } from "@/lib/api/entityPlans";
 import type { PlanCapability } from "@/lib/entitlements/capabilities";
 import { useActiveEntity } from "@/lib/studio/active-entity";
+import { useEntitlement } from "@/lib/studio/entitlement";
 import {
   AlertCircleIcon,
   CheckIcon,
@@ -59,6 +60,11 @@ export default function StudioBillingPage() {
   const capLabel = (c: { key: string; label: string }) =>
     tcap.has(c.key.replace(/\./g, "_")) ? tcap(c.key.replace(/\./g, "_")) : c.label;
   const tc = useTranslations("common");
+  // A capability switched off for every studio (marketplace at launch, V2-02)
+  // is not a selling point of any plan yet: leave it out of the feature lists.
+  const { entitlements } = useEntitlement();
+  const platformOff = (key: string) =>
+    entitlements?.source?.[key as keyof typeof entitlements.source] === "platform";
   const activeEntity = useActiveEntity();
   const currency = activeEntity.currencyCode;
   const entityId = activeEntity.entityId;
@@ -119,6 +125,7 @@ export default function StudioBillingPage() {
 
   const planFeatures = (plan: EntityPlan): PlanFeature[] =>
     capabilities
+      .filter((capability) => !platformOff(capability.key))
       .map((capability): PlanFeature | null => {
         const isChannel = capability.kind === "channel";
         const granted = isChannel

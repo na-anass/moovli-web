@@ -90,6 +90,11 @@ test.describe("every page in French", () => {
     await visit(page, href!);
   });
 
+  test("billing does not sell the marketplace while it is switched off (V2-02)", async ({ page }) => {
+    const text = await visit(page, "/studio/billing");
+    expect(text).not.toMatch(/Marketplace Moovli|utilisateurs de l'app/);
+  });
+
   test("bookings — all bookings tab", async ({ page }) => {
     await visit(page, "/studio/bookings");
     const tab = page.getByRole("tab").nth(1).or(page.getByRole("button", { name: /Toutes les réservations/ }));
