@@ -1731,7 +1731,13 @@
         "trialUsedHint": "Tick if this customer already had their trial with you: the trial won't be offered again.",
         "withSale": "Sell a pack now",
         "save": "Add customer",
-        "saveWithSale": "Add and collect {amount}"
+        "saveWithSale": "Add and collect {amount}",
+        "language": "Email language",
+        "language_fr": "Français",
+        "language_en": "English",
+        "languageHint": "Confirmations, receipts and pack emails are sent in this language.",
+        "sendWelcome": "Send a welcome email",
+        "sendWelcomeHint": "Tells the customer their record was created and how to book. A receipt follows if you sell a pack now."
       },
       "sale": {
         "action": "Add a sale",
@@ -2482,7 +2488,10 @@
       "bookingHorizon": "Book ahead (days)",
       "bookingHorizonHint": "Your clients can book up to this many days ahead.",
       "maxOpenBookings": "Upcoming bookings without a pack (maximum)",
-      "maxOpenBookingsHint": "Maximum upcoming bookings per client without a pack. With a pack, the limit is the sessions left. 0 = no limit."
+      "maxOpenBookingsHint": "Maximum upcoming bookings per client without a pack. With a pack, the limit is the sessions left. 0 = no limit.",
+      "emailsTitle": "Customer emails",
+      "absenceEmail": "Email customers marked absent",
+      "absenceEmailHint": "When you close a session or mark someone absent, they get a \"We missed you\" email (with their pack balance if they have one). Off by default."
     },
     "payouts": {
       "title": "Payouts",
@@ -2552,7 +2561,12 @@
       "duration": "Duration (min) *",
       "capacity": "Capacity *",
       "price": "Price ({currency}) *",
-      "featured": "Featured"
+      "featured": "Featured",
+      "beforeClassTitle": "Before the class (customer email)",
+      "beforeClassHint": "Shown in the booking confirmation and reminder. Leave empty to hide.",
+      "arrivalMinutes": "Arrive early (min)",
+      "whatToBring": "What to bring",
+      "whatToBringPlaceholder": "Grip socks, towel, water bottle"
     }
   },
   "dateRange": {
