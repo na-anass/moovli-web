@@ -718,6 +718,10 @@ export const studioApi = {
       phone: string;
       notes?: string | null;
       trial_used?: boolean;
+      /** Language of the customer's emails. */
+      preferred_language?: "fr" | "en";
+      /** Welcome email (default true). */
+      send_welcome?: boolean;
       sale?: CounterSaleInput | null;
     },
   ) =>
@@ -912,6 +916,8 @@ export interface EntityPolicies {
   booking_horizon_days: number;
   /** Max upcoming bookings per customer without a pack (0 = no limit). */
   max_open_bookings: number;
+  /** Email the customer when the desk marks them absent. Off by default. */
+  absence_email: boolean;
 }
 
 export interface ChannelPrefs {

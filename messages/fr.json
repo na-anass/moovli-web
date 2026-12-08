@@ -1731,7 +1731,13 @@
         "trialUsedHint": "Cochez si ce client a déjà fait sa séance d'essai chez vous : l'essai ne lui sera plus proposé.",
         "withSale": "Vendre un pack maintenant",
         "save": "Ajouter le client",
-        "saveWithSale": "Ajouter et encaisser {amount}"
+        "saveWithSale": "Ajouter et encaisser {amount}",
+        "language": "Langue des e-mails",
+        "language_fr": "Français",
+        "language_en": "English",
+        "languageHint": "Confirmations, reçus et e-mails de pack sont envoyés dans cette langue.",
+        "sendWelcome": "Envoyer un e-mail de bienvenue",
+        "sendWelcomeHint": "Indique au client que sa fiche est créée et comment réserver. Le reçu suit si vous vendez un pack maintenant."
       },
       "sale": {
         "action": "Ajouter une vente",
@@ -2482,7 +2488,10 @@
       "bookingHorizon": "Réservation à l’avance (jours)",
       "bookingHorizonHint": "Vos clients peuvent réserver jusqu’à ce nombre de jours à l’avance.",
       "maxOpenBookings": "Réservations à venir sans pack (maximum)",
-      "maxOpenBookingsHint": "Nombre maximum de réservations à venir par client sans pack. Avec un pack, la limite est le nombre de séances restantes. 0 = pas de limite."
+      "maxOpenBookingsHint": "Nombre maximum de réservations à venir par client sans pack. Avec un pack, la limite est le nombre de séances restantes. 0 = pas de limite.",
+      "emailsTitle": "E-mails clients",
+      "absenceEmail": "Prévenir les clients marqués absents",
+      "absenceEmailHint": "Quand vous clôturez une séance ou marquez une absence, le client reçoit l'e-mail « Nous ne vous avons pas vu(e) » (avec le solde de son pack s'il en a un). Désactivé par défaut."
     },
     "payouts": {
       "title": "Versements",
@@ -2552,7 +2561,12 @@
       "duration": "Durée (min) *",
       "capacity": "Capacité *",
       "price": "Prix ({currency}) *",
-      "featured": "À la une"
+      "featured": "À la une",
+      "beforeClassTitle": "Avant la séance (e-mail client)",
+      "beforeClassHint": "Affiché dans la confirmation de réservation et le rappel. Laissez vide pour masquer.",
+      "arrivalMinutes": "Arrivée (min avant)",
+      "whatToBring": "À prévoir",
+      "whatToBringPlaceholder": "Chaussettes antidérapantes, serviette, bouteille d'eau"
     }
   },
   "dateRange": {

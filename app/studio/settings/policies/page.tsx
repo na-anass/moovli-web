@@ -9,11 +9,12 @@ import { SettingsHeader } from "@/components/studio/settings-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { InfoTip, type GlossaryTerm } from "@/components/ui/info-tip";
 import { FormSection } from "@/components/shared/form-layout";
-import { CalendarRangeIcon, CheckIcon, ClockIcon } from "lucide-react";
+import { CalendarRangeIcon, CheckIcon, ClockIcon, MailIcon } from "lucide-react";
 
-type PolicyKey = keyof EntityPolicies;
+type PolicyKey = Exclude<keyof EntityPolicies, "absence_email">;
 
 /** Each rule: its key, the minimum it accepts, and its i18n label/hint keys. */
 const TIMING_FIELDS: { key: PolicyKey; min: number; label: string; hint: string; tip?: string }[] = [
@@ -46,11 +47,13 @@ export default function PoliciesSettingsPage() {
     booking_horizon_days: "",
     max_open_bookings: "",
   });
+  const [absenceEmail, setAbsenceEmail] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const load = (p: EntityPolicies) => {
     setPolicies(p);
+    setAbsenceEmail(!!p.absence_email);
     setValues(
       Object.fromEntries(ALL_KEYS.map((k) => [k, String(p[k])])) as Record<PolicyKey, string>,
     );
@@ -64,7 +67,9 @@ export default function PoliciesSettingsPage() {
       .catch(console.error);
   }, [entityId]);
 
-  const dirty = !!policies && ALL_KEYS.some((k) => Number(values[k]) !== policies[k]);
+  const dirty =
+    !!policies &&
+    (ALL_KEYS.some((k) => Number(values[k]) !== policies[k]) || absenceEmail !== !!policies.absence_email);
 
   const save = async () => {
     if (!entityId) return;
@@ -72,9 +77,10 @@ export default function PoliciesSettingsPage() {
     setSaved(false);
     try {
       const fields = [...TIMING_FIELDS, ...LIMIT_FIELDS];
-      const payload = Object.fromEntries(
-        fields.map((f) => [f.key, Math.max(f.min, parseInt(values[f.key]) || 0)]),
-      ) as Partial<EntityPolicies>;
+      const payload = {
+        ...Object.fromEntries(fields.map((f) => [f.key, Math.max(f.min, parseInt(values[f.key]) || 0)])),
+        absence_email: absenceEmail,
+      } as Partial<EntityPolicies>;
       const res = await studioApi.updatePolicies(entityId, payload);
       load(res.data);
       setSaved(true);
@@ -118,6 +124,23 @@ export default function PoliciesSettingsPage() {
 
       <FormSection title={t("limitsTitle")} icon={<CalendarRangeIcon className="size-5" />}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">{LIMIT_FIELDS.map(renderField)}</div>
+      </FormSection>
+
+      <FormSection title={t("emailsTitle")} icon={<MailIcon className="size-5" />}>
+        <div className="flex items-start gap-3">
+          <Switch
+            id="absence-email"
+            checked={absenceEmail}
+            disabled={!canEdit}
+            onCheckedChange={setAbsenceEmail}
+          />
+          <div>
+            <label htmlFor="absence-email" className="text-sm font-medium">
+              {t("absenceEmail")}
+            </label>
+            <p className="text-[11px] text-muted-foreground mt-1">{t("absenceEmailHint")}</p>
+          </div>
+        </div>
       </FormSection>
 
       {canEdit && (

@@ -87,6 +87,7 @@ const DEFAULT_POLICIES: EntityPolicies = {
   booking_cutoff_minutes: 120,
   booking_horizon_days: 30,
   max_open_bookings: 3,
+  absence_email: false,
 };
 
 export interface OnboardingData {

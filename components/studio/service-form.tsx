@@ -30,6 +30,10 @@ export interface ServiceFormValues {
   capacity: string;
   is_featured: boolean;
   category_id: string;
+  /** Shown in the customer's confirmation email ("arrive N minutes early"). */
+  arrival_minutes: string;
+  /** Shown in the customer's confirmation email ("for this class, please bring…"). */
+  what_to_bring: string;
 }
 
 export const EMPTY_SERVICE_FORM: ServiceFormValues = {
@@ -41,6 +45,8 @@ export const EMPTY_SERVICE_FORM: ServiceFormValues = {
   capacity: "10",
   is_featured: false,
   category_id: "",
+  arrival_minutes: "",
+  what_to_bring: "",
 };
 
 /** Raw service shape (a subset of the API service object) → editable form. */
@@ -53,6 +59,8 @@ export function serviceToForm(s: {
   capacity: number;
   is_featured?: boolean;
   category_id?: string | null;
+  arrival_minutes?: number | null;
+  what_to_bring?: string | null;
 }): ServiceFormValues {
   return {
     name: s.name,
@@ -63,6 +71,8 @@ export function serviceToForm(s: {
     capacity: String(s.capacity),
     is_featured: !!s.is_featured,
     category_id: s.category_id ?? "",
+    arrival_minutes: s.arrival_minutes != null ? String(s.arrival_minutes) : "",
+    what_to_bring: s.what_to_bring ?? "",
   };
 }
 
@@ -76,6 +86,11 @@ export function serviceFormToPayload(form: ServiceFormValues) {
     capacity: parseInt(form.capacity) || 10,
     is_featured: form.is_featured,
     category_id: form.category_id || null,
+    arrival_minutes:
+      form.arrival_minutes.trim() === ""
+        ? null
+        : Math.min(120, Math.max(0, parseInt(form.arrival_minutes) || 0)),
+    what_to_bring: form.what_to_bring.trim() || null,
   };
 }
 
@@ -206,6 +221,38 @@ export function ServiceForm({
             <label className="flex items-center gap-1 text-sm font-medium">
               <StarIcon className="size-3" /> {t("featured")}
             </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Customer emails (Moovli templates): "Avant la séance" block */}
+      <div className="rounded-lg border border-border p-3 space-y-3">
+        <div>
+          <p className="text-sm font-medium">{t("beforeClassTitle")}</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">{t("beforeClassHint")}</p>
+        </div>
+        <div className="grid grid-cols-[120px_1fr] gap-3">
+          <div>
+            <label className="text-xs font-medium">{t("arrivalMinutes")}</label>
+            <Input
+              type="number"
+              className="mt-1.5"
+              value={form.arrival_minutes}
+              min="0"
+              max="120"
+              placeholder="10"
+              onChange={(e) => setForm({ ...form, arrival_minutes: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium">{t("whatToBring")}</label>
+            <Input
+              className="mt-1.5"
+              value={form.what_to_bring}
+              maxLength={300}
+              placeholder={t("whatToBringPlaceholder")}
+              onChange={(e) => setForm({ ...form, what_to_bring: e.target.value })}
+            />
           </div>
         </div>
       </div>

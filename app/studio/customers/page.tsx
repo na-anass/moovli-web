@@ -36,7 +36,16 @@ import { useActiveEntity } from "@/lib/studio/active-entity";
 const FILTERS: ("all" | CustomerListFilter)[] = ["all", "active_pack", "expiring", "balance_due"];
 const WEEK_MS = 7 * 86_400_000;
 
-const emptyNewCustomer = () => ({ name: "", email: "", phone: "", notes: "", trialUsed: false, withSale: false });
+const emptyNewCustomer = () => ({
+  name: "",
+  email: "",
+  phone: "",
+  notes: "",
+  trialUsed: false,
+  withSale: false,
+  lang: "fr" as "fr" | "en",
+  sendWelcome: true,
+});
 
 // useSearchParams needs a Suspense boundary in the App Router.
 export default function StudioCustomersPage() {
@@ -146,6 +155,8 @@ function StudioCustomers() {
         phone: form.phone.trim(),
         notes: form.notes.trim() || null,
         trial_used: form.trialUsed,
+        preferred_language: form.lang,
+        send_welcome: form.sendWelcome,
         sale: form.withSale ? saleSummary.input : null,
       });
       setNewOpen(false);
@@ -353,6 +364,38 @@ function StudioCustomers() {
               />
             </div>
           ))}
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium">{t("new.language")}</label>
+            <div className="flex gap-2">
+              {(["fr", "en"] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  onClick={() => setForm({ ...form, lang: l })}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                    form.lang === l
+                      ? "bg-foreground text-background border-foreground"
+                      : "border-input hover:bg-accent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {t(`new.language_${l}`)}
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">{t("new.languageHint")}</p>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-primary"
+              checked={form.sendWelcome}
+              onChange={(e) => setForm({ ...form, sendWelcome: e.target.checked })}
+            />
+            <span>
+              <span className="font-medium">{t("new.sendWelcome")}</span>
+              <span className="block text-xs text-muted-foreground">{t("new.sendWelcomeHint")}</span>
+            </span>
+          </label>
           <div className="space-y-1.5">
             <label className="text-sm font-medium">{t("new.notes")}</label>
             <Textarea rows={2} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
