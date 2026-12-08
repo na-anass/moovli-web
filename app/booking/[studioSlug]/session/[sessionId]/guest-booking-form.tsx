@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { CheckCircleIcon, CheckIcon, InfoIcon, MailCheckIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 
 interface Props {
@@ -37,7 +38,7 @@ type Step = 1 | 2 | 3;
 
 interface OfferOptions {
   single: { price: number };
-  trial: { offer_id: string; name: string; price: number; eligible: boolean } | null;
+  trial: { offer_id: string; name: string; price: number; eligible: boolean; status?: "available" | "used" | "known" } | null;
   packs: { pack_id: string; label: string; available: number; sessions_total: number; expires_at: string | null }[];
   pack_offers: { offer_id: string; name: string; price: number; sessions: number; validity_days: number | null }[];
   pending_pack: { label: string } | null;
@@ -56,7 +57,7 @@ type Choice =
   | { type: "buy_pack"; offerId: string };
 const sameChoice = (a: Choice | null, b: Choice) => JSON.stringify(a) === JSON.stringify(b);
 /** Errors that mean the options changed: reload them. */
-const STALE_CHOICE = ["TRIAL_ALREADY_USED", "NO_USABLE_PACK", "PACK_UNPAID", "OFFER_INVALID"];
+const STALE_CHOICE = ["TRIAL_ALREADY_USED", "TRIAL_NOT_NEW_CUSTOMER", "NO_USABLE_PACK", "PACK_UNPAID", "OFFER_INVALID"];
 
 const post = async (url: string, body: unknown) => {
   const res = await fetch(url, {
@@ -74,6 +75,7 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
   const money = (n: number) => formatMoneyWhole(n, currency);
   const price = money(priceMad);
 
+  const router = useRouter();
   const [step, setStep] = useState<Step>(1);
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [checkingDevice, setCheckingDevice] = useState(true);
@@ -223,6 +225,8 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
         covered: json.data.paymentStatus === "covered_by_pack",
         due: money(Number(json.data.priceMadAtBooking ?? priceMad)),
       });
+      // Re-render the session details above (places remaining) with the new count.
+      router.refresh();
     } catch {
       setError(t("guestForm.networkError"));
     } finally {
@@ -477,7 +481,13 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
                     disabled={!options.trial.eligible}
                     onSelect={() => setChoice({ type: "trial", offerId: options.trial!.offer_id })}
                     title={options.trial.name}
-                    hint={options.trial.eligible ? t("steps.offer.trialHint") : t("steps.offer.trialUsed")}
+                    hint={
+                      options.trial.eligible
+                        ? t("steps.offer.trialHint")
+                        : options.trial.status === "known"
+                          ? t("steps.offer.trialKnown")
+                          : t("steps.offer.trialUsed")
+                    }
                     right={money(options.trial.price)}
                   />
                 )}

@@ -110,6 +110,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
       "SESSION_NOT_STARTED",
       "ALREADY_SETTLED",
       "TRIAL_ALREADY_USED",
+      "TRIAL_NOT_NEW_CUSTOMER",
       "TRIAL_NOT_FOR_SERVICE",
       "NO_USABLE_PACK",
       "BOOKING_NOT_ACTIVE",
@@ -136,12 +137,27 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
   const collectOptions = useMemo(() => {
     if (!collecting || !selected) return [];
     const serviceId = selected.service?.id;
-    const opts: { kind: DeskSaleKind; offerId?: string; label: string; price: number; hint?: string }[] = [
+    const opts: { kind: DeskSaleKind; offerId?: string; label: string; price: number; hint?: string; disabled?: boolean }[] = [
       { kind: "single", label: t("collect.single"), price: collecting.single_price_mad ?? collecting.price_mad },
     ];
     offers
       .filter((o) => o.kind === "trial" && serviceId && o.service_ids.includes(serviceId))
-      .forEach((o) => opts.push({ kind: "trial", offerId: o.id, label: o.name, price: o.price_mad, hint: t("collect.trialHint") }));
+      .forEach((o) =>
+        opts.push({
+          kind: "trial",
+          offerId: o.id,
+          label: o.name,
+          price: o.price_mad,
+          // Same rule as the booking page and the customer page.
+          disabled: collecting.trial_status !== "available",
+          hint:
+            collecting.trial_status === "used"
+              ? t("collect.trialUsed")
+              : collecting.trial_status === "known"
+                ? t("collect.trialKnown")
+                : t("collect.trialHint"),
+        }),
+      );
     offers
       .filter((o) => o.kind === "pack")
       .forEach((o) =>
@@ -369,7 +385,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                                 setCollecting(b);
                                 // Preselect what the customer chose online (V2-14).
                                 setChoice(
-                                  b.offer_id && b.sale_type
+                                  b.offer_id && b.sale_type && !(b.sale_type === "trial" && b.trial_status !== "available")
                                     ? { kind: b.sale_type, offerId: b.offer_id }
                                     : { kind: "single" },
                                 );
@@ -438,9 +454,11 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
                 <button
                   key={`${o.kind}-${o.offerId ?? "single"}`}
                   onClick={() => setChoice({ kind: o.kind, offerId: o.offerId })}
+                  disabled={o.disabled}
                   className={cn(
                     "w-full rounded-lg border px-3 py-2.5 text-left flex items-center justify-between gap-3",
                     active ? "border-primary bg-primary/5" : "hover:bg-accent",
+                    o.disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
                   )}
                 >
                   <span>

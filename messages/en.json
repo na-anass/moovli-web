@@ -732,6 +732,7 @@
         "EMAIL_NOT_VERIFIED": "Please confirm your email again.",
         "PHONE_REQUIRED": "A phone number is required.",
         "TRIAL_ALREADY_USED": "The trial session was already used.",
+        "TRIAL_NOT_NEW_CUSTOMER": "The trial session is for new clients only.",
         "NO_USABLE_PACK": "Your pack can no longer cover this session. Pick another option.",
         "PACK_UNPAID": "A pack is already waiting for payment at the studio.",
         "OFFER_INVALID": "This option is no longer available. Pick another one."
@@ -744,6 +745,7 @@
         "included": "Included",
         "trialHint": "First session at this studio",
         "trialUsed": "Already used: the trial is available once",
+        "trialKnown": "For new clients only: you have already been to this studio",
         "buyPack": "Buy: {name}",
         "packSessions": "{n} sessions",
         "packValidity": "valid {days} days",
@@ -1495,7 +1497,7 @@
         "empty": "No sessions have taken place in this period yet."
       },
       "callouts": {
-        "emptySeats": "{count, plural, one {# seat went unfilled in this period.} other {# seats went unfilled in this period.}} Your quietest slots are the ones worth opening up to the marketplace.",
+        "emptySeats": "{count, plural, one {# seat went unfilled in this period.} other {# seats went unfilled in this period.}} Your quietest slots are good candidates for a trial session or a pack.",
         "quietSlots": "Your emptiest recurring slots: {slots}. These are the hours to promote first."
       },
       "export": {
@@ -2251,6 +2253,8 @@
         "what": "What the client buys",
         "single": "Single session",
         "trialHint": "Once per client",
+        "trialUsed": "Already used by this client",
+        "trialKnown": "Not available: already a client of the studio",
         "packHint": "{n} sessions, this one included",
         "how": "Payment method",
         "confirm": "Take {amount}",
@@ -2274,6 +2278,7 @@
         "SESSION_NOT_STARTED": "The session has not started yet.",
         "ALREADY_SETTLED": "This booking is already settled.",
         "TRIAL_ALREADY_USED": "This client has already used their trial session.",
+        "TRIAL_NOT_NEW_CUSTOMER": "The trial session is for new clients only.",
         "TRIAL_NOT_FOR_SERVICE": "This trial does not apply to this service.",
         "NO_USABLE_PACK": "This client has no usable pack for this session.",
         "BOOKING_NOT_ACTIVE": "This booking is no longer active."
@@ -2309,6 +2314,7 @@
         "attendanceValue": "{present} of {booked}",
         "trial": "Trial session",
         "trialUsed": "Already used",
+        "trialKnown": "Not available (already a client)",
         "trialAvailable": "Available"
       },
       "packs": {

@@ -732,6 +732,7 @@
         "EMAIL_NOT_VERIFIED": "Confirmez à nouveau votre e-mail.",
         "PHONE_REQUIRED": "Le téléphone est obligatoire.",
         "TRIAL_ALREADY_USED": "La séance d'essai a déjà été utilisée.",
+        "TRIAL_NOT_NEW_CUSTOMER": "La séance d'essai est réservée aux nouveaux clients.",
         "NO_USABLE_PACK": "Votre pack ne peut plus couvrir cette séance. Choisissez une autre formule.",
         "PACK_UNPAID": "Un pack attend déjà son paiement au studio.",
         "OFFER_INVALID": "Cette formule n'est plus disponible. Choisissez-en une autre."
@@ -744,6 +745,7 @@
         "included": "Inclus",
         "trialHint": "Première séance chez ce studio",
         "trialUsed": "Déjà utilisée : l'essai est valable une seule fois",
+        "trialKnown": "Réservée aux nouveaux clients : vous êtes déjà venu(e) chez ce studio",
         "buyPack": "Acheter : {name}",
         "packSessions": "{n} séances",
         "packValidity": "valable {days} jours",
@@ -1495,7 +1497,7 @@
         "empty": "Aucune séance n'a encore eu lieu sur cette période."
       },
       "callouts": {
-        "emptySeats": "{count, plural, one {# place est restée vide sur la période.} other {# places sont restées vides sur la période.}} Vos créneaux les plus calmes sont de bons candidats pour le marketplace.",
+        "emptySeats": "{count, plural, one {# place est restée vide sur la période.} other {# places sont restées vides sur la période.}} Vos créneaux les plus calmes sont de bons candidats pour une séance d'essai ou un pack.",
         "quietSlots": "Vos créneaux récurrents les plus vides : {slots}. Ce sont les heures à mettre en avant en priorité."
       },
       "export": {
@@ -2251,6 +2253,8 @@
         "what": "Ce que le client achète",
         "single": "Séance à l'unité",
         "trialHint": "Une seule fois par client",
+        "trialUsed": "Déjà utilisée par ce client",
+        "trialKnown": "Non disponible : client déjà connu du studio",
         "packHint": "{n} séances, cette séance comprise",
         "how": "Moyen de paiement",
         "confirm": "Encaisser {amount}",
@@ -2274,6 +2278,7 @@
         "SESSION_NOT_STARTED": "La séance n'a pas encore commencé.",
         "ALREADY_SETTLED": "Cette réservation est déjà réglée.",
         "TRIAL_ALREADY_USED": "Ce client a déjà utilisé sa séance d'essai.",
+        "TRIAL_NOT_NEW_CUSTOMER": "La séance d'essai est réservée aux nouveaux clients.",
         "TRIAL_NOT_FOR_SERVICE": "Cette séance d'essai ne s'applique pas à ce service.",
         "NO_USABLE_PACK": "Ce client n'a pas de pack utilisable pour cette séance.",
         "BOOKING_NOT_ACTIVE": "Cette réservation n'est plus active."
@@ -2309,6 +2314,7 @@
         "attendanceValue": "{present} sur {booked}",
         "trial": "Séance d'essai",
         "trialUsed": "Déjà utilisée",
+        "trialKnown": "Non disponible (client déjà connu)",
         "trialAvailable": "Disponible"
       },
       "packs": {
