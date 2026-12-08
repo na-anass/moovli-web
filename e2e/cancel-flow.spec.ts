@@ -156,7 +156,7 @@ test.describe("customer cancels a booking", () => {
     await expect(page.getByRole("button", { name: "Annuler la réservation" })).toHaveCount(0);
 
     // Customer email
-    expect(await mail(request, email, "annulée")).toMatch(/annul/i);
+    expect(await mail(request, email, "Annulation")).toMatch(/annul/i);
 
     // Ticket page
     await page.goto(`/t/${qrCode}`);
