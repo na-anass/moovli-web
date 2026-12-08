@@ -238,7 +238,15 @@ export default function CustomerProfilePage() {
           },
           { label: t("summary.totalPaid"), value: money(c.lifetime_value_mad) },
           { label: t("summary.attendance"), value: t("summary.attendanceValue", bookingCounts) },
-          { label: t("summary.trial"), value: c.trial_used ? t("summary.trialUsed") : t("summary.trialAvailable") },
+          {
+            label: t("summary.trial"),
+            value:
+              profile.trial_status === "used"
+                ? t("summary.trialUsed")
+                : profile.trial_status === "known"
+                  ? t("summary.trialKnown")
+                  : t("summary.trialAvailable"),
+          },
         ].map((k) => (
           <div key={k.label} className="rounded-lg border bg-card px-4 py-3">
             <div className="text-xs text-muted-foreground">{k.label}</div>
@@ -370,7 +378,10 @@ export default function CustomerProfilePage() {
                     <div className="text-xs text-muted-foreground">{b.service?.name ?? "—"}</div>
                   </div>
                   <div className="flex flex-1 flex-wrap items-center gap-1.5">
-                    {b.sale_type && <Badge variant="outline">{tb(`saleType.${b.sale_type}`)}</Badge>}
+                    {/* A pack booking already shows "Pack" as its payment: one tag is enough. */}
+                    {b.sale_type && !(cancelled ? false : b.sale_type === "pack" && b.payment_status === "covered_by_pack") && (
+                      <Badge variant="outline">{tb(`saleType.${b.sale_type}`)}</Badge>
+                    )}
                     {cancelled ? (
                       <>
                         <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">

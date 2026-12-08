@@ -221,6 +221,9 @@ export interface DeskPack {
   expires_at: string | null;
 }
 
+/** available · used · known (already a customer: trial is for new ones). */
+export type TrialStatus = "available" | "used" | "known";
+
 export interface DeskBooking {
   id: string;
   status: string;
@@ -241,6 +244,7 @@ export interface DeskBooking {
   single_price_mad: number;
   entity_customer_id: string | null;
   packs: DeskPack[];
+  trial_status: TrialStatus;
 }
 
 export interface DeskSession {
@@ -1089,6 +1093,8 @@ export interface CustomerProfile {
   sales: CustomerSale[];
   bookings: CustomerBooking[];
   duplicates: CustomerDuplicate[];
+  /** Same rule as the booking page and the desk (API trialEligibility). */
+  trial_status: TrialStatus;
 }
 
 export interface CounterSaleResult {
