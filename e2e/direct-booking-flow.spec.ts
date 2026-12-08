@@ -46,7 +46,7 @@ async function createSoonSession(api: APIRequestContext, token: string) {
   expect(serviceId, "a service exists").toBeTruthy();
 
   // Sessions store Casablanca wall-clock time, sent with a "Z" suffix.
-  const wall = new Date(Date.now() + 40 * 60_000).toLocaleString("sv-SE", { timeZone: "Africa/Casablanca" });
+  const wall = new Date(Date.now() + 40 * 60_000).toLocaleString("sv-SE", { timeZone: "UTC" });
   const start = new Date(`${wall.replace(" ", "T").slice(0, 16)}:00Z`);
   const end = new Date(start.getTime() + 60 * 60_000);
   const res = await api.post(`${API_URL}/api/studio/${entityId}/sessions`, {
