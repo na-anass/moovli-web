@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { QRCodeSVG } from "qrcode.react";
+import { SHOW_BOOKING_QR } from "@/lib/booking/qr";
 import { CheckCircleIcon, ClockIcon, XCircleIcon } from "lucide-react";
 import { formatMoneyWhole, type CurrencyCode, DEFAULT_CURRENCY } from "@/lib/money";
 import { formatDateFull, formatTimeRange } from "@/lib/datetime";
@@ -82,7 +83,7 @@ export default async function TicketPage({ params }: { params: Promise<{ code: s
             {t.has(`status.${ticket.status}`) ? t(`status.${ticket.status}`) : ticket.status}
           </div>
 
-          {isActive && (
+          {SHOW_BOOKING_QR && isActive && (
             <div className="flex flex-col items-center gap-2">
               <div className="rounded-lg bg-white p-3">
                 <QRCodeSVG value={`${BOOKING_BASE}/t/${ticket.reference}`} size={172} level="M" />

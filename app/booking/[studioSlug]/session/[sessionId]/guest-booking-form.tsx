@@ -20,6 +20,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
+import { SHOW_BOOKING_QR } from "@/lib/booking/qr";
 
 interface Props {
   sessionId: string;
@@ -247,7 +248,7 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
                 strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
               })}
         </p>
-        {confirmation.qrCode && (
+        {SHOW_BOOKING_QR && confirmation.qrCode && (
           <div className="flex flex-col items-center gap-2 pt-2">
             <div className="rounded-lg bg-white p-3">
               <QRCodeSVG value={`${BOOKING_BASE}/t/${confirmation.qrCode}`} size={148} level="M" />
@@ -259,7 +260,7 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
           {t("guestForm.reference")}{" "}
           <code className="font-mono">{confirmation.qrCode || confirmation.bookingId.slice(0, 8)}</code>
         </p>
-        {confirmation.qrCode && (
+        {SHOW_BOOKING_QR && confirmation.qrCode && (
           <a
             href={`${BOOKING_BASE}/t/${confirmation.qrCode}`}
             className="inline-block text-xs font-medium text-primary underline underline-offset-2"
