@@ -68,6 +68,13 @@ export default async function SessionDetailPage({ params }: PageProps) {
   const spotsLeft = session.capacity - session.booked_count;
   const isFull = spotsLeft <= 0;
   const isPast = isPastInstant(session.start_time);
+  // Booking also closes `booking_cutoff_minutes` before the start (studio rule).
+  const cutoffMinutes = Math.max(
+    0,
+    Number((entity?.settings as { policies?: { booking_cutoff_minutes?: number } } | null)?.policies?.booking_cutoff_minutes) ||
+      0,
+  );
+  const isClosed = !isPast && new Date(session.start_time).getTime() - cutoffMinutes * 60_000 <= Date.now();
 
   // Service & provider can be returned as arrays from PostgREST joins
   const service = (Array.isArray(session.service) ? session.service[0] : session.service) as {
@@ -168,7 +175,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
       </div>
 
       {/* Booking form */}
-      {!isPast && !isFull && (
+      {!isPast && !isClosed && !isFull && (
         <GuestBookingForm
           sessionId={session.id}
           entityId={session.entity_id}
@@ -180,7 +187,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
         />
       )}
 
-      {isFull && (
+      {isFull && !isPast && !isClosed && (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-center">
           {t("session.fullyBooked")}
         </div>
@@ -188,6 +195,11 @@ export default async function SessionDetailPage({ params }: PageProps) {
       {isPast && (
         <div className="rounded-lg border bg-muted/30 p-4 text-sm text-center text-muted-foreground">
           {t("session.alreadyStarted")}
+        </div>
+      )}
+      {isClosed && (
+        <div className="rounded-lg border bg-muted/30 p-4 text-sm text-center text-muted-foreground">
+          {t("session.bookingClosed")}
         </div>
       )}
     </div>

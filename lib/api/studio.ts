@@ -302,6 +302,40 @@ export interface EntityMembership {
   };
 }
 
+export interface BookingListParams {
+  page?: number;
+  limit?: number;
+  status?: string;
+  channel_type?: string;
+  channel_id?: string;
+  search?: string;
+  payment_status?: string;
+  unclosed?: boolean;
+  date_from?: string;
+  date_to?: string;
+}
+
+export interface BookingsSummary {
+  bookings: number;
+  to_pay_mad: number;
+  to_check_in_today: number;
+}
+
+const bookingListQuery = (params?: BookingListParams) => {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.status) query.set("status", params.status);
+  if (params?.payment_status) query.set("payment_status", params.payment_status);
+  if (params?.unclosed) query.set("unclosed", "true");
+  if (params?.date_from) query.set("date_from", params.date_from);
+  if (params?.date_to) query.set("date_to", params.date_to);
+  if (params?.channel_type) query.set("channel_type", params.channel_type);
+  if (params?.channel_id) query.set("channel_id", params.channel_id);
+  if (params?.search) query.set("search", params.search);
+  return query.toString();
+};
+
 export const studioApi = {
   getMyEntities: () =>
     apiClient<{ success: boolean; data: EntityMembership[] }>("/api/studio/me"),
@@ -397,34 +431,14 @@ export const studioApi = {
       { method: "POST", body: JSON.stringify({ archived: opts.archived, scope: opts.scope ?? "single" }) },
     ),
 
-  getBookings: (
-    entityId: string,
-    params?: {
-      page?: number;
-      limit?: number;
-      status?: string;
-      channel_type?: string;
-      channel_id?: string;
-      search?: string;
-      payment_status?: string;
-      unclosed?: boolean;
-      date_from?: string;
-      date_to?: string;
-    },
-  ) => {
-    const query = new URLSearchParams();
-    if (params?.page) query.set("page", String(params.page));
-    if (params?.limit) query.set("limit", String(params.limit));
-    if (params?.status) query.set("status", params.status);
-    if (params?.payment_status) query.set("payment_status", params.payment_status);
-    if (params?.unclosed) query.set("unclosed", "true");
-    if (params?.date_from) query.set("date_from", params.date_from);
-    if (params?.date_to) query.set("date_to", params.date_to);
-    if (params?.channel_type) query.set("channel_type", params.channel_type);
-    if (params?.channel_id) query.set("channel_id", params.channel_id);
-    if (params?.search) query.set("search", params.search);
-    return apiClient<PaginatedResponse<StudioBookingRow>>(`/api/studio/${entityId}/bookings?${query}`);
-  },
+  getBookings: (entityId: string, params?: BookingListParams) =>
+    apiClient<PaginatedResponse<StudioBookingRow>>(`/api/studio/${entityId}/bookings?${bookingListQuery(params)}`),
+
+  /** KPI cards above the bookings list (same filters as the list). */
+  getBookingsSummary: (entityId: string, params?: BookingListParams) =>
+    apiClient<{ success: boolean; data: BookingsSummary }>(
+      `/api/studio/${entityId}/bookings/summary?${bookingListQuery({ ...params, page: undefined, limit: undefined })}`,
+    ),
 
   // V2-09 — the studio books for a customer, or cancels a booking.
   createManualBooking: (
@@ -939,6 +953,8 @@ export interface StudioBookingRow {
   service_id: string;
   session_id: string;
   channel_id: string | null;
+  /** Booking reference (BK-…). */
+  qr_code: string | null;
   user_id: string | null;
   status: string;
   payment_type: string;
@@ -1036,6 +1052,12 @@ export interface CustomerPack {
   voided_at: string | null;
   sale_id: string | null;
   remaining: number;
+  /** Sessions booked with the pack, not checked in yet. */
+  booked: number;
+  /** Sessions the customer can still book. */
+  available: number;
+  /** Sessions taken (attended, absent, late cancellation). */
+  used: number;
   status: "active" | "exhausted" | "expired" | "voided";
   entries: CustomerPackEntry[];
 }

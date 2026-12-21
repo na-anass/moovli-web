@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiRequestError } from "@/lib/api/client";
-import { studioApi, type StudioBookingRow } from "@/lib/api/studio";
+import { studioApi, type BookingListParams, type StudioBookingRow } from "@/lib/api/studio";
 import { formatDateTime, localDateStr } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 
@@ -32,11 +32,14 @@ export function AllBookings({
   entityId,
   currency,
   refreshKey,
+  onFiltersChange,
 }: {
   entityId: string;
   currency: string;
   /** Bumped by the page (e.g. after a QR scan) to reload. */
   refreshKey: number;
+  /** The list filters, for the KPI cards above (same figures as the table). */
+  onFiltersChange?: (params: BookingListParams) => void;
 }) {
   const t = useTranslations("studioMain.bookings");
   const tStatus = useTranslations("studioMain.bookings.status");
@@ -73,16 +76,17 @@ export function AllBookings({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const params: Parameters<typeof studioApi.getBookings>[1] = { page, limit: pageSize };
-      if (search) params.search = search;
-      if (filter === "to_pay") params.payment_status = "to_pay";
-      if (filter === "unclosed") params.unclosed = true;
+      const filters: BookingListParams = {};
+      if (search) filters.search = search;
+      if (filter === "to_pay") filters.payment_status = "to_pay";
+      if (filter === "unclosed") filters.unclosed = true;
       if (filter === "today") {
         const today = localDateStr(new Date());
-        params.date_from = `${today}T00:00:00`;
-        params.date_to = `${today}T23:59:59`;
+        filters.date_from = `${today}T00:00:00`;
+        filters.date_to = `${today}T23:59:59`;
       }
-      const res = await studioApi.getBookings(entityId, params);
+      onFiltersChange?.(filters);
+      const res = await studioApi.getBookings(entityId, { ...filters, page, limit: pageSize });
       setRows(res.data);
       setTotal(res.pagination.total);
     } catch (e) {
@@ -90,7 +94,7 @@ export function AllBookings({
     } finally {
       setLoading(false);
     }
-  }, [entityId, page, search, filter]);
+  }, [entityId, page, search, filter, onFiltersChange]);
 
   useEffect(() => {
     load();
@@ -204,6 +208,10 @@ export function AllBookings({
   };
 
   const columns: Column<StudioBookingRow>[] = [
+    {
+      header: t("columns.reference"),
+      cell: (b) => <span className="font-mono text-xs">{b.qr_code ?? "—"}</span>,
+    },
     {
       header: t("columns.customer"),
       cell: (b) => (

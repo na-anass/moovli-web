@@ -26,12 +26,15 @@ const AuthContext = createContext<AuthContextValue>({
   signOut: async () => {},
 });
 
+const ROLES_TTL_MS = 5 * 60_000;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [roles, setRoles] = useState<UserRoles | null>(null);
   const [loading, setLoading] = useState(true);
   const initialized = useRef(false);
   const rolesRef = useRef<UserRoles | null>(null);
+  const rolesFetched = useRef<{ userId: string; at: number } | null>(null);
 
   useEffect(() => {
     if (initialized.current) return;
@@ -47,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (user && session?.access_token) {
           const userRoles = await getUserRoles(session.access_token);
           rolesRef.current = userRoles;
+          rolesFetched.current = { userId: user.id, at: Date.now() };
           setRoles(userRoles);
         }
       } catch (err) {
@@ -70,11 +74,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // rather than flashing the full-page loader (which looked like a full
         // reload on every tab switch). The first login is still gated so route
         // guards don't evaluate empty roles and bounce to /no-access.
+        // Supabase emits SIGNED_IN on every tab focus and TOKEN_REFRESHED every
+        // hour: reuse the roles loaded for this user in the last 5 minutes
+        // instead of calling /api/me each time (it exhausted the rate limit).
+        const last = rolesFetched.current;
+        if (rolesRef.current && last?.userId === currentUser.id && Date.now() - last.at < ROLES_TTL_MS) return;
         const gate = event === "SIGNED_IN" && !rolesRef.current;
         if (gate) setLoading(true);
         try {
           const userRoles = await getUserRoles(session.access_token);
           rolesRef.current = userRoles;
+          rolesFetched.current = { userId: currentUser.id, at: Date.now() };
           setRoles(userRoles);
         } catch (err) {
           console.error("Role fetch error:", err);
@@ -83,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } else {
         rolesRef.current = null;
+        rolesFetched.current = null;
         setRoles(null);
       }
     });

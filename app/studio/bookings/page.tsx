@@ -10,6 +10,8 @@ import { BaseLayout } from "@/components/layout/base-layout";
 import { studioApi } from "@/lib/api/studio";
 import { useActiveEntity } from "@/lib/studio/active-entity";
 import { AllBookings } from "./_components/all-bookings";
+import { BookingsKpis } from "./_components/bookings-kpis";
+import type { BookingListParams } from "@/lib/api/studio";
 import { DeskDay } from "./_components/desk-day";
 
 export default function StudioBookingsPage() {
@@ -21,6 +23,9 @@ export default function StudioBookingsPage() {
   const [scanCode, setScanCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [scanMsg, setScanMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // Filters of "Toutes les réservations", shared with the KPI cards.
+  const [listFilters, setListFilters] = useState<BookingListParams>({});
+  const [kpiKey, setKpiKey] = useState(0);
 
   if (!entityId) {
     return <div className="p-8 text-muted-foreground">{t("bookings.noAccess")}</div>;
@@ -84,6 +89,8 @@ export default function StudioBookingsPage() {
         )}
       </div>
 
+      <BookingsKpis entityId={entityId} currency={currency} filters={listFilters} refreshKey={refreshKey + kpiKey} />
+
       {/* View: desk day (V2-08) or the full list (V2-09) */}
       <div className="inline-flex rounded-lg border p-0.5">
         {(["desk", "all"] as const).map((v) => (
@@ -100,9 +107,14 @@ export default function StudioBookingsPage() {
       </div>
 
       {view === "desk" ? (
-        <DeskDay key={refreshKey} entityId={entityId} currency={currency} />
+        <DeskDay key={refreshKey} entityId={entityId} currency={currency} onChanged={() => setKpiKey((k) => k + 1)} />
       ) : (
-        <AllBookings entityId={entityId} currency={currency} refreshKey={refreshKey} />
+        <AllBookings
+          entityId={entityId}
+          currency={currency}
+          refreshKey={refreshKey}
+          onFiltersChange={setListFilters}
+        />
       )}
     </BaseLayout>
   );

@@ -648,7 +648,8 @@
       "instructorLabel": "Instructeur",
       "locationLabel": "Lieu",
       "fullyBooked": "Cette séance est complète.",
-      "alreadyStarted": "Cette séance a déjà commencé."
+      "alreadyStarted": "Cette séance a déjà commencé.",
+      "bookingClosed": "Les réservations sont fermées pour cette séance."
     },
     "guestForm": {
       "title": "Réservez votre place",
@@ -1443,15 +1444,11 @@
         "revenueTip": "Ventes encaissées et déclarées par le studio (séances, essais, packs), à la date du paiement. Les paiements annulés ne comptent pas.",
         "averageBasket": "Prix moyen par séance",
         "averageBasketTip": "Montants déclarés ÷ séances consommées : pour un pack, son prix divisé par ses séances ; pour une séance ou un essai, le montant payé.",
-        "perBooking": "Par séance consommée",
         "cancelled": "Annulées",
         "cancelledTip": "Réservations effectuées sur la période puis annulées, par le client ou par votre studio.",
         "cancellationRate": "Taux d'annulation",
         "noShows": "Absences (no-show)",
-        "noShowsTip": "Réservations effectuées sur la période où le client n'est jamais venu.",
-        "rateOfBookings": "{rate} % des réservations",
-        "vsPreviousPeriod": "vs période précédente",
-        "periodInProgress": "Période en cours"
+        "noShowsTip": "Réservations effectuées sur la période où le client n'est jamais venu."
       },
       "sources": {
         "direct": "Direct",
@@ -1591,15 +1588,24 @@
       "marketplace": "Marketplace",
       "direct": "Direct",
       "noAccess": "Aucun accès studio trouvé.",
+        "kpis": {
+          "bookings": "Nombre de réservations",
+          "bookingsTip": "Réservations correspondant aux filtres de la liste « Toutes les réservations » (annulées comprises).",
+          "toPay": "À régler",
+          "toPayTip": "Montant encore à encaisser sur ces réservations (paiement au studio non reçu).",
+          "toCheckIn": "À pointer aujourd'hui",
+          "toCheckInTip": "Participants des séances d'aujourd'hui pas encore marqués présents ou absents."
+        },
       "columns": {
         "customer": "Client",
         "session": "Séance",
         "channel": "Canal",
         "price": "Prix",
         "status": "Réservation",
-        "saleType": "Type de vente",
+        "saleType": "Offre",
         "payment": "Paiement",
-        "attendance": "Présence"
+        "attendance": "Check-in",
+        "reference": "Réf."
       },
       "status": {
         "pending": "En attente",
@@ -2311,11 +2317,7 @@
         "balanceDue": "Solde dû",
         "totalPaid": "Total payé",
         "attendance": "Présences",
-        "attendanceValue": "{present} sur {booked}",
-        "trial": "Séance d'essai",
-        "trialUsed": "Déjà utilisée",
-        "trialKnown": "Non disponible (client déjà connu)",
-        "trialAvailable": "Disponible"
+        "attendanceValue": "{present} sur {booked}"
       },
       "packs": {
         "title": "Packs",
@@ -2324,7 +2326,12 @@
         "bought": "Acheté le {date}",
         "expires": "expire le {date}",
         "noExpiry": "sans expiration",
-        "used": "{n} utilisée(s)",
+        "availableOf": "sur {total, plural, one {# séance} other {# séances}}",
+        "legend": {
+          "used": "{n, plural, =0 {0 utilisée} one {# utilisée} other {# utilisées}}",
+          "booked": "{n, plural, =0 {0 réservée} one {# réservée} other {# réservées}}",
+          "available": "{n, plural, =0 {0 disponible} one {# disponible} other {# disponibles}}"
+        },
         "history": "Historique ({count})",
         "adjust": "Modifier",
         "status": {

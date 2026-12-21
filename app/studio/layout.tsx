@@ -156,6 +156,7 @@ function StudioChrome({ children }: { children: React.ReactNode }) {
         icon: ShoppingBagIcon,
         href: "/studio/channels/marketplace",
         status: channelStatuses.marketplace,
+        disabled: channelStatuses.marketplace === "soon",
       },
       { label: t("sidebar.direct"), icon: GlobeIcon, href: "/studio/channels/direct", status: channelStatuses.direct },
     ];

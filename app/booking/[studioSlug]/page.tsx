@@ -70,10 +70,18 @@ export default async function StudioPublicPage({ params }: PageProps) {
 
   // Only fetch sessions when the page is bookable — otherwise it stays empty and
   // we show the unavailable state.
+  // The studio's booking rules (Paramètres → Règles de réservation): sessions
+  // closing within the cutoff and beyond the horizon are not offered.
+  const policies =
+    (entity.settings as { policies?: { booking_cutoff_minutes?: number; booking_horizon_days?: number } } | null)
+      ?.policies ?? {};
+  const cutoffMinutes = Math.max(0, Number(policies.booking_cutoff_minutes) || 0);
+  const horizonDays = Math.max(1, Number(policies.booking_horizon_days) || 30);
+
   let sessions: SessionRow[] = [];
   if (bookable) {
-    const horizon = new Date();
-    horizon.setDate(horizon.getDate() + 30);
+    const opensFrom = new Date(Date.now() + cutoffMinutes * 60_000);
+    const horizon = new Date(Date.now() + horizonDays * 86_400_000);
     const { data: sessionRows } = await supabase
       .from("session_channels")
       .select(
@@ -85,7 +93,7 @@ export default async function StudioPublicPage({ params }: PageProps) {
       )
       .eq("channel_id", channel.id)
       .eq("session.lifecycle_status", "published")
-      .gte("session.start_time", new Date().toISOString())
+      .gte("session.start_time", opensFrom.toISOString())
       .lte("session.start_time", horizon.toISOString())
       .order("session(start_time)", { ascending: true })
       .limit(500);
@@ -166,6 +174,7 @@ export default async function StudioPublicPage({ params }: PageProps) {
           channelId={channel.id}
           brandColor={brandColor}
           currency={(entity as { currency_code?: string }).currency_code ?? "MAD"}
+          cutoffMinutes={cutoffMinutes}
         />
       ) : (
         <div className="rounded-xl border border-border bg-card p-10 text-center">

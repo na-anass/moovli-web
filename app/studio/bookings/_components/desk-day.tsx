@@ -49,7 +49,16 @@ const shiftDay = (date: string, days: number) => {
   return localDateStr(d);
 };
 
-export function DeskDay({ entityId, currency }: { entityId: string; currency: string }) {
+export function DeskDay({
+  entityId,
+  currency,
+  onChanged,
+}: {
+  entityId: string;
+  currency: string;
+  /** Called after a desk action (check-in, payment…), e.g. to refresh the KPI cards. */
+  onChanged?: () => void;
+}) {
   const t = useTranslations("studioMain.desk");
   const locale = useLocale();
   const money = (v: number) => formatMoneyWhole(v, currency, locale);
@@ -124,6 +133,7 @@ export function DeskDay({ entityId, currency }: { entityId: string; currency: st
     try {
       await fn();
       await load();
+      onChanged?.();
       return true;
     } catch (e) {
       setError(explain(e));
