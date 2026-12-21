@@ -52,6 +52,8 @@ interface Props {
   channelId: string;
   brandColor?: string | null;
   currency: string;
+  /** Booking closes this many minutes before the start (studio rule). */
+  cutoffMinutes?: number;
 }
 
 type ViewMode = "calendar" | "list";
@@ -102,7 +104,15 @@ const DATE_CHIPS: { value: string; labelKey: string }[] = [
   { value: "week", labelKey: "view.dateChips.week" },
 ];
 
-export function BookingView({ sessions, studioSlug, entityId, channelId, brandColor, currency }: Props) {
+export function BookingView({
+  sessions: loadedSessions,
+  studioSlug,
+  entityId,
+  channelId,
+  brandColor,
+  currency,
+  cutoffMinutes = 0,
+}: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = useTranslations("booking");
@@ -114,7 +124,19 @@ export function BookingView({ sessions, studioSlug, entityId, channelId, brandCo
   const [timeFilter, setTimeFilter] = useState<string>("any");
   const [availableOnly, setAvailableOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [calendarDate, setCalendarDate] = useState(startOfWeekLocal(new Date()));
+  // The calendar starts today: past days are never shown (no going back).
+  const [calendarDate, setCalendarDate] = useState(() => startOfDay(new Date()));
+
+  // A page left open drops sessions as they close for booking.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  const sessions = useMemo(
+    () => loadedSessions.filter((s) => new Date(s.start_time).getTime() - cutoffMinutes * 60_000 > now),
+    [loadedSessions, cutoffMinutes, now],
+  );
 
   const hasActiveFilters =
     serviceFilter !== "all" ||
@@ -226,17 +248,19 @@ export function BookingView({ sessions, studioSlug, entityId, channelId, brandCo
     return map;
   }, [filtered]);
 
+  const today = startOfDay(new Date());
+  const canGoBack = calendarDate.getTime() > today.getTime();
   const goPrevWeek = () => {
     const d = new Date(calendarDate);
     d.setDate(d.getDate() - 7);
-    setCalendarDate(d);
+    setCalendarDate(d.getTime() < today.getTime() ? today : d);
   };
   const goNextWeek = () => {
     const d = new Date(calendarDate);
     d.setDate(d.getDate() + 7);
     setCalendarDate(d);
   };
-  const goThisWeek = () => setCalendarDate(startOfWeekLocal(new Date()));
+  const goThisWeek = () => setCalendarDate(startOfDay(new Date()));
 
   const accent = brandColor || "var(--primary)";
 
@@ -375,6 +399,7 @@ export function BookingView({ sessions, studioSlug, entityId, channelId, brandCo
           currency={currency}
           onBook={openBooking}
           onPrev={goPrevWeek}
+          canGoBack={canGoBack}
           onNext={goNextWeek}
           onToday={goThisWeek}
         />
@@ -409,6 +434,7 @@ function CalendarView({
   onPrev,
   onNext,
   onToday,
+  canGoBack,
 }: {
   weekDays: Date[];
   sessionsByDay: Map<string, SessionRow[]>;
@@ -418,6 +444,7 @@ function CalendarView({
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
+  canGoBack: boolean;
 }) {
   const t = useTranslations("booking");
   const today = new Date();
@@ -429,7 +456,8 @@ function CalendarView({
         <div className="flex items-center gap-1">
           <button
             onClick={onPrev}
-            className="p-1.5 rounded hover:bg-muted"
+            disabled={!canGoBack}
+            className="p-1.5 rounded hover:bg-muted disabled:opacity-30 disabled:hover:bg-transparent"
             aria-label={t("view.previousWeek")}
           >
             <ChevronLeftIcon className="size-4" />

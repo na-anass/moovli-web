@@ -38,6 +38,8 @@ export interface NavItem {
   children?: NavItem[];
   /** Adds a small status indicator after the label (dot for on/off, lock for locked). */
   status?: NavItemStatus;
+  /** Shown but not clickable (e.g. a feature coming soon). */
+  disabled?: boolean;
 }
 
 interface SidebarProps {
@@ -121,8 +123,7 @@ export function Sidebar({
     const active = isActive(item);
     const isChild = depth > 0;
 
-    const button = (
-      <Link href={item.href} key={item.label} aria-current={active ? "page" : undefined}>
+    const inner = (
         <Button
           variant="ghost"
           className={cn(
@@ -136,7 +137,8 @@ export function Sidebar({
                 ? "text-muted-foreground/80 hover:text-foreground"
                 : "text-muted-foreground hover:text-foreground",
           )}
-          onClick={onClose}
+          onClick={item.disabled ? undefined : onClose}
+          disabled={item.disabled}
         >
           {Icon && (
             <Icon
@@ -156,6 +158,15 @@ export function Sidebar({
             !collapsed && renderStatus(item.status)
           )}
         </Button>
+    );
+    const button = item.disabled ? (
+      // Not a link: shown for what is coming, but can't be opened.
+      <div key={item.label} aria-disabled="true" className="cursor-not-allowed opacity-60">
+        {inner}
+      </div>
+    ) : (
+      <Link href={item.href} key={item.label} aria-current={active ? "page" : undefined}>
+        {inner}
       </Link>
     );
 

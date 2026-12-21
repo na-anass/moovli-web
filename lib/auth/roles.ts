@@ -94,7 +94,8 @@ export async function getUserRoles(accessToken: string): Promise<UserRoles> {
 
       lastDetail = `HTTP ${res.status}`;
       // Auth failures won't recover with the same token — stop retrying early.
-      if (res.status === 401 || res.status === 403) break;
+      // Rate limited: retrying only makes it worse.
+      if (res.status === 401 || res.status === 403 || res.status === 429) break;
     } catch (err) {
       lastDetail = err instanceof Error ? err.message : "fetch failed";
     }

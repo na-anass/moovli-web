@@ -20,4 +20,21 @@ test.describe("studio dashboard surfaces", () => {
     await expect(page.getByText("Coming soon").first()).toBeVisible();
     await expect(page.getByRole("link", { name: /View my booking page/ })).toBeVisible();
   });
+
+  // Recette feedback 2026-12-21: Marketplace stays in the sidebar but can't be opened.
+  test("sidebar Marketplace item is shown but not clickable", async ({ page }) => {
+    await page.goto("/studio/bookings", { waitUntil: "domcontentloaded" });
+    const nav = page.locator("aside, nav").first();
+    await expect(page.getByRole("button", { name: /Marketplace/ }).first()).toBeDisabled();
+    await expect(nav.locator('a[href="/studio/channels/marketplace"]')).toHaveCount(0);
+  });
+
+  // Bookings page: the three KPI cards and the reference column.
+  test("bookings page shows the KPI cards and the Ref. column", async ({ page }) => {
+    await page.goto("/studio/bookings", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("To check in today")).toBeVisible();
+    await page.getByRole("button", { name: "All bookings", exact: true }).first().click();
+    await expect(page.getByRole("columnheader", { name: "Ref." })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Offer" })).toBeVisible();
+  });
 });

@@ -26,7 +26,6 @@ import { useActiveEntity } from "@/lib/studio/active-entity";
 import { formatMoneyWhole } from "@/lib/money";
 import { insightsFilename, type ExportSheet } from "@/lib/export/insights-export";
 import {
-  isRangeComplete,
   parseDateRange,
   serializeDateRange,
   type DateRange,
@@ -85,14 +84,6 @@ function Insights() {
       cancelled = true;
     };
   }, [entityId, range.from, range.to]);
-
-  // Compare with the previous period only once this one has finished.
-  const rangeComplete = isRangeComplete(range);
-  const delta = (current: number, previous: number) => {
-    if (!rangeComplete || previous <= 0) return undefined;
-    const value = Math.round(((current - previous) / previous) * 100);
-    return value === 0 ? undefined : { value, isPositive: value > 0 };
-  };
 
   /** Built on click, so an export always matches what is on screen. */
   const buildExport = (): ExportSheet[] => {
@@ -202,8 +193,6 @@ function Insights() {
             value={insights?.totalBookings ?? 0}
             icon={<CalendarIcon className="size-4.5" />}
             accent="primary"
-            trend={delta(insights?.totalBookings ?? 0, insights?.previousTotalBookings ?? 0)}
-            description={rangeComplete ? t("stats.vsPreviousPeriod") : t("stats.periodInProgress")}
             tooltip={t("stats.totalBookingsTip")}
           />
           <StatsCard
@@ -211,8 +200,6 @@ function Insights() {
             value={formatMoneyWhole(insights?.revenue ?? 0, currency)}
             icon={<CoinsIcon className="size-4.5" />}
             accent="emerald"
-            trend={delta(insights?.revenue ?? 0, insights?.previousRevenue ?? 0)}
-            description={rangeComplete ? t("stats.vsPreviousPeriod") : t("stats.periodInProgress")}
             tooltip={t("stats.revenueTip")}
           />
           <StatsCard
@@ -220,7 +207,6 @@ function Insights() {
             value={insights?.declared.consumed.unitPrice == null ? "—" : formatMoneyWhole(insights.averageBasket, currency)}
             icon={<ShoppingBagIcon className="size-4.5" />}
             accent="sky"
-            description={t("stats.perBooking")}
             tooltip={t("stats.averageBasketTip")}
           />
           <StatsCard
@@ -228,7 +214,6 @@ function Insights() {
             value={insights?.cancelledCount ?? 0}
             icon={<XCircleIcon className="size-4.5" />}
             accent="amber"
-            description={t("stats.rateOfBookings", { rate: insights?.cancellationRate ?? 0 })}
             tooltip={t("stats.cancelledTip")}
           />
           <StatsCard
@@ -236,7 +221,6 @@ function Insights() {
             value={insights?.noShowCount ?? 0}
             icon={<UserXIcon className="size-4.5" />}
             accent="rose"
-            description={t("stats.rateOfBookings", { rate: insights?.noShowRate ?? 0 })}
             tooltip={t("stats.noShowsTip")}
           />
         </div>

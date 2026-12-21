@@ -228,7 +228,7 @@ export default function CustomerProfilePage() {
       ))}
 
       {/* Summary */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: t("summary.sessionsLeft"), value: String(c.sessions_remaining) },
           {
@@ -238,15 +238,6 @@ export default function CustomerProfilePage() {
           },
           { label: t("summary.totalPaid"), value: money(c.lifetime_value_mad) },
           { label: t("summary.attendance"), value: t("summary.attendanceValue", bookingCounts) },
-          {
-            label: t("summary.trial"),
-            value:
-              profile.trial_status === "used"
-                ? t("summary.trialUsed")
-                : profile.trial_status === "known"
-                  ? t("summary.trialKnown")
-                  : t("summary.trialAvailable"),
-          },
         ].map((k) => (
           <div key={k.label} className="rounded-lg border bg-card px-4 py-3">
             <div className="text-xs text-muted-foreground">{k.label}</div>
@@ -272,8 +263,11 @@ export default function CustomerProfilePage() {
         {profile.packs.length === 0 && <p className="text-sm text-muted-foreground">{t("packs.none")}</p>}
         <div className="grid gap-3 md:grid-cols-2">
           {profile.packs.map((p) => {
-            const used = Math.max(0, p.sessions_total - p.remaining);
-            const pct = p.sessions_total ? Math.min(100, (p.remaining / p.sessions_total) * 100) : 0;
+            // Expiry worth a glance: active pack ending within 14 days.
+            const expiresSoon =
+              p.status === "active" &&
+              !!p.expires_at &&
+              new Date(p.expires_at).getTime() - Date.now() < 14 * 86_400_000;
             const expanded = openPack === p.id;
             return (
               <div key={p.id} className={cn("rounded-lg border bg-card p-4 space-y-3", p.status !== "active" && "opacity-80")}>
@@ -282,28 +276,52 @@ export default function CustomerProfilePage() {
                     <div className={cn("font-medium", p.status === "voided" && "line-through")}>{p.label}</div>
                     <div className="text-xs text-muted-foreground">
                       {t("packs.bought", { date: formatDate(p.purchased_at, locale) })} ·{" "}
-                      {p.expires_at
-                        ? t("packs.expires", { date: formatDate(p.expires_at, locale) })
-                        : t("packs.noExpiry")}
+                      {p.expires_at ? (
+                        <span className={cn(expiresSoon && "font-medium text-amber-700")}>
+                          {t("packs.expires", { date: formatDate(p.expires_at, locale) })}
+                        </span>
+                      ) : (
+                        t("packs.noExpiry")
+                      )}
                     </div>
                   </div>
                   <Badge variant="outline" className={PACK_STATUS_STYLE[p.status]}>
                     {t(`packs.status.${p.status}`)}
                   </Badge>
                 </div>
-                <div>
-                  <div className="flex items-baseline justify-between text-sm">
-                    <span>
-                      <span className="text-xl font-semibold tabular-nums">{p.remaining}</span>
-                      <span className="text-muted-foreground"> / {p.sessions_total}</span>
-                    </span>
-                    {p.status !== "voided" && (
-                      <span className="text-xs text-muted-foreground">{t("packs.used", { n: used })}</span>
-                    )}
+                <div className="space-y-2">
+                  <div className="flex items-baseline gap-1.5 text-sm">
+                    <span className="text-2xl font-semibold tabular-nums">{p.status === "voided" ? 0 : p.available}</span>
+                    <span className="text-muted-foreground">{t("packs.availableOf", { total: p.sessions_total })}</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-muted overflow-hidden">
-                    <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                  </div>
+                  {/* One segment per session: used, booked, then still free to book. */}
+                  {p.status !== "voided" && (
+                    <div className="flex gap-0.5" aria-hidden>
+                      {Array.from({ length: p.sessions_total }, (_, i) => (
+                        <div
+                          key={i}
+                          className={cn(
+                            "h-2 flex-1 rounded-sm",
+                            i < p.used ? "bg-primary" : i < p.used + p.booked ? "bg-primary/35" : "bg-muted",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  )}
+                  {p.status !== "voided" && (
+                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="size-2 rounded-sm bg-primary" /> {t("packs.legend.used", { n: p.used })}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="size-2 rounded-sm bg-primary/35" /> {t("packs.legend.booked", { n: p.booked })}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="size-2 rounded-sm bg-muted ring-1 ring-border" />{" "}
+                        {t("packs.legend.available", { n: p.available })}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center justify-between">
                   <button
