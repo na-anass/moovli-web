@@ -6,6 +6,7 @@ import { FullPageLoader } from "@/components/layout/full-page-loader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth/provider";
 import { ActiveEntityProvider, useActiveEntity } from "@/lib/studio/active-entity";
+import { NotificationBell } from "@/components/studio/notification-bell";
 import { EntitlementProvider, useEntitlement } from "@/lib/studio/entitlement";
 import { ChannelPrefsProvider, useChannelPrefs } from "@/lib/studio/channel-prefs";
 import { usePathname, useRouter } from "next/navigation";
@@ -184,7 +185,7 @@ function StudioChrome({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <Sidebar navItems={navItems} bottomItems={bottomItems} title={t("sidebar.title")} subtitle={entityName ?? undefined} />
       <div className="flex-1 flex flex-col min-w-0">
-        <TopBar />
+        <TopBar bell={<NotificationBell />} />
 
         {/* Admin impersonation banner */}
         {isImpersonating && (
