@@ -25,7 +25,12 @@
     "phone": "Téléphone",
     "error": "Une erreur est survenue",
     "success": "Enregistré",
-    "retry": "Réessayer"
+    "retry": "Réessayer",
+    "datePicker": {
+      "placeholder": "Choisir une date",
+      "today": "Aujourd'hui",
+      "clear": "Effacer"
+    }
   },
   "nav": {
     "editing": "Modification",

@@ -36,6 +36,7 @@ import {
 import { formatTime, localDateStr } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { DatePicker } from "@/components/ui/date-picker";
 
 const METHODS: { id: DeskPaymentMethod; icon: React.ElementType }[] = [
   { id: "cash", icon: BanknoteIcon },
@@ -234,12 +235,7 @@ export function DeskDay({
         <Button variant="outline" size="icon" onClick={() => setDate((d) => shiftDay(d, -1))} aria-label={t("prevDay")}>
           <ChevronLeftIcon className="size-4" />
         </Button>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-          className="rounded-md border border-input bg-background px-3 py-1.5 text-sm"
-        />
+        <DatePicker value={date} onChange={(v) => v && setDate(v)} className="w-44" />
         <Button variant="outline" size="icon" onClick={() => setDate((d) => shiftDay(d, 1))} aria-label={t("nextDay")}>
           <ChevronRightIcon className="size-4" />
         </Button>

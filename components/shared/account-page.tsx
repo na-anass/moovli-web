@@ -39,6 +39,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import Image from "next/image";
+import { DatePicker } from "@/components/ui/date-picker";
+import { localDateStr } from "@/lib/datetime";
 
 interface UserProfile {
   id: string;
@@ -330,8 +332,10 @@ export function AccountPage() {
               {editing ? (
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">{t("dateOfBirth")}</label>
-                  <Input type="date" className="mt-1.5" value={form.date_of_birth}
-                    onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
+                  <DatePicker className="mt-1.5 w-full" value={form.date_of_birth ?? ""}
+                    max={localDateStr(new Date())}
+                    yearDropdown={{ from: new Date().getFullYear() - 100, to: new Date().getFullYear() }}
+                    onChange={(v) => setForm({ ...form, date_of_birth: v })} />
                 </div>
               ) : (
                 <FormField label={t("dateOfBirth")} editing={false}

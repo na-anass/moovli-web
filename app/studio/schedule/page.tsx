@@ -74,6 +74,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
+import { DatePicker } from "@/components/ui/date-picker";
 
 // ============================================================================
 // TYPES
@@ -1735,8 +1736,8 @@ export default function SchedulePage() {
           <div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">{t("schedule.form.when")}</p>
             <div className="space-y-3">
-              <Input type="date" value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              <DatePicker value={form.date} className="w-full"
+                onChange={(v) => setForm({ ...form, date: v })} />
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs text-muted-foreground">{t("schedule.form.startTime")}</label>
@@ -1867,17 +1868,17 @@ export default function SchedulePage() {
                         />
                         {t("schedule.form.endsOn")}
                       </label>
-                      <Input
-                        type="date"
+                      <DatePicker
+                        size="xs"
                         value={form.repeat_until}
-                        onChange={(e) =>
+                        min={form.date || undefined}
+                        onChange={(v) =>
                           setForm({
                             ...form,
-                            repeat_until: e.target.value,
+                            repeat_until: v,
                             repeat_end_mode: "until",
                           })
                         }
-                        className="h-7 text-xs"
                       />
                     </div>
                     <div className="flex items-center gap-2 text-xs">
