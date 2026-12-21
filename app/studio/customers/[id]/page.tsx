@@ -43,6 +43,7 @@ import { formatDate, formatDateTime } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { useActiveEntity } from "@/lib/studio/active-entity";
 import { cn } from "@/lib/utils";
+import { DatePicker } from "@/components/ui/date-picker";
 
 const VOID_REASONS: SaleVoidReason[] = ["entry_error", "wrong_customer", "wrong_amount_or_method", "duplicate", "other"];
 
@@ -672,11 +673,10 @@ export default function CustomerProfilePage() {
             </div>
             <div className="space-y-2">
               <p className="text-sm font-medium">{t("adjust.expiry")}</p>
-              <Input
-                type="date"
+              <DatePicker
                 value={adjust.expiry}
                 disabled={adjust.noExpiry}
-                onChange={(e) => setAdjust({ ...adjust, expiry: e.target.value })}
+                onChange={(v) => setAdjust({ ...adjust, expiry: v })}
                 className="w-48"
               />
               <label className="flex items-center gap-2 text-sm">

@@ -25,7 +25,12 @@
     "phone": "Phone",
     "error": "Something went wrong",
     "success": "Saved",
-    "retry": "Retry"
+    "retry": "Retry",
+    "datePicker": {
+      "placeholder": "Pick a date",
+      "today": "Today",
+      "clear": "Clear"
+    }
   },
   "nav": {
     "editing": "Editing",

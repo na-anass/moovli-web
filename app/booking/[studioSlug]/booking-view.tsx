@@ -32,6 +32,7 @@ import {
   localMinutesOfDay,
   isPast as isPastInstant,
 } from "@/lib/datetime";
+import { DatePicker } from "@/components/ui/date-picker";
 
 export interface SessionRow {
   id: string;
@@ -301,11 +302,14 @@ export function BookingView({
             );
           })}
           {/* Specific date */}
-          <Input
-            type="date"
+          <DatePicker
+            size="sm"
+            clearable
             value={/^\d{4}-\d{2}-\d{2}$/.test(dateFilter) ? dateFilter : ""}
-            onChange={(e) => setDateFilter(e.target.value || "all")}
-            className="h-8 w-40 text-xs"
+            min={localDateStr(new Date())}
+            onChange={(v) => setDateFilter(v || "all")}
+            className="w-44"
+            placeholder={t("view.pickDate")}
             aria-label={t("view.pickDate")}
           />
         </div>

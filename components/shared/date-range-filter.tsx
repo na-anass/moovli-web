@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CalendarRangeIcon } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -19,6 +18,7 @@ import {
   type DateRange,
   type DateRangePreset,
 } from "@/lib/date-range";
+import { DatePicker } from "@/components/ui/date-picker";
 
 /**
  * Preset picker ("Last 7 days", "This month", …) with a custom from/to option.
@@ -84,24 +84,24 @@ export function DateRangeFilter({
 
       {value.preset === "custom" && (
         <div className="flex items-center gap-1.5">
-          <Input
-            type="date"
+          <DatePicker
+            size="sm"
             aria-label={t("from")}
-            className="h-8 w-38"
+            className="w-38"
             value={draftFrom}
             max={draftTo || undefined}
             aria-invalid={draftInvalid || undefined}
-            onChange={(e) => commitCustom(e.target.value, draftTo)}
+            onChange={(v) => commitCustom(v, draftTo)}
           />
           <span className="text-xs text-muted-foreground">–</span>
-          <Input
-            type="date"
+          <DatePicker
+            size="sm"
             aria-label={t("to")}
-            className="h-8 w-38"
+            className="w-38"
             value={draftTo}
             min={draftFrom || undefined}
             aria-invalid={draftInvalid || undefined}
-            onChange={(e) => commitCustom(draftFrom, e.target.value)}
+            onChange={(v) => commitCustom(draftFrom, v)}
           />
           {draftInvalid && (
             <span className="text-xs text-destructive">
