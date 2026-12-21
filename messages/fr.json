@@ -215,7 +215,7 @@
     },
     "freeCancellationWindow": {
       "term": "Fenêtre d'annulation gratuite",
-      "tip": "Jusqu’à ce délai avant la séance, l’annulation est gratuite. Après, elle est tardive : la séance du pack est consommée."
+      "tip": "Jusqu’à ce délai avant la séance, l’annulation est gratuite. Après, elle est tardive : la séance du pack, décomptée à la réservation, n’est pas rendue."
     },
     "moovliProSubscription": {
       "term": "Abonnement Moovli Pro",
@@ -786,9 +786,9 @@
       },
       "effect": {
         "free": "Annulation gratuite : rien à payer.",
-        "pack_kept": "Annulation gratuite : la séance reste sur votre pack.",
+        "pack_kept": "Annulation gratuite : la séance est rendue à votre pack.",
         "credit_pack": "Annulation gratuite : la séance déjà payée vous reste, à utiliser sur une prochaine séance.",
-        "pack_used": "Annulation tardive (moins de {hours} h avant) : la séance de votre pack est consommée.",
+        "pack_used": "Annulation tardive (moins de {hours} h avant) : la séance de votre pack reste décomptée.",
         "late_nothing_due": "Annulation tardive (moins de {hours} h avant) : rien à payer, mais le studio en est informé.",
         "late_paid": "Annulation tardive (moins de {hours} h avant) : la séance déjà payée n'est pas remboursée."
       },
@@ -2275,7 +2275,7 @@
         "title": "Clôturer la séance",
         "withUnmarked": "{n, plural, one {# participant n'est pas encore pointé et sera marqué absent.} other {# participants ne sont pas encore pointés et seront marqués absents.}}",
         "allMarked": "Tous les participants sont pointés.",
-        "hint": "Une absence consomme une séance du pack. Les paiements restants restent « à régler ». Vous pouvez encore corriger après la clôture.",
+        "hint": "Les séances de pack sont décomptées dès la réservation, une absence ne change rien au solde. Les paiements restants restent « à régler ». Vous pouvez encore corriger après la clôture.",
         "confirm": "Clôturer"
       },
       "errors": {
@@ -2342,7 +2342,7 @@
         },
         "entry": {
           "purchase": "Achat",
-          "consume": "Séance consommée",
+          "consume": "Séance décomptée",
           "return": "Séance rendue",
           "adjust": "Correction",
           "void": "Paiement annulé"
@@ -2491,7 +2491,7 @@
       "noStudioAccess": "Aucun accès studio trouvé.",
       "sectionTitle": "Règles de réservation",
       "freeCancellationWindow": "Délai d'annulation gratuite (heures)",
-      "freeCancellationHint": "Annulation gratuite jusqu’à ce nombre d’heures avant la séance. Plus tard, l’annulation est tardive : la séance du pack est consommée. Sans pack, rien n’est dû.",
+      "freeCancellationHint": "Annulation gratuite jusqu’à ce nombre d’heures avant la séance. Plus tard, l’annulation est tardive : la séance du pack, décomptée à la réservation, n’est pas rendue. Sans pack, rien n’est dû.",
       "bookingCutoff": "Clôture des réservations (minutes avant le début)",
       "bookingCutoffHint": "Les nouvelles réservations se ferment ce nombre de minutes avant le début d'une séance. 0 = ouvert jusqu'au début.",
       "savePolicies": "Enregistrer les règles",
