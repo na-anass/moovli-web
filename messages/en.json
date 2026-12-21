@@ -215,7 +215,7 @@
     },
     "freeCancellationWindow": {
       "term": "Free cancellation window",
-      "tip": "Up to this long before the session, cancelling is free. Later, it is a late cancellation: the pack session is used."
+      "tip": "Up to this long before the session, cancelling is free. Later, it is a late cancellation: the pack session, deducted at booking, is not given back."
     },
     "moovliProSubscription": {
       "term": "Moovli Pro subscription",
@@ -786,9 +786,9 @@
       },
       "effect": {
         "free": "Free cancellation: nothing to pay.",
-        "pack_kept": "Free cancellation: the session stays on your pack.",
+        "pack_kept": "Free cancellation: the session goes back to your pack.",
         "credit_pack": "Free cancellation: you keep the session you paid for, to use on another session.",
-        "pack_used": "Late cancellation (less than {hours} h before): the session on your pack is used.",
+        "pack_used": "Late cancellation (less than {hours} h before): the session stays deducted from your pack.",
         "late_nothing_due": "Late cancellation (less than {hours} h before): nothing to pay, but the studio is told.",
         "late_paid": "Late cancellation (less than {hours} h before): the session you paid for is not refunded."
       },
@@ -2275,7 +2275,7 @@
         "title": "Close session",
         "withUnmarked": "{n, plural, one {# participant is not marked yet and will be marked absent.} other {# participants are not marked yet and will be marked absent.}}",
         "allMarked": "Every participant is marked.",
-        "hint": "An absence uses a pack session. Remaining payments stay \"to pay\". You can still correct after closing.",
+        "hint": "Pack sessions are deducted at booking, so an absence doesn't change the balance. Remaining payments stay \"to pay\". You can still correct after closing.",
         "confirm": "Close"
       },
       "errors": {
@@ -2342,7 +2342,7 @@
         },
         "entry": {
           "purchase": "Purchase",
-          "consume": "Session used",
+          "consume": "Session deducted",
           "return": "Session returned",
           "adjust": "Correction",
           "void": "Payment voided"
@@ -2491,7 +2491,7 @@
       "noStudioAccess": "No studio access found.",
       "sectionTitle": "Booking policies",
       "freeCancellationWindow": "Free-cancellation window (hours)",
-      "freeCancellationHint": "Free cancellation up to this many hours before the session. Later, it is a late cancellation: the pack session is used. Without a pack, nothing is owed.",
+      "freeCancellationHint": "Free cancellation up to this many hours before the session. Later, it is a late cancellation: the pack session, deducted at booking, is not given back. Without a pack, nothing is owed.",
       "bookingCutoff": "Booking cutoff (minutes before start)",
       "bookingCutoffHint": "New bookings close this many minutes before a session starts. 0 = open until start.",
       "savePolicies": "Save policies",
