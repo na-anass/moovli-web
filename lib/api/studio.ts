@@ -601,6 +601,35 @@ export const studioApi = {
     }),
 
   // Booking policies (studio-wide defaults).
+  // rc.10 — studio notifications: the signed-in member's bell and choices.
+  getNotifications: (entityId: string, params: { limit?: number; offset?: number; unread?: boolean } = {}) => {
+    const q = new URLSearchParams();
+    if (params.limit) q.set("limit", String(params.limit));
+    if (params.offset) q.set("offset", String(params.offset));
+    if (params.unread) q.set("unread", "true");
+    return apiClient<{ success: boolean; data: StudioNotificationPage }>(
+      `/api/studio/${entityId}/notifications?${q.toString()}`,
+    );
+  },
+
+  getUnreadNotificationCount: (entityId: string) =>
+    apiClient<{ success: boolean; data: { unread: number } }>(`/api/studio/${entityId}/notifications/unread-count`),
+
+  markNotificationsRead: (entityId: string, ids?: string[]) =>
+    apiClient<{ success: boolean; data: { unread: number } }>(`/api/studio/${entityId}/notifications/read`, {
+      method: "POST",
+      body: JSON.stringify(ids ? { ids } : {}),
+    }),
+
+  getNotificationPrefs: (entityId: string) =>
+    apiClient<{ success: boolean; data: StudioNotificationPref[] }>(`/api/studio/${entityId}/notification-prefs`),
+
+  updateNotificationPrefs: (entityId: string, prefs: StudioNotificationPref[]) =>
+    apiClient<{ success: boolean; data: StudioNotificationPref[] }>(`/api/studio/${entityId}/notification-prefs`, {
+      method: "PUT",
+      body: JSON.stringify({ prefs }),
+    }),
+
   getPolicies: (entityId: string) =>
     apiClient<{ success: boolean; data: EntityPolicies }>(`/api/studio/${entityId}/policies`),
 
@@ -1123,4 +1152,41 @@ export interface CounterSaleResult {
   sale_id: string;
   pack_id: string | null;
   amount_mad: number;
+}
+
+// ============================================================================
+// STUDIO NOTIFICATIONS (rc.10)
+// ============================================================================
+
+export type StudioNotificationEvent = "booking_created" | "booking_cancelled" | "customer_created";
+
+export interface StudioNotification {
+  id: string;
+  type: `studio.${StudioNotificationEvent}`;
+  title: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+  data: {
+    entity_id: string;
+    link: string;
+    booking_id?: string;
+    entity_customer_id?: string | null;
+    customer_name?: string;
+    session_name?: string;
+    start?: string | null;
+    late?: boolean;
+  };
+}
+
+export interface StudioNotificationPage {
+  notifications: StudioNotification[];
+  total: number;
+  unread: number;
+}
+
+export interface StudioNotificationPref {
+  event: StudioNotificationEvent;
+  in_app: boolean;
+  email: boolean;
 }

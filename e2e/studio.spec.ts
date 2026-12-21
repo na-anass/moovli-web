@@ -37,4 +37,20 @@ test.describe("studio dashboard surfaces", () => {
     await expect(page.getByRole("columnheader", { name: "Ref." })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Offer" })).toBeVisible();
   });
+
+  // rc.10: the bell opens the latest notifications; settings let each member choose.
+  test("notification bell and notification settings", async ({ page }) => {
+    await page.goto("/studio/bookings", { waitUntil: "domcontentloaded" });
+    await page.getByRole("button", { name: "Notifications" }).first().click();
+    await expect(page.getByRole("link", { name: "See all notifications" })).toBeVisible();
+    await page.getByRole("link", { name: "See all notifications" }).click();
+    await expect(page).toHaveURL(/\/studio\/notifications$/);
+    await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+
+    await page.goto("/studio/settings/notifications", { waitUntil: "domcontentloaded" });
+    await expect(page.getByText("New booking")).toBeVisible();
+    await expect(page.getByText("Customer cancellation")).toBeVisible();
+    await expect(page.getByRole("switch")).toHaveCount(6);
+    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
 });

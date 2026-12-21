@@ -69,7 +69,8 @@
       "billing": "Facturation",
       "docs": "Docs",
       "onboarding": "Intégration",
-      "detail": "Détail"
+      "detail": "Détail",
+      "notifications": "Notifications"
     },
     "statusSoon": "Bientôt"
   },
@@ -1588,14 +1589,14 @@
       "marketplace": "Marketplace",
       "direct": "Direct",
       "noAccess": "Aucun accès studio trouvé.",
-        "kpis": {
-          "bookings": "Nombre de réservations",
-          "bookingsTip": "Réservations correspondant aux filtres de la liste « Toutes les réservations » (annulées comprises).",
-          "toPay": "À régler",
-          "toPayTip": "Montant encore à encaisser sur ces réservations (paiement au studio non reçu).",
-          "toCheckIn": "À pointer aujourd'hui",
-          "toCheckInTip": "Participants des séances d'aujourd'hui pas encore marqués présents ou absents."
-        },
+      "kpis": {
+        "bookings": "Nombre de réservations",
+        "bookingsTip": "Réservations correspondant aux filtres de la liste « Toutes les réservations » (annulées comprises).",
+        "toPay": "À régler",
+        "toPayTip": "Montant encore à encaisser sur ces réservations (paiement au studio non reçu).",
+        "toCheckIn": "À pointer aujourd'hui",
+        "toCheckInTip": "Participants des séances d'aujourd'hui pas encore marqués présents ou absents."
+      },
       "columns": {
         "customer": "Client",
         "session": "Séance",
@@ -2426,7 +2427,8 @@
       "branding": "Identité visuelle",
       "hours": "Horaires",
       "policies": "Règles",
-      "payouts": "Versements"
+      "payouts": "Versements",
+      "notifications": "Notifications"
     },
     "general": {
       "title": "Général",
@@ -2613,5 +2615,52 @@
     "limit_services": "Services",
     "limit_sessions_per_month": "Séances par mois",
     "pricing_tier_delta_pct": "Écart de prix marketplace"
+  },
+  "studioNotifications": {
+    "title": "Notifications",
+    "description": "Ce que font vos clients : réservations, annulations, nouveaux clients.",
+    "markAllRead": "Tout marquer comme lu",
+    "settings": "Réglages des notifications",
+    "seeAll": "Voir toutes les notifications",
+    "loading": "Chargement…",
+    "empty": "Aucune notification pour le moment.",
+    "unread": "Non lue",
+    "late": "hors délai",
+    "filterAll": "Toutes",
+    "filterUnread": "Non lues ({count})",
+    "loadMore": "Afficher plus",
+    "events": {
+      "booking_created": "<b>{name}</b> a réservé",
+      "booking_cancelled": "<b>{name}</b> a annulé sa réservation",
+      "customer_created": "Nouveau client : <b>{name}</b>"
+    },
+    "prefs": {
+      "title": "Notifications",
+      "description": "Choisissez comment être prévenu quand un client réserve, annule ou arrive pour la première fois.",
+      "sectionTitle": "Mes notifications",
+      "event": "Événement",
+      "channels": {
+        "in_app": "Dans l'app",
+        "email": "E-mail"
+      },
+      "events": {
+        "booking_created": {
+          "label": "Nouvelle réservation",
+          "hint": "Un client réserve une séance (page de réservation)."
+        },
+        "booking_cancelled": {
+          "label": "Annulation client",
+          "hint": "Un client annule, dans les délais ou hors délai."
+        },
+        "customer_created": {
+          "label": "Nouveau client",
+          "hint": "Un client réserve chez vous pour la première fois."
+        }
+      },
+      "personal": "Ces choix ne concernent que vous. Chaque membre de l'équipe règle les siens.",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Enregistré"
+    }
   }
 }

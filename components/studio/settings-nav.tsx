@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   BanknoteIcon,
+  BellIcon,
   BuildingIcon,
   ClockIcon,
   ImageIcon,
@@ -25,6 +26,7 @@ const ITEMS: SettingsNavItem[] = [
   { labelKey: "hours", href: "/studio/settings/hours", icon: ClockIcon },
   { labelKey: "policies", href: "/studio/settings/policies", icon: ShieldIcon },
   { labelKey: "payouts", href: "/studio/settings/payouts", icon: BanknoteIcon },
+  { labelKey: "notifications", href: "/studio/settings/notifications", icon: BellIcon },
 ];
 
 export function SettingsNav() {

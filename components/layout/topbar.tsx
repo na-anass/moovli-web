@@ -68,7 +68,7 @@ export const useEditMode = () => useContext(EditModeContext);
 // TOP BAR
 // ============================================================================
 
-export function TopBar() {
+export function TopBar({ bell }: { bell?: ReactNode } = {}) {
   const pathname = usePathname();
   const router = useRouter();
   const locale = useLocale();
@@ -187,9 +187,11 @@ export function TopBar() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="icon" className="size-8 relative" aria-label={t("notifications")}>
-            <BellIcon className="size-4 text-muted-foreground" />
-          </Button>
+          {bell ?? (
+            <Button variant="ghost" size="icon" className="size-8 relative" aria-label={t("notifications")}>
+              <BellIcon className="size-4 text-muted-foreground" />
+            </Button>
+          )}
           <div className="scale-75">
             <ThemeToggle />
           </div>

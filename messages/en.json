@@ -69,7 +69,8 @@
       "billing": "Billing",
       "docs": "Docs",
       "onboarding": "Onboarding",
-      "detail": "Details"
+      "detail": "Details",
+      "notifications": "Notifications"
     },
     "statusSoon": "Soon"
   },
@@ -1588,14 +1589,14 @@
       "marketplace": "Marketplace",
       "direct": "Direct",
       "noAccess": "No studio access found.",
-        "kpis": {
-          "bookings": "Bookings",
-          "bookingsTip": "Bookings matching the filters of the \"All bookings\" list (cancelled included).",
-          "toPay": "To collect",
-          "toPayTip": "Amount still to collect on these bookings (payment at the studio not received).",
-          "toCheckIn": "To check in today",
-          "toCheckInTip": "Participants of today's sessions not yet marked present or absent."
-        },
+      "kpis": {
+        "bookings": "Bookings",
+        "bookingsTip": "Bookings matching the filters of the \"All bookings\" list (cancelled included).",
+        "toPay": "To collect",
+        "toPayTip": "Amount still to collect on these bookings (payment at the studio not received).",
+        "toCheckIn": "To check in today",
+        "toCheckInTip": "Participants of today's sessions not yet marked present or absent."
+      },
       "columns": {
         "customer": "Client",
         "session": "Session",
@@ -2426,7 +2427,8 @@
       "branding": "Branding",
       "hours": "Hours",
       "policies": "Policies",
-      "payouts": "Payouts"
+      "payouts": "Payouts",
+      "notifications": "Notifications"
     },
     "general": {
       "title": "General",
@@ -2613,5 +2615,52 @@
     "limit_services": "Services",
     "limit_sessions_per_month": "Sessions per month",
     "pricing_tier_delta_pct": "Marketplace price delta"
+  },
+  "studioNotifications": {
+    "title": "Notifications",
+    "description": "What your customers do: bookings, cancellations, new customers.",
+    "markAllRead": "Mark all as read",
+    "settings": "Notification settings",
+    "seeAll": "See all notifications",
+    "loading": "Loading…",
+    "empty": "No notifications yet.",
+    "unread": "Unread",
+    "late": "late",
+    "filterAll": "All",
+    "filterUnread": "Unread ({count})",
+    "loadMore": "Show more",
+    "events": {
+      "booking_created": "<b>{name}</b> booked",
+      "booking_cancelled": "<b>{name}</b> cancelled their booking",
+      "customer_created": "New customer: <b>{name}</b>"
+    },
+    "prefs": {
+      "title": "Notifications",
+      "description": "Choose how you hear about customers booking, cancelling or coming for the first time.",
+      "sectionTitle": "My notifications",
+      "event": "Event",
+      "channels": {
+        "in_app": "In the app",
+        "email": "Email"
+      },
+      "events": {
+        "booking_created": {
+          "label": "New booking",
+          "hint": "A customer books a session (booking page)."
+        },
+        "booking_cancelled": {
+          "label": "Customer cancellation",
+          "hint": "A customer cancels, on time or late."
+        },
+        "customer_created": {
+          "label": "New customer",
+          "hint": "A customer books with you for the first time."
+        }
+      },
+      "personal": "These choices are yours only. Each team member sets their own.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved"
+    }
   }
 }
