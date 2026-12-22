@@ -158,7 +158,8 @@ function MoreMenu({ b, ctx, className }: { b: DeskBooking; ctx: ParticipantConte
             </Link>
           </DropdownMenuItem>
         )}
-        {b.channel_type !== "marketplace" && (
+        {/* Same rule as the API: only a booking not yet marked present/absent can be cancelled. */}
+        {b.channel_type !== "marketplace" && b.attendance_status === "unmarked" && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => ctx.onCancel(b)}>

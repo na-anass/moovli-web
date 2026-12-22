@@ -2307,7 +2307,8 @@
         "TRIAL_NOT_NEW_CUSTOMER": "The trial session is for new clients only.",
         "TRIAL_NOT_FOR_SERVICE": "This trial does not apply to this service.",
         "NO_USABLE_PACK": "This client has no usable pack for this session.",
-        "BOOKING_NOT_ACTIVE": "This booking is no longer active."
+        "BOOKING_NOT_ACTIVE": "This booking is no longer active.",
+        "BOOKING_NOT_CANCELLABLE": "Only a booking not yet marked present or absent can be cancelled. Set it back to “not marked” first."
       },
       "sale": {
         "noPacks": "No active pack. Create one in Services › Offers and prices.",
