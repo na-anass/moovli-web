@@ -31,6 +31,8 @@ import {
   localDateStr,
   localMinutesOfDay,
   isPast as isPastInstant,
+  studioNow,
+  studioTodayStr,
 } from "@/lib/datetime";
 import { DatePicker } from "@/components/ui/date-picker";
 
@@ -77,11 +79,11 @@ const startOfDay = (d: Date) => {
 const inDateBucket = (iso: string, bucket: string) => {
   if (bucket === "all") return true;
   const day = startOfDay(new Date(iso)).getTime();
-  const today = startOfDay(new Date()).getTime();
+  const today = startOfDay(studioNow()).getTime();
   if (bucket === "today") return day === today;
   if (bucket === "tomorrow") return day === today + 86_400_000;
   if (bucket === "week") {
-    const ws = startOfWeekLocal(new Date()).getTime();
+    const ws = startOfWeekLocal(studioNow()).getTime();
     return day >= ws && day < ws + 7 * 86_400_000;
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(bucket)) return localDateStr(new Date(iso)) === bucket;
@@ -126,12 +128,12 @@ export function BookingView({
   const [availableOnly, setAvailableOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   // The calendar starts today: past days are never shown (no going back).
-  const [calendarDate, setCalendarDate] = useState(() => startOfDay(new Date()));
+  const [calendarDate, setCalendarDate] = useState(() => startOfDay(studioNow()));
 
   // A page left open drops sessions as they close for booking.
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => studioNow().getTime());
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 60_000);
+    const id = setInterval(() => setNow(studioNow().getTime()), 60_000);
     return () => clearInterval(id);
   }, []);
   const sessions = useMemo(
@@ -205,7 +207,7 @@ export function BookingView({
   // Apply filters + free-text search
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const now = new Date();
+    const now = studioNow();
     return sessions.filter((s) => {
       if (serviceFilter !== "all" && s.service?.id !== serviceFilter) return false;
       if (instructorFilter !== "all" && s.provider?.id !== instructorFilter) return false;
@@ -249,7 +251,7 @@ export function BookingView({
     return map;
   }, [filtered]);
 
-  const today = startOfDay(new Date());
+  const today = startOfDay(studioNow());
   const canGoBack = calendarDate.getTime() > today.getTime();
   const goPrevWeek = () => {
     const d = new Date(calendarDate);
@@ -261,7 +263,7 @@ export function BookingView({
     d.setDate(d.getDate() + 7);
     setCalendarDate(d);
   };
-  const goThisWeek = () => setCalendarDate(startOfDay(new Date()));
+  const goThisWeek = () => setCalendarDate(startOfDay(studioNow()));
 
   const accent = brandColor || "var(--primary)";
 
@@ -306,7 +308,7 @@ export function BookingView({
             size="sm"
             clearable
             value={/^\d{4}-\d{2}-\d{2}$/.test(dateFilter) ? dateFilter : ""}
-            min={localDateStr(new Date())}
+            min={studioTodayStr()}
             onChange={(v) => setDateFilter(v || "all")}
             className="w-44"
             placeholder={t("view.pickDate")}
@@ -451,7 +453,7 @@ function CalendarView({
   canGoBack: boolean;
 }) {
   const t = useTranslations("booking");
-  const today = new Date();
+  const today = studioNow();
 
   return (
     <div className="rounded-lg border overflow-hidden bg-card">

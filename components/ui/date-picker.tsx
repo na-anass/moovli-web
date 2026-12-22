@@ -7,7 +7,7 @@ import { CalendarIcon, XIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatDateCustom, localDateStr } from "@/lib/datetime";
+import { formatDateCustom, localDateStr, studioTodayStr } from "@/lib/datetime";
 
 /** "YYYY-MM-DD" → local Date (no timezone shift), or undefined. */
 const parseDay = (v?: string | null): Date | undefined => {
@@ -126,11 +126,11 @@ export function DatePicker({
             type="button"
             className="text-xs font-medium text-primary hover:underline disabled:opacity-40"
             disabled={
-              (!!minDate && localDateStr(new Date()) < localDateStr(minDate)) ||
-              (!!maxDate && localDateStr(new Date()) > localDateStr(maxDate))
+              (!!minDate && studioTodayStr() < localDateStr(minDate)) ||
+              (!!maxDate && studioTodayStr() > localDateStr(maxDate))
             }
             onClick={() => {
-              onChange(localDateStr(new Date()));
+              onChange(studioTodayStr());
               setOpen(false);
             }}
           >

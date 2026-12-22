@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatMoneyWhole } from "@/lib/money";
-import { formatDateFull, formatTimeRange, isPast as isPastInstant } from "@/lib/datetime";
+import { formatDateFull, formatTimeRange, isPast as isPastInstant, studioNow } from "@/lib/datetime";
 import { ArrowLeftIcon, CalendarIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,7 +74,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
     Number((entity?.settings as { policies?: { booking_cutoff_minutes?: number } } | null)?.policies?.booking_cutoff_minutes) ||
       0,
   );
-  const isClosed = !isPast && new Date(session.start_time).getTime() - cutoffMinutes * 60_000 <= Date.now();
+  const isClosed = !isPast && new Date(session.start_time).getTime() - cutoffMinutes * 60_000 <= studioNow().getTime();
 
   // Service & provider can be returned as arrays from PostgREST joins
   const service = (Array.isArray(session.service) ? session.service[0] : session.service) as {

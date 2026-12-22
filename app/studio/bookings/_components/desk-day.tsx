@@ -35,7 +35,7 @@ import {
   type DeskSession,
   type StudioOffer,
 } from "@/lib/api/studio";
-import { formatStudioClock, formatTime, localDateStr, studioInstantMs } from "@/lib/datetime";
+import { formatStudioClock, formatTime, localDateStr, studioInstantMs, studioTodayStr } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -72,7 +72,7 @@ export function DeskDay({
   const locale = useLocale();
   const money = (v: number) => formatMoneyWhole(v, currency, locale);
 
-  const [date, setDate] = useState(() => localDateStr(new Date()));
+  const [date, setDate] = useState(() => studioTodayStr());
   const [sessions, setSessions] = useState<DeskSession[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -115,14 +115,18 @@ export function DeskDay({
   }, []);
 
   const load = useCallback(
-    async (keepSelection = true) => {
+    async () => {
       setLoading(true);
       try {
         const res = await studioApi.getDeskDay(entityId, date);
         setSessions(res.data);
-        setSelectedId((prev) =>
-          keepSelection && prev && res.data.some((s) => s.id === prev) ? prev : res.data[0]?.id ?? null,
-        );
+        // Keep the session the user picked (a late response must not undo a click);
+        // otherwise default to the session running now or the next one.
+        setSelectedId((prev) => {
+          if (prev && res.data.some((s) => s.id === prev)) return prev;
+          const current = res.data.find((s) => studioInstantMs(s.end_time) > Date.now());
+          return (current ?? res.data[0])?.id ?? null;
+        });
       } catch (e) {
         setError((e as Error).message);
       } finally {
@@ -133,7 +137,7 @@ export function DeskDay({
   );
 
   useEffect(() => {
-    load(false);
+    load();
   }, [load]);
 
   useEffect(() => {
@@ -339,8 +343,8 @@ export function DeskDay({
         <Button variant="outline" size="icon" onClick={() => setDate((d) => shiftDay(d, 1))} aria-label={t("nextDay")}>
           <ChevronRightIcon className="size-4" />
         </Button>
-        {date !== localDateStr(new Date()) && (
-          <Button variant="ghost" size="sm" onClick={() => setDate(localDateStr(new Date()))}>
+        {date !== studioTodayStr() && (
+          <Button variant="ghost" size="sm" onClick={() => setDate(studioTodayStr())}>
             {t("today")}
           </Button>
         )}

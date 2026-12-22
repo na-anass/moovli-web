@@ -49,6 +49,7 @@ import {
   toTimeInput,
   addMinutesToTime,
   minutesBetweenTimes,
+  studioNow,
 } from "@/lib/datetime";
 import Link from "next/link";
 import {
@@ -142,7 +143,7 @@ type ViewMode = "week" | "day" | "list";
 // Must match moovli-api's CREDIT_VALUE_MAD env (default 10).
 const CREDIT_VALUE_MAD = 10;
 
-const isPastSession = (s: { end_time: string }) => new Date(s.end_time) < new Date();
+const isPastSession = (s: { end_time: string }) => new Date(s.end_time) < studioNow();
 
 // ONE user-facing status per session, derived from the two underlying columns
 // (`lifecycle_status` + `status`) plus time. Every surface — the list badge, the
@@ -364,7 +365,7 @@ export default function SchedulePage() {
   const [services, setServices] = useState<Service[]>([]);
   const [providers, setProviders] = useState<Provider[]>([]);
 
-  const [calendarDate, setCalendarDate] = useState(new Date());
+  const [calendarDate, setCalendarDate] = useState(studioNow());
 
   const [form, setForm] = useState({
     service_id: "",
@@ -578,7 +579,7 @@ export default function SchedulePage() {
    */
   const openCreate = (date?: Date, startMinutes?: number, endMinutes?: number) => {
     setEditingSession(null);
-    const d = date || new Date();
+    const d = date || studioNow();
     const dateStr = localDateStr(d);
     const fmt = (mins: number) =>
       `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
@@ -981,7 +982,7 @@ export default function SchedulePage() {
     setCalendarDate(d);
   };
 
-  const goToToday = () => setCalendarDate(new Date());
+  const goToToday = () => setCalendarDate(studioNow());
 
   const headerLabel = useMemo(() => {
     if (view === "day") {
@@ -1150,10 +1151,10 @@ export default function SchedulePage() {
 
   const DayColumn = ({ day, isOnly }: { day: Date; isOnly?: boolean }) => {
     const daySessions = getSessionsForDay(day);
-    const isToday = day.toDateString() === new Date().toDateString();
+    const isToday = day.toDateString() === studioNow().toDateString();
 
     // Current time indicator
-    const now = new Date();
+    const now = studioNow();
     const nowTop = isToday ? (now.getHours() + now.getMinutes() / 60 - 6) * HOUR_HEIGHT : -1;
 
     // Drag-to-create state. Minutes are minutes-since-midnight, quantized to 30-min steps.
@@ -1447,7 +1448,7 @@ export default function SchedulePage() {
           <div className="flex border-b border-border">
             <div className="w-16 shrink-0" />
             {weekDays.map((day) => {
-              const isToday = day.toDateString() === new Date().toDateString();
+              const isToday = day.toDateString() === studioNow().toDateString();
               const daySessionCount = getSessionsForDay(day).length;
               return (
                 <div
