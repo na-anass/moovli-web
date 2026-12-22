@@ -235,6 +235,8 @@ export interface DeskBooking {
   price_mad: number;
   payment_status: DeskPaymentStatus | null;
   attendance_status: DeskAttendance;
+  /** When the desk marked the customer present (null otherwise). */
+  checked_in_at: string | null;
   sale_type: DeskSaleKind | null;
   sale: { amount_mad: number; payment_method: DeskPaymentMethod; label: string } | null;
   customer_pack_id: string | null;

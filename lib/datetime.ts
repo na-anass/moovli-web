@@ -260,3 +260,31 @@ export const minutesBetweenTimes = (start: string, end: string): number => {
   const [eh, em] = end.split(":").map(Number);
   return eh * 60 + em - (sh * 60 + sm);
 };
+
+// ----------------------------------------------------------------------------
+// STUDIO CLOCK — independent of the browser's time-zone data.
+// Session times come from the API as naive wall-clock strings
+// ("2026-12-22T12:16:00", Moroccan time). Morocco is on UTC (rc.5), but a
+// browser with time-zone data older than 2026c still puts "Africa/Casablanca"
+// at +01, so `new Date(naive)` would be an hour off when COMPARED with now.
+// Use these for "has it started / ended?" and for showing real instants
+// (e.g. checked_in_at) in studio time.
+// ----------------------------------------------------------------------------
+
+/** Epoch ms of a studio wall-clock value (naive → read as studio time = UTC). */
+export const studioInstantMs = (value: string | null | undefined): number => {
+  if (!value) return NaN;
+  const naive = !/(Z|[+-]\d{2}:?\d{2})$/.test(value);
+  return Date.parse(naive ? `${value}Z` : value);
+};
+
+/** "09:42" — a real instant (timestamptz) shown in studio time. */
+export const formatStudioClock = (value: string | null | undefined, locale?: string): string => {
+  const ms = studioInstantMs(value);
+  if (Number.isNaN(ms)) return "—";
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(ms);
+};

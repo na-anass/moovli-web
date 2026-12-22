@@ -2263,9 +2263,16 @@
       "actions": {
         "present": "Present",
         "absent": "Absent",
-        "reset": "Correct",
+        "reset": "Set back to “not marked”",
         "usePack": "Use their pack",
-        "collect": "Take payment"
+        "collect": "Take payment",
+        "more": "More actions",
+        "markPresent": "Mark present",
+        "markAbsent": "Mark absent",
+        "collectOther": "Collect another way",
+        "customerFile": "Open customer file",
+        "cancelBooking": "Cancel booking",
+        "usePackBalance": "Use pack · {remaining}/{total}"
       },
       "collect": {
         "title": "Take payment",
@@ -2307,6 +2314,40 @@
         "packHint": "{n} sessions, valid {days} days",
         "packHintNoExpiry": "{n} sessions, no expiry",
         "futureHint": "The pack will be used for the customer's next bookings."
+      },
+      "offer": {
+        "single": "Single session",
+        "trial": "Trial session",
+        "marketplace": "Marketplace"
+      },
+      "tapToCheckIn": "Tap to check in",
+      "checkinOpensAt": "Check-in opens at {time}",
+      "absentFromStart": "Absent: from the start of the session",
+      "arrivedAt": "Arrived at {time}",
+      "toMark": "Participants to mark",
+      "markAllPresent": "Mark all present ({n})",
+      "progress": "{present}/{total} present",
+      "progressAbsent": "{n} absent",
+      "progressPending": "{n} pending",
+      "searchParticipant": "Search a participant…",
+      "noMatch": "No participant matches.",
+      "view": {
+        "label": "View",
+        "grid": "Grid",
+        "list": "List"
+      },
+      "undo": {
+        "present": "{name}: present",
+        "absent": "{name}: absent",
+        "unmarked": "{name}: not marked",
+        "all": "{n} participants marked present",
+        "action": "Undo"
+      },
+      "cancelBooking": {
+        "title": "Cancel booking",
+        "hint": "The spot is freed. A pack session goes back to the customer; a session already paid is kept as a 1-session pack. The customer is notified by email.",
+        "reason": "Reason (optional, shown to the customer)",
+        "confirm": "Cancel booking"
       }
     },
     "customerPage": {

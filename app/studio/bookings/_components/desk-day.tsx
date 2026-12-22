@@ -9,16 +9,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  BanIcon,
   BanknoteIcon,
-  CheckIcon,
+  CheckCheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CreditCardIcon,
   LandmarkIcon,
+  LayoutGridIcon,
+  ListIcon,
   LockIcon,
-  RotateCcwIcon,
-  TicketIcon,
-  UserXIcon,
+  SearchIcon,
   WalletIcon,
 } from "lucide-react";
 import { FormSheet } from "@/components/shared/form-sheet";
@@ -27,16 +28,23 @@ import { Button } from "@/components/ui/button";
 import { ApiRequestError } from "@/lib/api/client";
 import {
   studioApi,
+  type DeskAttendance,
   type DeskBooking,
   type DeskPaymentMethod,
   type DeskSaleKind,
   type DeskSession,
   type StudioOffer,
 } from "@/lib/api/studio";
-import { formatTime, localDateStr } from "@/lib/datetime";
+import { formatStudioClock, formatTime, localDateStr, studioInstantMs } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { ParticipantCard, ParticipantRow, type ParticipantContext } from "./desk-participants";
+
+const VIEW_KEY = "moovli.desk.view";
+type DeskView = "grid" | "list";
 
 const METHODS: { id: DeskPaymentMethod; icon: React.ElementType }[] = [
   { id: "cash", icon: BanknoteIcon },
@@ -78,6 +86,33 @@ export function DeskDay({
   // Counter discount (V2-10): amount or %, reason required.
   const [discount, setDiscount] = useState({ on: false, type: "percent" as "percent" | "amount", value: "", reason: "" });
   const [closing, setClosing] = useState(false);
+
+  // Grid (touch, tap a card) or list (mouse, big classes): remembered per device.
+  const [view, setView] = useState<DeskView>("grid");
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_KEY);
+    if (saved === "grid" || saved === "list") setView(saved);
+  }, []);
+  const changeView = (v: DeskView) => {
+    setView(v);
+    window.localStorage.setItem(VIEW_KEY, v);
+  };
+  const [search, setSearch] = useState("");
+  const [cancelling, setCancelling] = useState<DeskBooking | null>(null);
+  const [cancelReason, setCancelReason] = useState("");
+  // Last attendance change, with "Annuler" (undo) for a few seconds.
+  const [undo, setUndo] = useState<{ text: string; revert: () => void } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const id = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(id);
+  }, [undo]);
+  // Re-render every minute: check-in opens / session starts while the page is open.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
   const load = useCallback(
     async (keepSelection = true) => {
@@ -144,6 +179,65 @@ export function DeskDay({
     }
   };
 
+  /** Change attendance right away on screen, then on the server (reverted on error). */
+  const setLocalAttendance = (ids: string[], value: DeskAttendance) =>
+    setSessions((list) =>
+      list.map((s) => ({
+        ...s,
+        bookings: s.bookings.map((b) =>
+          ids.includes(b.id)
+            ? { ...b, attendance_status: value, checked_in_at: value === "present" ? new Date().toISOString() : null }
+            : b,
+        ),
+      })),
+    );
+
+  const applyAttendance = async (items: { b: DeskBooking; value: DeskAttendance }[]) => {
+    const before = items.map(({ b }) => ({ b, value: b.attendance_status }));
+    for (const { b, value } of items) setLocalAttendance([b.id], value);
+    setError(null);
+    setBusy("attendance");
+    try {
+      for (const { b, value } of items) await studioApi.setAttendance(entityId, b.id, value);
+      return before;
+    } catch (e) {
+      for (const { b, value } of before) setLocalAttendance([b.id], value);
+      setError(explain(e));
+      return null;
+    } finally {
+      setBusy(null);
+      load();
+      onChanged?.();
+    }
+  };
+
+  const mark = async (b: DeskBooking, value: DeskAttendance) => {
+    const before = await applyAttendance([{ b, value }]);
+    if (!before) return;
+    setUndo({
+      text: t(`undo.${value}`, { name: b.name }),
+      revert: () => {
+        setUndo(null);
+        applyAttendance(before);
+      },
+    });
+  };
+
+  const markAllPresent = async () => {
+    if (!selected) return;
+    const todo = selected.bookings.filter((b) => b.attendance_status === "unmarked");
+    if (!todo.length) return;
+    const before = await applyAttendance(todo.map((b) => ({ b, value: "present" as const })));
+    if (!before) return;
+    setUndo({
+      text: t("undo.all", { n: todo.length }),
+      revert: () => {
+        setUndo(null);
+        applyAttendance(before);
+      },
+    });
+  };
+
   // Offers that apply to the booking being collected.
   const collectOptions = useMemo(() => {
     if (!collecting || !selected) return [];
@@ -193,40 +287,45 @@ export function DeskDay({
   const toPay = chosen ? Math.max(0, chosen.price - discountMad) : 0;
   const discountInvalid = discount.on && discountValue > 0 && !discount.reason.trim();
 
-  const paymentChip = (b: DeskBooking) => {
-    if (b.payment_status === "covered_by_pack") {
-      const pack = b.packs.find((p) => p.pack_id === b.customer_pack_id);
-      return (
-        <Badge variant="secondary" className="gap-1">
-          <TicketIcon className="size-3" />
-          {pack ? t("chips.packBalance", { remaining: pack.remaining, total: pack.sessions_total }) : t("chips.pack")}
-        </Badge>
-      );
-    }
-    if (b.payment_status === "paid") {
-      return (
-        <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 gap-1">
-          <CheckIcon className="size-3" />
-          {t("chips.paid", { method: t(`methods.${b.sale?.payment_method ?? "cash"}`) })}
-        </Badge>
-      );
-    }
-    return (
-      <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-800">
-        {t("chips.toPay", { amount: money(b.price_mad) })}
-      </Badge>
-    );
-  };
-
-  const attendanceChip = (b: DeskBooking) =>
-    b.attendance_status === "present" ? (
-      <Badge className="bg-emerald-600 hover:bg-emerald-600">{t("chips.present")}</Badge>
-    ) : b.attendance_status === "absent" ? (
-      <Badge variant="destructive">{t("chips.absent")}</Badge>
-    ) : null;
-
   const unmarkedCount = selected?.bookings.filter((b) => b.attendance_status === "unmarked").length ?? 0;
-  const sessionStarted = selected ? new Date(selected.start_time).getTime() <= Date.now() : false;
+  const presentCount = selected?.bookings.filter((b) => b.attendance_status === "present").length ?? 0;
+  const absentCount = selected?.bookings.filter((b) => b.attendance_status === "absent").length ?? 0;
+  const toPayCount = selected?.bookings.filter((b) => b.payment_status === "to_pay").length ?? 0;
+  const sessionStarted = selected ? studioInstantMs(selected.start_time) <= Date.now() : false;
+  // Same window as the API: present opens 1 h before the start.
+  const opensAtMs = selected ? studioInstantMs(selected.start_time) - 3_600_000 : 0;
+  const checkinOpen = !!selected && Date.now() >= opensAtMs;
+
+  const q = search.trim().toLowerCase();
+  const visible = (selected?.bookings ?? []).filter(
+    (b) => !q || [b.name, b.email, b.phone, b.reference].some((v) => v?.toLowerCase().includes(q)),
+  );
+
+  const ctx: ParticipantContext = {
+    checkinOpen,
+    started: sessionStarted,
+    opensAt: formatStudioClock(new Date(opensAtMs).toISOString(), locale),
+    busy: busy !== null,
+    locale,
+    money,
+    onMark: mark,
+    onUsePack: (b) => run(b.id, () => studioApi.usePack(entityId, b.id)),
+    onCollect: (b) => {
+      setCollecting(b);
+      // Preselect what the customer chose online (V2-14).
+      setChoice(
+        b.offer_id && b.sale_type && !(b.sale_type === "trial" && b.trial_status !== "available")
+          ? { kind: b.sale_type, offerId: b.offer_id }
+          : { kind: "single" },
+      );
+      setMethod("cash");
+      setDiscount({ on: false, type: "percent", value: "", reason: "" });
+    },
+    onCancel: (b) => {
+      setCancelReason("");
+      setCancelling(b);
+    },
+  };
 
   return (
     <div className="space-y-4">
@@ -255,9 +354,9 @@ export function DeskDay({
           {t("noSessions")}
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          {/* Sessions */}
-          <div className="space-y-2">
+        <div className="grid gap-4 xl:grid-cols-[260px_1fr]">
+          {/* Sessions: a column on wide screens, a scrollable strip on laptops/tablets */}
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 xl:mx-0 xl:block xl:space-y-2 xl:overflow-visible xl:px-0 xl:pb-0">
             {sessions.map((s) => {
               const present = s.bookings.filter((b) => b.attendance_status === "present").length;
               const toPay = s.bookings.filter((b) => b.payment_status === "to_pay").length;
@@ -266,7 +365,7 @@ export function DeskDay({
                   key={s.id}
                   onClick={() => setSelectedId(s.id)}
                   className={cn(
-                    "w-full rounded-xl border p-3 text-left transition",
+                    "w-56 shrink-0 rounded-xl border p-3 text-left transition xl:w-full",
                     s.id === selectedId ? "border-primary bg-primary/5" : "hover:bg-accent",
                   )}
                 >
@@ -274,6 +373,11 @@ export function DeskDay({
                     <span className="text-sm font-semibold tabular-nums">
                       {formatTime(s.start_time, locale)} – {formatTime(s.end_time, locale)}
                     </span>
+                    {!s.closed_at &&
+                      studioInstantMs(s.end_time) < Date.now() &&
+                      s.bookings.some((b) => b.attendance_status === "unmarked") && (
+                        <span className="size-2 rounded-full bg-amber-500" title={t("toMark")} />
+                      )}
                     {s.closed_at && (
                       <Badge variant="outline" className="gap-1 text-[10px]">
                         <LockIcon className="size-2.5" />
@@ -294,119 +398,96 @@ export function DeskDay({
 
           {/* Participants */}
           {selected && (
-            <div className="rounded-xl border">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3">
-                <div>
-                  <p className="font-semibold text-sm">{selected.service?.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatTime(selected.start_time, locale)} – {formatTime(selected.end_time, locale)}
-                  </p>
+            <div className="min-w-0 rounded-xl border">
+              <div className="space-y-3 border-b p-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="font-semibold text-sm">{selected.service?.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {formatTime(selected.start_time, locale)} – {formatTime(selected.end_time, locale)}
+                      {selected.provider?.name ? ` · ${selected.provider.name}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {checkinOpen && !selected.closed_at && unmarkedCount > 0 && (
+                      <Button size="sm" variant="outline" disabled={busy !== null} onClick={markAllPresent}>
+                        <CheckCheckIcon className="size-3.5 mr-1.5" />
+                        {t("markAllPresent", { n: unmarkedCount })}
+                      </Button>
+                    )}
+                    {!selected.closed_at && sessionStarted && (
+                      <Button size="sm" variant="outline" onClick={() => setClosing(true)}>
+                        <LockIcon className="size-3.5 mr-1.5" />
+                        {t("close.action")}
+                      </Button>
+                    )}
+                    <div className="inline-flex overflow-hidden rounded-lg border" role="group" aria-label={t("view.label")}>
+                      {(["grid", "list"] as const).map((v) => {
+                        const Icon = v === "grid" ? LayoutGridIcon : ListIcon;
+                        return (
+                          <button
+                            key={v}
+                            type="button"
+                            aria-pressed={view === v}
+                            aria-label={t(`view.${v}`)}
+                            title={t(`view.${v}`)}
+                            onClick={() => changeView(v)}
+                            className={cn(
+                              "flex size-8 items-center justify-center transition-colors",
+                              view === v ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted",
+                            )}
+                          >
+                            <Icon className="size-4" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
-                {!selected.closed_at && sessionStarted && (
-                  <Button size="sm" variant="outline" onClick={() => setClosing(true)}>
-                    <LockIcon className="size-3.5 mr-1.5" />
-                    {t("close.action")}
-                  </Button>
+
+                {selected.bookings.length > 0 && (
+                  <div className="space-y-1.5">
+                    <div className="flex h-2 overflow-hidden rounded-full bg-muted">
+                      <div className="bg-emerald-500" style={{ width: `${(presentCount / selected.bookings.length) * 100}%` }} />
+                      <div className="bg-red-400" style={{ width: `${(absentCount / selected.bookings.length) * 100}%` }} />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {t("progress", { present: presentCount, total: selected.bookings.length })}
+                      {absentCount > 0 && ` · ${t("progressAbsent", { n: absentCount })}`}
+                      {unmarkedCount > 0 && ` · ${t("progressPending", { n: unmarkedCount })}`}
+                      {toPayCount > 0 && <span className="text-amber-700"> · {t("toPayCount", { n: toPayCount })}</span>}
+                    </p>
+                  </div>
+                )}
+
+                {selected.bookings.length > 8 && (
+                  <div className="relative">
+                    <SearchIcon className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder={t("searchParticipant")}
+                      className="h-9 pl-8"
+                    />
+                  </div>
                 )}
               </div>
 
               {selected.bookings.length === 0 ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">{t("noParticipants")}</p>
+              ) : visible.length === 0 ? (
+                <p className="p-6 text-center text-sm text-muted-foreground">{t("noMatch")}</p>
+              ) : view === "grid" ? (
+                <div className="grid gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {visible.map((b) => (
+                    <ParticipantCard key={b.id} b={b} ctx={ctx} />
+                  ))}
+                </div>
               ) : (
                 <ul className="divide-y">
-                  {selected.bookings.map((b) => {
-                    const canUsePack = b.payment_status === "to_pay" && b.packs.length > 0;
-                    const settled = b.payment_status === "paid" || b.payment_status === "covered_by_pack";
-                    return (
-                      <li key={b.id} className="flex flex-wrap items-center gap-3 p-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium truncate">{b.name}</p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {[b.phone, b.email].filter(Boolean).join(" · ")}
-                          </p>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                            {paymentChip(b)}
-                            {attendanceChip(b)}
-                            {canUsePack && (
-                              <span className="text-[11px] text-muted-foreground">
-                                {t("chips.hasPack", {
-                                  remaining: b.packs[0].remaining,
-                                  total: b.packs[0].sessions_total,
-                                })}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {b.attendance_status === "unmarked" ? (
-                            <>
-                              <Button
-                                size="sm"
-                                disabled={busy === b.id}
-                                onClick={() => run(b.id, () => studioApi.setAttendance(entityId, b.id, "present"))}
-                              >
-                                <CheckIcon className="size-3.5 mr-1" />
-                                {t("actions.present")}
-                              </Button>
-                              {sessionStarted && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={busy === b.id}
-                                  onClick={() => run(b.id, () => studioApi.setAttendance(entityId, b.id, "absent"))}
-                                >
-                                  <UserXIcon className="size-3.5 mr-1" />
-                                  {t("actions.absent")}
-                                </Button>
-                              )}
-                            </>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={busy === b.id}
-                              onClick={() => run(b.id, () => studioApi.setAttendance(entityId, b.id, "unmarked"))}
-                            >
-                              <RotateCcwIcon className="size-3.5 mr-1" />
-                              {t("actions.reset")}
-                            </Button>
-                          )}
-                          {canUsePack && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={busy === b.id}
-                              onClick={() => run(b.id, () => studioApi.usePack(entityId, b.id))}
-                            >
-                              <TicketIcon className="size-3.5 mr-1" />
-                              {t("actions.usePack")}
-                            </Button>
-                          )}
-                          {!settled && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={busy === b.id}
-                              onClick={() => {
-                                setCollecting(b);
-                                // Preselect what the customer chose online (V2-14).
-                                setChoice(
-                                  b.offer_id && b.sale_type && !(b.sale_type === "trial" && b.trial_status !== "available")
-                                    ? { kind: b.sale_type, offerId: b.offer_id }
-                                    : { kind: "single" },
-                                );
-                                setMethod("cash");
-                                setDiscount({ on: false, type: "percent", value: "", reason: "" });
-                              }}
-                            >
-                              <WalletIcon className="size-3.5 mr-1" />
-                              {t("actions.collect")}
-                            </Button>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
+                  {visible.map((b) => (
+                    <ParticipantRow key={b.id} b={b} ctx={ctx} />
+                  ))}
                 </ul>
               )}
             </div>
@@ -546,6 +627,55 @@ export function DeskDay({
           {error && collecting && (
             <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{error}</div>
           )}
+        </div>
+      </FormSheet>
+
+      {/* Undo the last attendance change */}
+      {undo && (
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-foreground px-4 py-2.5 text-sm text-background shadow-lg">
+          <span>{undo.text}</span>
+          <button type="button" className="font-semibold text-primary-foreground underline underline-offset-2" onClick={undo.revert}>
+            {t("undo.action")}
+          </button>
+        </div>
+      )}
+
+      {/* Annuler la réservation */}
+      <FormSheet
+        open={!!cancelling}
+        onOpenChange={(o) => !o && setCancelling(null)}
+        title={t("cancelBooking.title")}
+        subtitle={cancelling?.name}
+        icon={BanIcon}
+        iconAccent="rose"
+        width="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCancelling(null)}>
+              {t("cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={busy === "cancel"}
+              onClick={async () => {
+                if (!cancelling) return;
+                const ok = await run("cancel", () => studioApi.cancelBooking(entityId, cancelling.id, cancelReason.trim()));
+                if (ok) setCancelling(null);
+              }}
+            >
+              {t("cancelBooking.confirm")}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3 text-sm">
+          <p className="text-muted-foreground">{t("cancelBooking.hint")}</p>
+          <Textarea
+            value={cancelReason}
+            onChange={(e) => setCancelReason(e.target.value)}
+            placeholder={t("cancelBooking.reason")}
+            rows={3}
+          />
         </div>
       </FormSheet>
 
