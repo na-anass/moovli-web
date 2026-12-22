@@ -979,7 +979,7 @@
     },
     "policies": {
       "title": "Booking policies",
-      "subtitle": "Set your cancellation rules. They're shown to clients before every booking.",
+      "subtitle": "Set your cancellation and booking rules. Customers see them before every booking.",
       "freeCancellationWindow": "Free cancellation window",
       "bookingCloses": "Booking closes",
       "defaultsNote": "These are studio-wide defaults — you can fine-tune them per service later in Settings.",
@@ -996,7 +996,10 @@
         "h1": "1 hour before",
         "h2": "2 hours before",
         "d1": "1 day before"
-      }
+      },
+      "bookingHorizon": "Advance booking",
+      "horizonOption": "{days, plural, one {# day} other {# days}} ahead",
+      "bookingHorizonHint": "Classes further out don't show on your booking page."
     },
     "services": {
       "title": "Your services",
