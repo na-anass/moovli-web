@@ -979,7 +979,7 @@
     },
     "policies": {
       "title": "Règles de réservation",
-      "subtitle": "Définissez vos règles d'annulation. Elles sont affichées aux clients avant chaque réservation.",
+      "subtitle": "Définissez vos règles d'annulation et de réservation. Elles sont affichées aux clients avant chaque réservation.",
       "freeCancellationWindow": "Délai d'annulation gratuite",
       "bookingCloses": "Clôture des réservations",
       "defaultsNote": "Ce sont les règles par défaut du studio — vous pourrez les ajuster par service plus tard dans les Paramètres.",
@@ -996,7 +996,10 @@
         "h1": "1 heure avant",
         "h2": "2 heures avant",
         "d1": "1 jour avant"
-      }
+      },
+      "bookingHorizon": "Réservation à l'avance",
+      "horizonOption": "{days, plural, one {# jour} other {# jours}} à l'avance",
+      "bookingHorizonHint": "Les cours au-delà ne s'affichent pas sur votre page de réservation."
     },
     "services": {
       "title": "Vos services",

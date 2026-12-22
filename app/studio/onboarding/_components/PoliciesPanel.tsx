@@ -30,10 +30,18 @@ const CUTOFF_OPTIONS = [
   { value: 1440, key: "d1" },
 ];
 
+// Advance-booking window (days). The studio's current value is added when it
+// was set to something else in Paramètres → Règles.
+const HORIZON_OPTIONS = [7, 14, 30, 60, 90];
+
 export function PoliciesPanel({ data }: { data: OnboardingData }) {
   const { entityId, policies, setPolicies, flashSaved } = data;
   const { notify } = useDialogs();
   const t = useTranslations("onboarding");
+
+  const horizonOptions = [...new Set([...HORIZON_OPTIONS, policies.booking_horizon_days])]
+    .filter((d) => Number.isFinite(d) && d >= 1)
+    .sort((a, b) => a - b);
 
   const persist = async (patch: Partial<typeof policies>) => {
     setPolicies(patch);
@@ -94,6 +102,28 @@ export function PoliciesPanel({ data }: { data: OnboardingData }) {
               ))}
             </SelectContent>
           </Select>
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-sm font-medium">
+            {t("policies.bookingHorizon")}
+          </label>
+          <Select
+            value={String(policies.booking_horizon_days)}
+            onValueChange={(v) => persist({ booking_horizon_days: Number(v) })}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {horizonOptions.map((d) => (
+                <SelectItem key={d} value={String(d)}>
+                  {t("policies.horizonOption", { days: d })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="mt-1.5 text-xs text-muted-foreground">{t("policies.bookingHorizonHint")}</p>
         </div>
       </div>
 
