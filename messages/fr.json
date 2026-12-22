@@ -1707,7 +1707,8 @@
       "state": {
         "booked": "Réservée",
         "completed": "Terminée",
-        "cancelled": "Annulée"
+        "cancelled": "Annulée",
+        "cancelledLate": "Annulée (hors délai)"
       }
     },
     "customers": {

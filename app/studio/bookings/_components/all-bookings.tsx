@@ -46,6 +46,13 @@ export function AllBookings({
   const money = (n: number | null) => (n != null ? formatMoneyWhole(n, currency, locale) : "—");
 
   const [filter, setFilter] = useState<Filter>("all");
+  // Re-render every minute so "En attente" / "Réservée" turn into
+  // "Non pointé" / "Terminée" when a session ends, without a reload.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
   const [rows, setRows] = useState<StudioBookingRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -213,8 +220,14 @@ export function AllBookings({
   };
 
   // Statut: Annulée / Terminée (session over) / Réservée.
-  const bookingState = (b: StudioBookingRow): "cancelled" | "completed" | "booked" =>
-    b.status === "cancelled" ? "cancelled" : sessionOver(b) ? "completed" : "booked";
+  const bookingState = (b: StudioBookingRow): "cancelled" | "cancelledLate" | "completed" | "booked" =>
+    b.status === "cancelled"
+      ? b.late_cancel
+        ? "cancelledLate"
+        : "cancelled"
+      : sessionOver(b)
+        ? "completed"
+        : "booked";
 
   const columns: Column<StudioBookingRow>[] = [
     {
@@ -254,7 +267,13 @@ export function AllBookings({
         return (
           <Badge
             variant={state === "booked" ? "secondary" : "outline"}
-            className={state === "completed" ? "text-muted-foreground" : undefined}
+            className={
+              state === "completed"
+                ? "text-muted-foreground"
+                : state === "cancelledLate"
+                  ? "border-amber-300 bg-amber-50 text-amber-800"
+                  : undefined
+            }
           >
             {t(`state.${state}`)}
           </Badge>

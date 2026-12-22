@@ -1707,7 +1707,8 @@
       "state": {
         "booked": "Booked",
         "completed": "Completed",
-        "cancelled": "Cancelled"
+        "cancelled": "Cancelled",
+        "cancelledLate": "Cancelled (late)"
       }
     },
     "customers": {
