@@ -159,6 +159,7 @@ export function DeskDay({
       "TRIAL_NOT_FOR_SERVICE",
       "NO_USABLE_PACK",
       "BOOKING_NOT_ACTIVE",
+      "BOOKING_NOT_CANCELLABLE",
     ];
     return code && known.includes(code) ? t(`errors.${code}`) : (e as Error).message;
   };
@@ -676,6 +677,9 @@ export function DeskDay({
             placeholder={t("cancelBooking.reason")}
             rows={3}
           />
+          {error && cancelling && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">{error}</div>
+          )}
         </div>
       </FormSheet>
 

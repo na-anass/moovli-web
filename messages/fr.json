@@ -2307,7 +2307,8 @@
         "TRIAL_NOT_NEW_CUSTOMER": "La séance d'essai est réservée aux nouveaux clients.",
         "TRIAL_NOT_FOR_SERVICE": "Cette séance d'essai ne s'applique pas à ce service.",
         "NO_USABLE_PACK": "Ce client n'a pas de pack utilisable pour cette séance.",
-        "BOOKING_NOT_ACTIVE": "Cette réservation n'est plus active."
+        "BOOKING_NOT_ACTIVE": "Cette réservation n'est plus active.",
+        "BOOKING_NOT_CANCELLABLE": "Seule une réservation pas encore pointée (présent ou absent) peut être annulée. Remettez-la d'abord « non pointée »."
       },
       "sale": {
         "noPacks": "Aucun pack actif. Créez-en un dans Services › Offres et tarifs.",
