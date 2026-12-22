@@ -22,7 +22,6 @@
 import {
   addDays as dfAddDays,
   differenceInMinutes,
-  isPast as dfIsPast,
   isSameDay,
   startOfWeek,
 } from "date-fns";
@@ -215,10 +214,10 @@ export const localInputsToISO = (dateStr: string, timeStr: string): string =>
 // CALENDAR / MATH — backed by date-fns; stop hand-rolling these.
 // ----------------------------------------------------------------------------
 
-/** Whether the instant is in the past. */
+/** Whether a session wall-clock value is in the past (compared with the studio clock). */
 export const isPast = (value: DateInput): boolean => {
   const d = toDate(value);
-  return d ? dfIsPast(d) : false;
+  return d ? d.getTime() < studioNow().getTime() : false;
 };
 
 /** Same local calendar day? */
@@ -270,6 +269,25 @@ export const minutesBetweenTimes = (start: string, end: string): number => {
 // Use these for "has it started / ended?" and for showing real instants
 // (e.g. checked_in_at) in studio time.
 // ----------------------------------------------------------------------------
+
+/**
+ * "Now" on the studio's wall-clock, in the SAME frame as `new Date(naive)`:
+ * its local fields (getHours, toDateString, localDateStr…) are the studio's
+ * current date and time. Compare it with `new Date(session.start_time)`
+ * instead of `new Date()` / `Date.now()`, which drift by the browser's offset
+ * (a browser with old tz data puts Casablanca at +01 → one hour off).
+ * Studio time = UTC (Morocco).
+ */
+export const studioNow = (): Date => {
+  const n = new Date();
+  return new Date(
+    n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(),
+    n.getUTCHours(), n.getUTCMinutes(), n.getUTCSeconds(), n.getUTCMilliseconds(),
+  );
+};
+
+/** Today's date at the studio, "YYYY-MM-DD". */
+export const studioTodayStr = (): string => localDateStr(studioNow());
 
 /** Epoch ms of a studio wall-clock value (naive → read as studio time = UTC). */
 export const studioInstantMs = (value: string | null | undefined): number => {

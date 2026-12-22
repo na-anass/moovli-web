@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiRequestError } from "@/lib/api/client";
 import { studioApi, type BookingListParams, type StudioBookingRow } from "@/lib/api/studio";
-import { formatDateTime, localDateStr, studioInstantMs } from "@/lib/datetime";
+import { formatDateTime, studioInstantMs, studioTodayStr } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 
 type Filter = "all" | "today" | "to_pay" | "unclosed";
@@ -87,7 +87,7 @@ export function AllBookings({
       if (filter === "to_pay") filters.payment_status = "to_pay";
       if (filter === "unclosed") filters.unclosed = true;
       if (filter === "today") {
-        const today = localDateStr(new Date());
+        const today = studioTodayStr();
         filters.date_from = `${today}T00:00:00`;
         filters.date_to = `${today}T23:59:59`;
       }
@@ -113,7 +113,7 @@ export function AllBookings({
     try {
       const res = await studioApi.getSessions(entityId, {
         limit: 100,
-        date_from: `${localDateStr(new Date())}T00:00:00`,
+        date_from: `${studioTodayStr()}T00:00:00`,
       });
       type SessionRow = {
         id: string;

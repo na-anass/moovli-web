@@ -17,7 +17,7 @@ import {
   serializeDateRange,
   type DateRange,
 } from "@/lib/date-range";
-import { formatDate, formatTime, formatDateCustom } from "@/lib/datetime";
+import { formatDate, formatTime, formatDateCustom, studioNow } from "@/lib/datetime";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -288,7 +288,7 @@ function StudioDashboard() {
               {upcoming.map((s) => {
                 const start = new Date(s.start_time);
                 const end = new Date(s.end_time);
-                const isToday = start.toDateString() === new Date().toDateString();
+                const isToday = start.toDateString() === studioNow().toDateString();
                 const fillPct = s.capacity > 0 ? Math.min(100, Math.round((s.booked_count / s.capacity) * 100)) : 0;
                 return (
                   <div
