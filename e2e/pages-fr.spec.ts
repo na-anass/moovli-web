@@ -108,15 +108,14 @@ test.describe("every page in French", () => {
     expect(text).toMatch(/Gérer mes réservations/);
   });
 
-  test("public session page", async ({ page }) => {
+  test("public booking sheet", async ({ page }) => {
     await page.goto(`/booking/${SLUG}`, { waitUntil: "domcontentloaded" });
-    const href = await page
-      .locator(`a[href*="/booking/${SLUG}/session/"]`)
-      .first()
-      .getAttribute("href", { timeout: 10_000 })
-      .catch(() => null);
-    test.skip(!href, "no bookable session listed");
-    await visit(page, href!);
+    const book = page.getByRole("button", { name: "Réserver" }).first();
+    const has = await book.waitFor({ timeout: 10_000 }).then(() => true, () => false);
+    test.skip(!has, "no bookable session listed");
+    await book.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    expect(await page.getByRole("dialog").innerText()).not.toMatch(/MISSING_MESSAGE/);
   });
 
   test("public manage page", async ({ page }) => {

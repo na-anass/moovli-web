@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { formatMoneyWhole } from "@/lib/money";
 import { formatDateFull, formatTimeRange, isPast as isPastInstant, studioNow } from "@/lib/datetime";
-import { ArrowLeftIcon, CalendarIcon, ClockIcon, MapPinIcon, UsersIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarIcon, ClockIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -62,11 +62,8 @@ export default async function SessionDetailPage({ params }: PageProps) {
   const currency =
     (entity as { currency_code?: string } | null)?.currency_code ?? "MAD";
 
-  const brandColor =
-    (entity?.settings as { brand?: { primary_color?: string } } | null)?.brand?.primary_color ?? null;
-
-  const spotsLeft = session.capacity - session.booked_count;
-  const isFull = spotsLeft <= 0;
+  // Remaining places are never shown to customers; a full class says "Complet".
+  const isFull = session.capacity - session.booked_count <= 0;
   const isPast = isPastInstant(session.start_time);
   // Booking also closes `booking_cutoff_minutes` before the start (studio rule).
   const cutoffMinutes = Math.max(
@@ -133,15 +130,6 @@ export default async function SessionDetailPage({ params }: PageProps) {
               </div>
             </div>
           )}
-          <div className="flex items-center gap-2">
-            <UsersIcon className="size-4 text-muted-foreground" />
-            <div>
-              <dt className="text-xs text-muted-foreground">{t("session.spotsRemainingLabel")}</dt>
-              <dd className="font-medium">
-                {spotsLeft} / {session.capacity}
-              </dd>
-            </div>
-          </div>
           {entity?.address_line1 && (
             <div className="flex items-center gap-2">
               <MapPinIcon className="size-4 text-muted-foreground" />
@@ -164,10 +152,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
 
         <div className="border-t pt-4 flex items-baseline justify-between">
           <span className="text-sm text-muted-foreground">{t("session.price")}</span>
-          <span
-            className="text-2xl font-bold"
-            style={brandColor ? { color: brandColor } : undefined}
-          >
+          <span className="text-2xl font-bold">
             {formatMoneyWhole(session.price_mad, currency)}
           </span>
         </div>

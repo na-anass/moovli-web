@@ -6,7 +6,7 @@ import { test, expect, type APIRequestContext } from "@playwright/test";
  * Public booking page → desk check-in, v2.0.0 (V2-13/14/20):
  *   1. the studio publishes a session starting in ~40 min (check-in opens 1 h before)
  *   2. a guest books it in 3 steps: session, email code (read from Mailpit) +
- *      contact, offer (single) → confirmation with QR
+ *      contact, offer (single) → confirmation with reference
  *   3. the studio scans the code on /studio/bookings → checked in
  *
  * Local stack only: web :3001, API :3000, Supabase :54321, Mailpit :54324.
@@ -83,7 +83,7 @@ async function codeFor(api: APIRequestContext, email: string): Promise<string> {
 }
 
 test.describe("direct-channel booking flow", () => {
-  test("guest books in 3 steps (email code) → QR → studio scans → checked in", async ({ page, request }) => {
+  test("guest books in 2 steps (email code) → reference → studio scans → checked in", async ({ page, request }) => {
     const token = await studioToken(request);
     const { entityId, sessionId, startLabel } = await createSoonSession(request, token);
 
@@ -94,7 +94,6 @@ test.describe("direct-channel booking flow", () => {
     try {
       // --- 1. Guest books on the public session page ---
       await page.goto(`/booking/${SLUG}/session/${sessionId}`, { waitUntil: "domcontentloaded" });
-      await page.getByRole("button", { name: "Continue" }).click(); // step 1 → 2
 
       await page.locator('input[type="email"]').fill(guestEmail);
       await page.getByRole("button", { name: "Get a code" }).click();
@@ -103,18 +102,18 @@ test.describe("direct-channel booking flow", () => {
 
       await page.locator('input[autocomplete="name"]').fill(guestName);
       await page.locator('input[type="tel"]').fill("0612345678");
-      await page.getByRole("button", { name: "Continue" }).click(); // step 2 → 3
+      await page.getByRole("button", { name: "Continue" }).click(); // details → confirm
 
       const [bookingResp] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/booking/reserve") && r.request().method() === "POST"),
-        page.getByRole("button", { name: /Reserve/ }).click(),
+        page.getByRole("button", { name: /^Confirm/ }).click(),
       ]);
       expect(bookingResp.ok(), "booking POST succeeds").toBeTruthy();
       const code = (await bookingResp.json()).data.qrCode as string;
       expect(code).toMatch(/^BK-/);
 
-      // --- 2. Confirmation shows the QR + reference ---
-      await expect(page.getByText("Booking confirmed")).toBeVisible();
+      // --- 2. Confirmation shows the reference (no QR) ---
+      await expect(page.getByText("You're booked")).toBeVisible();
       await expect(page.getByText(code)).toBeVisible();
 
       // --- 3. Studio scans the code on /studio/bookings → checked in ---

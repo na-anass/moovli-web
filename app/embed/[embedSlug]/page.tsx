@@ -1,7 +1,7 @@
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
 import { formatTime, formatWeekdayShort, localDateStr } from "@/lib/datetime";
-import { ClockIcon, UsersIcon } from "lucide-react";
+import { ClockIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
@@ -92,8 +92,8 @@ export default async function EmbedWidgetPage({ params }: PageProps) {
               </h3>
               <div className="space-y-1">
                 {daySessions.map((s) => {
-                  const spotsLeft = s.capacity - s.booked_count;
-                  const isFull = spotsLeft <= 0;
+                  // Remaining places are never shown to customers; a full class says "Complet".
+                  const isFull = s.capacity - s.booked_count <= 0;
                   const bookingUrl = `/booking/${entity.slug}/session/${s.id}`;
                   return (
                     <a
@@ -124,10 +124,6 @@ export default async function EmbedWidgetPage({ params }: PageProps) {
                                 {s.service.duration_minutes}m
                               </span>
                             )}
-                            <span className="inline-flex items-center gap-0.5">
-                              <UsersIcon className="size-2.5" />
-                              {spotsLeft}/{s.capacity}
-                            </span>
                           </div>
                         </div>
                         <div className="text-right text-xs whitespace-nowrap">
