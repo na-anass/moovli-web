@@ -2263,9 +2263,16 @@
       "actions": {
         "present": "Présent",
         "absent": "Absent",
-        "reset": "Corriger",
+        "reset": "Remettre « non pointé »",
         "usePack": "Utiliser son pack",
-        "collect": "Encaisser"
+        "collect": "Encaisser",
+        "more": "Plus d'actions",
+        "markPresent": "Marquer présent",
+        "markAbsent": "Marquer absent",
+        "collectOther": "Encaisser autrement",
+        "customerFile": "Voir la fiche client",
+        "cancelBooking": "Annuler la réservation",
+        "usePackBalance": "Utiliser le pack · {remaining}/{total}"
       },
       "collect": {
         "title": "Encaisser",
@@ -2307,6 +2314,40 @@
         "packHint": "{n} séances, valable {days} jours",
         "packHintNoExpiry": "{n} séances, sans expiration",
         "futureHint": "Le pack servira pour les prochaines réservations du client."
+      },
+      "offer": {
+        "single": "Séance à l'unité",
+        "trial": "Séance d'essai",
+        "marketplace": "Marketplace"
+      },
+      "tapToCheckIn": "Touchez pour pointer",
+      "checkinOpensAt": "Pointage à partir de {time}",
+      "absentFromStart": "Absent : au début de la séance",
+      "arrivedAt": "Arrivé·e à {time}",
+      "toMark": "Participants à pointer",
+      "markAllPresent": "Tout marquer présent ({n})",
+      "progress": "{present}/{total} présents",
+      "progressAbsent": "{n} absent(s)",
+      "progressPending": "{n} en attente",
+      "searchParticipant": "Rechercher un participant…",
+      "noMatch": "Aucun participant ne correspond.",
+      "view": {
+        "label": "Affichage",
+        "grid": "Grille",
+        "list": "Liste"
+      },
+      "undo": {
+        "present": "{name} : présent·e",
+        "absent": "{name} : absent·e",
+        "unmarked": "{name} : non pointé·e",
+        "all": "{n} participants marqués présents",
+        "action": "Annuler"
+      },
+      "cancelBooking": {
+        "title": "Annuler la réservation",
+        "hint": "La place est libérée. Une séance de pack est rendue au client ; une séance déjà payée est gardée en pack d'une séance. Le client est prévenu par e-mail.",
+        "reason": "Motif (facultatif, visible par le client)",
+        "confirm": "Annuler la réservation"
       }
     },
     "customerPage": {

@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiRequestError } from "@/lib/api/client";
 import { studioApi, type BookingListParams, type StudioBookingRow } from "@/lib/api/studio";
-import { formatDateTime, isPast, localDateStr } from "@/lib/datetime";
+import { formatDateTime, localDateStr, studioInstantMs } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 
 type Filter = "all" | "today" | "to_pay" | "unclosed";
@@ -207,7 +207,7 @@ export function AllBookings({
   };
 
   // The session is over once its end time has passed (team rule 2026-12-22).
-  const sessionOver = (b: StudioBookingRow) => !!b.session?.end_time && isPast(b.session.end_time);
+  const sessionOver = (b: StudioBookingRow) => !!b.session?.end_time && studioInstantMs(b.session.end_time) < Date.now();
 
   // Check-in: Présent / Absent / En attente (session not over yet) /
   // Non pointé (over, still unmarked) / — when cancelled.

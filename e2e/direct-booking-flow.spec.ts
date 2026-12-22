@@ -63,7 +63,9 @@ async function createSoonSession(api: APIRequestContext, token: string) {
   });
   expect(res.ok(), "session created").toBeTruthy();
   const json = await res.json();
-  return { entityId, sessionId: (json.data?.id ?? json.data?.[0]?.id) as string };
+  // "HH:MM" as the desk shows it (studio wall clock).
+  const startLabel = wall.slice(11, 16);
+  return { entityId, sessionId: (json.data?.id ?? json.data?.[0]?.id) as string, startLabel };
 }
 
 async function codeFor(api: APIRequestContext, email: string): Promise<string> {
@@ -83,7 +85,7 @@ async function codeFor(api: APIRequestContext, email: string): Promise<string> {
 test.describe("direct-channel booking flow", () => {
   test("guest books in 3 steps (email code) → QR → studio scans → checked in", async ({ page, request }) => {
     const token = await studioToken(request);
-    const { entityId, sessionId } = await createSoonSession(request, token);
+    const { entityId, sessionId, startLabel } = await createSoonSession(request, token);
 
     const stamp = Date.now();
     const guestName = `E2E Flow ${stamp}`;
@@ -121,6 +123,28 @@ test.describe("direct-channel booking flow", () => {
       await scan.fill(code);
       await page.getByRole("button", { name: "Check in", exact: true }).first().click();
       await expect(page.getByText(new RegExp(`Checked in.*${code}`))).toBeVisible();
+
+      // --- 4. Check-in du jour (rc.11 UX): grid card, ⋯ menu, undo, list switch ---
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.getByRole("button", { name: new RegExp(`^${startLabel}`) }).first().click();
+      await page.getByRole("button", { name: "Grid", exact: true }).click();
+      const card = page.locator("div.rounded-2xl", { hasText: guestName });
+      await expect(card.getByText(/Arrived at \d{2}:\d{2}/)).toBeVisible();
+
+      // ⋯ → back to "not marked": the card can be tapped again; Undo restores.
+      await card.getByRole("button", { name: "More actions" }).click();
+      await page.getByRole("menuitem", { name: /not marked/ }).click();
+      await expect(card.getByText("Tap to check in")).toBeVisible();
+      await page.getByRole("button", { name: "Undo" }).click();
+      await expect(card.getByText(/Arrived at/)).toBeVisible();
+
+      // List view: the Present side of the switch is on.
+      await page.getByRole("button", { name: "List", exact: true }).click();
+      const row = page.locator("li", { hasText: guestName });
+      await expect(row.getByRole("button", { name: "Present" })).toHaveAttribute("aria-pressed", "true");
+      // Absent is not possible before the session starts.
+      await expect(row.getByRole("button", { name: "Absent" })).toBeDisabled();
+      await page.getByRole("button", { name: "Grid", exact: true }).click();
     } finally {
       // Leave the planning clean (no customer email: the session is just removed from sale).
       await request.post(`${API_URL}/api/studio/${entityId}/sessions/${sessionId}/cancel?scope=single`, {
