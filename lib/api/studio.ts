@@ -1000,6 +1000,8 @@ export interface StudioBookingRow {
   // v2.0.0 desk states (V2-08)
   payment_status: DeskPaymentStatus | null;
   attendance_status: DeskAttendance;
+  /** Cancelled after the free-cancellation window (V2-15). */
+  late_cancel?: boolean | null;
   sale_type: DeskSaleKind | null;
   metadata: { source?: string } | null;
   service: { id: string; name: string } | null;
