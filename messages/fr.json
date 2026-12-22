@@ -1607,7 +1607,7 @@
         "session": "Séance",
         "channel": "Canal",
         "price": "Prix",
-        "status": "Réservation",
+        "status": "Statut",
         "saleType": "Offre",
         "payment": "Paiement",
         "attendance": "Check-in",
@@ -1668,7 +1668,8 @@
       "attendance": {
         "present": "Présent",
         "absent": "Absent",
-        "unmarked": "Non pointé"
+        "unmarked": "Non pointé",
+        "pending": "En attente"
       },
       "manual": {
         "action": "Réservation manuelle",
@@ -1702,6 +1703,11 @@
         "paidCredit": "La séance déjà payée devient un pack d'une séance pour le client.",
         "reason": "Motif (facultatif)",
         "confirm": "Annuler la réservation"
+      },
+      "state": {
+        "booked": "Réservée",
+        "completed": "Terminée",
+        "cancelled": "Annulée"
       }
     },
     "customers": {

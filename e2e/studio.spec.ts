@@ -36,6 +36,10 @@ test.describe("studio dashboard surfaces", () => {
     await page.getByRole("button", { name: "All bookings", exact: true }).first().click();
     await expect(page.getByRole("columnheader", { name: "Ref." })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Offer" })).toBeVisible();
+    await expect(page.getByRole("columnheader", { name: "Status" })).toBeVisible();
+    // Status is one of the three team labels (2026-12-22), never a raw value.
+    const statuses = await page.locator("tbody tr td:last-child, tbody tr td:nth-last-child(2)").allInnerTexts();
+    expect(statuses.join(" ")).not.toMatch(/\b(confirmed|checked_in|no_show|completed|waitlist)\b/);
   });
 
   // rc.10: the bell opens the latest notifications; settings let each member choose.

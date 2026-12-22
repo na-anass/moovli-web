@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiRequestError } from "@/lib/api/client";
 import { studioApi, type BookingListParams, type StudioBookingRow } from "@/lib/api/studio";
-import { formatDateTime, localDateStr } from "@/lib/datetime";
+import { formatDateTime, isPast, localDateStr } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 
 type Filter = "all" | "today" | "to_pay" | "unclosed";
@@ -42,7 +42,6 @@ export function AllBookings({
   onFiltersChange?: (params: BookingListParams) => void;
 }) {
   const t = useTranslations("studioMain.bookings");
-  const tStatus = useTranslations("studioMain.bookings.status");
   const locale = useLocale();
   const money = (n: number | null) => (n != null ? formatMoneyWhole(n, currency, locale) : "—");
 
@@ -200,12 +199,22 @@ export function AllBookings({
     );
   };
 
+  // The session is over once its end time has passed (team rule 2026-12-22).
+  const sessionOver = (b: StudioBookingRow) => !!b.session?.end_time && isPast(b.session.end_time);
+
+  // Check-in: Présent / Absent / En attente (session not over yet) /
+  // Non pointé (over, still unmarked) / — when cancelled.
   const attendanceChip = (b: StudioBookingRow) => {
     if (b.status === "cancelled") return <span className="text-xs text-muted-foreground">—</span>;
     if (b.attendance_status === "present") return <Badge className="bg-emerald-600 hover:bg-emerald-600">{t("attendance.present")}</Badge>;
     if (b.attendance_status === "absent") return <Badge variant="destructive">{t("attendance.absent")}</Badge>;
-    return <span className="text-xs text-muted-foreground">{t("attendance.unmarked")}</span>;
+    if (!sessionOver(b)) return <span className="text-xs text-muted-foreground">{t("attendance.pending")}</span>;
+    return <span className="text-xs font-medium text-amber-700">{t("attendance.unmarked")}</span>;
   };
+
+  // Statut: Annulée / Terminée (session over) / Réservée.
+  const bookingState = (b: StudioBookingRow): "cancelled" | "completed" | "booked" =>
+    b.status === "cancelled" ? "cancelled" : sessionOver(b) ? "completed" : "booked";
 
   const columns: Column<StudioBookingRow>[] = [
     {
@@ -240,11 +249,17 @@ export function AllBookings({
     { header: t("columns.attendance"), cell: (b) => attendanceChip(b) },
     {
       header: t("columns.status"),
-      cell: (b) => (
-        <Badge variant={b.status === "cancelled" ? "outline" : "secondary"}>
-          {tStatus.has(b.status) ? tStatus(b.status) : b.status}
-        </Badge>
-      ),
+      cell: (b) => {
+        const state = bookingState(b);
+        return (
+          <Badge
+            variant={state === "booked" ? "secondary" : "outline"}
+            className={state === "completed" ? "text-muted-foreground" : undefined}
+          >
+            {t(`state.${state}`)}
+          </Badge>
+        );
+      },
     },
   ];
 

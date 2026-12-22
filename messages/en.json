@@ -1607,7 +1607,7 @@
         "session": "Session",
         "channel": "Channel",
         "price": "Price",
-        "status": "Booking",
+        "status": "Status",
         "saleType": "Offer",
         "payment": "Payment",
         "attendance": "Check-in",
@@ -1668,7 +1668,8 @@
       "attendance": {
         "present": "Present",
         "absent": "Absent",
-        "unmarked": "Not marked"
+        "unmarked": "Not marked",
+        "pending": "Pending"
       },
       "manual": {
         "action": "Manual booking",
@@ -1702,6 +1703,11 @@
         "paidCredit": "The already-paid session becomes a 1-session pack for the client.",
         "reason": "Reason (optional)",
         "confirm": "Cancel booking"
+      },
+      "state": {
+        "booked": "Booked",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
       }
     },
     "customers": {
