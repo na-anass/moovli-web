@@ -152,7 +152,7 @@ export default async function SessionDetailPage({ params }: PageProps) {
 
         <div className="border-t pt-4 flex items-baseline justify-between">
           <span className="text-sm text-muted-foreground">{t("session.price")}</span>
-          <span className="text-2xl font-bold">
+          <span className="text-2xl font-bold text-primary">
             {formatMoneyWhole(session.price_mad, currency)}
           </span>
         </div>
