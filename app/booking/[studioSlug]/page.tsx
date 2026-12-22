@@ -1,8 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
-import { CalendarOffIcon, MapPinIcon, StarIcon, TicketIcon } from "lucide-react";
-import Link from "next/link";
+import { CalendarOffIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { StudioHeader } from "./studio-header";
 import { BookingView, type SessionRow } from "./booking-view";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
@@ -64,10 +64,6 @@ export default async function StudioPublicPage({ params }: PageProps) {
   // is_active are re-checked there too, so this single call is the gate.
   const bookable = channel.is_active && (await isDirectBookable(studioSlug));
 
-  // Branding from entity.settings.brand.primary_color (set via studio dashboard / DB)
-  const brandColor =
-    (entity.settings as { brand?: { primary_color?: string } } | null)?.brand?.primary_color ?? null;
-
   // Only fetch sessions when the page is bookable — otherwise it stays empty and
   // we show the unavailable state.
   // The studio's booking rules (Paramètres → Règles de réservation): sessions
@@ -106,65 +102,18 @@ export default async function StudioPublicPage({ params }: PageProps) {
   const rating = entity.platform_rating ?? entity.google_rating ?? null;
 
   return (
-    <div className="space-y-6">
-      {/* Brand-tinted hero */}
-      {entity.cover_image_url && (
-        <div
-          className="relative h-32 sm:h-48 rounded-lg overflow-hidden"
-          style={{
-            backgroundImage: `url(${entity.cover_image_url})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-        </div>
-      )}
-
-      {/* Manage my bookings (V2-15) */}
-      <div className="flex justify-end">
-        <Link
-          href={`/booking/${studioSlug}/manage`}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          <TicketIcon className="size-4" /> {t("manage.link")}
-        </Link>
-      </div>
-
-      {/* Header */}
-      <div className="flex items-start gap-4">
-        {entity.logo_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={entity.logo_url}
-            alt={entity.name ?? ""}
-            className="size-16 rounded-lg object-cover border-2"
-            style={brandColor ? { borderColor: brandColor } : undefined}
-          />
-        )}
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold">{entity.name}</h1>
-          {entity.short_description && (
-            <p className="text-sm text-muted-foreground mt-1">{entity.short_description}</p>
-          )}
-          <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
-            {rating != null && (
-              <span className="inline-flex items-center gap-1">
-                <StarIcon className="size-3 text-amber-500" /> {Number(rating).toFixed(1)}
-                {entity.total_reviews != null && (
-                  <span className="text-xs">({entity.total_reviews})</span>
-                )}
-              </span>
-            )}
-            {entity.address_line1 && (
-              <span className="inline-flex items-center gap-1">
-                <MapPinIcon className="size-3" /> {entity.address_line1}
-                {entity.city && `, ${entity.city}`}
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+    <div className="space-y-5">
+      <StudioHeader
+        studioSlug={studioSlug}
+        name={entity.name ?? ""}
+        description={entity.short_description}
+        coverUrl={entity.cover_image_url}
+        logoUrl={entity.logo_url}
+        rating={rating != null ? Number(rating) : null}
+        reviews={entity.total_reviews}
+        address={[entity.address_line1, entity.city].filter(Boolean).join(", ") || null}
+        manageLabel={t("manage.link")}
+      />
 
       {bookable ? (
         <BookingView
@@ -172,7 +121,8 @@ export default async function StudioPublicPage({ params }: PageProps) {
           studioSlug={studioSlug}
           entityId={channel.entity_id}
           channelId={channel.id}
-          brandColor={brandColor}
+          studioName={entity.name ?? ""}
+          studioAddress={[entity.address_line1, entity.city].filter(Boolean).join(", ") || null}
           currency={(entity as { currency_code?: string }).currency_code ?? "MAD"}
           cutoffMinutes={cutoffMinutes}
         />

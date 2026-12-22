@@ -1,26 +1,26 @@
 "use client";
 
-// Public booking in 3 steps (v2.0.0, V2-13 — team answers 1c):
-//   1. Séance     — what is being booked
-//   2. Vous       — email confirmed by a 6-digit code (remembered 30 days on
-//                   this device via an httpOnly cookie), phone required, name
-//   3. Confirmer  — offer + recap (V2-14): the customer's pack is picked
-//                   automatically; trial once per studio; a pack can be
-//                   bought (paid at the studio); otherwise a single session
+// Public booking in 2 steps (v2.0.0 booking-flow UI; rules from V2-13/14):
+//   1. Vos coordonnées — email confirmed by a 6-digit code (remembered 30 days
+//                        on this device via an httpOnly cookie), name, phone
+//   2. Confirmation    — offer + what to pay (V2-14): the customer's pack is
+//                        picked automatically; trial once per studio; a pack
+//                        can be bought (paid at the studio); else a single
+// The class itself is chosen on the planning ("Réserver"), so it is not a step.
 // All calls go through /api/booking/* route handlers so the verified-email
-// token never reaches page JavaScript.
+// token never reaches page JavaScript. No QR on the confirmation: the
+// reference is enough (team decision); remaining places are never shown.
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatDate } from "@/lib/datetime";
+import { formatDate, studioInstantMs } from "@/lib/datetime";
 import { formatMoneyWhole } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { CheckCircleIcon, CheckIcon, InfoIcon, MailCheckIcon } from "lucide-react";
+import { CalendarPlusIcon, CheckIcon, InfoIcon, MapPinIcon, WalletIcon } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
-import { SHOW_BOOKING_QR } from "@/lib/booking/qr";
 
 interface Props {
   sessionId: string;
@@ -30,12 +30,21 @@ interface Props {
   studioSlug: string;
   priceMad: number;
   currency: string;
+  /** Recap card of the class, shown on every step. */
+  summary?: ReactNode;
+  /** For "Add to calendar". */
+  calendar?: { title: string; startTime: string; endTime: string; location: string | null };
+  studioName?: string;
+  studioAddress?: string | null;
+  /** "Back to schedule" — closes the sheet; falls back to the planning link. */
+  onDone?: () => void;
+  className?: string;
 }
 
-const BOOKING_BASE = process.env.NEXT_PUBLIC_BOOKING_BASE_URL || "http://localhost:3001";
 const EMAIL_RE = /^\S+@\S+\.\S+$/;
+const RESEND_SECONDS = 30;
 
-type Step = 1 | 2 | 3;
+type Step = 1 | 2;
 
 interface OfferOptions {
   single: { price: number };
@@ -70,7 +79,49 @@ const post = async (url: string, body: unknown) => {
   return { ok: res.ok && json.success !== false, json };
 };
 
-export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, priceMad, currency }: Props) {
+/** Studio wall clock (= UTC) → iCalendar UTC stamp. */
+const icsStamp = (value: string) =>
+  new Date(studioInstantMs(value)).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsText = (s: string) => s.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+
+const downloadIcs = (c: NonNullable<Props["calendar"]>, uid: string) => {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Moovli//Booking//FR",
+    "BEGIN:VEVENT",
+    `UID:${uid}@moovli.app`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+    `DTSTART:${icsStamp(c.startTime)}`,
+    `DTEND:${icsStamp(c.endTime)}`,
+    `SUMMARY:${icsText(c.title)}`,
+    ...(c.location ? [`LOCATION:${icsText(c.location)}`] : []),
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  const url = URL.createObjectURL(new Blob([lines.join("\r\n")], { type: "text/calendar" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "moovli-booking.ics";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+export function GuestBookingForm({
+  sessionId,
+  entityId,
+  serviceId,
+  channelId,
+  studioSlug,
+  priceMad,
+  currency,
+  summary,
+  calendar,
+  studioName,
+  studioAddress,
+  onDone,
+  className,
+}: Props) {
   const t = useTranslations("booking");
   const locale = useLocale();
   const money = (n: number) => formatMoneyWhole(n, currency);
@@ -78,6 +129,13 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
 
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
+  // Code input: resend is allowed again after RESEND_SECONDS.
+  const [resendIn, setResendIn] = useState(0);
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = setTimeout(() => setResendIn((n) => n - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
   const [verifiedEmail, setVerifiedEmail] = useState<string | null>(null);
   const [checkingDevice, setCheckingDevice] = useState(true);
 
@@ -92,10 +150,9 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<{
     bookingId: string;
-    qrCode: string;
+    reference: string;
     covered: boolean;
     due: string;
   } | null>(null);
@@ -152,13 +209,12 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
   const sendCode = async () => {
     setBusy(true);
     setError(null);
-    setInfo(null);
     try {
       const { ok, json } = await post("/api/booking/verify/send", { email: email.trim(), entityId });
       if (!ok) return setError(errorText(json, t("steps.errors.generic")));
       setCodeSent(true);
       setCode("");
-      setInfo(t("steps.codeSent", { email: email.trim() }));
+      setResendIn(RESEND_SECONDS);
     } catch {
       setError(t("guestForm.networkError"));
     } finally {
@@ -173,8 +229,7 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
       const { ok, json } = await post("/api/booking/verify/check", { email: email.trim(), code: code.trim() });
       if (!ok) return setError(errorText(json, t("steps.errors.CODE_INVALID")));
       setVerifiedEmail(json.data.email);
-      setInfo(null);
-      // Prefill what the studio already knows about this customer.
+        // Prefill what the studio already knows about this customer.
       const me = await fetch(`/api/booking/me?entityId=${entityId}`).then((r) => r.json()).catch(() => null);
       if (me?.data?.name && !name) setName(me.data.name);
       if (me?.data?.phone && !phone) setPhone(me.data.phone);
@@ -215,18 +270,18 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
         const code = json?.details?.code;
         if (code === "EMAIL_NOT_VERIFIED") {
           setVerifiedEmail(null);
-          setStep(2);
+          setStep(1);
         }
         if (STALE_CHOICE.includes(code)) void loadOptions();
         return setError(errorText(json, t("guestForm.bookingFailed")));
       }
       setConfirmation({
         bookingId: json.data.bookingId,
-        qrCode: json.data.qrCode,
+        reference: json.data.qrCode,
         covered: json.data.paymentStatus === "covered_by_pack",
         due: money(Number(json.data.priceMadAtBooking ?? priceMad)),
       });
-      // Re-render the session details above (places remaining) with the new count.
+      // Refresh the planning behind (a now-full class shows "Complet").
       router.refresh();
     } catch {
       setError(t("guestForm.networkError"));
@@ -236,320 +291,355 @@ export function GuestBookingForm({ sessionId, entityId, serviceId, channelId, pr
   };
 
   if (confirmation) {
+    const mapsUrl =
+      studioAddress &&
+      `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([studioName, studioAddress].filter(Boolean).join(", "))}`;
     return (
-      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-6 text-center space-y-3">
-        <CheckCircleIcon className="size-12 text-emerald-600 mx-auto" />
-        <h2 className="text-lg font-semibold">{t("guestForm.confirmationTitle")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {confirmation.covered
-            ? t("steps.offer.confirmationCovered")
-            : t.rich("guestForm.confirmationBody", {
-                price: confirmation.due,
-                strong: (chunks) => <strong className="text-foreground">{chunks}</strong>,
+      <div className={cn("flex flex-1 flex-col gap-4", className)}>
+        <div className="space-y-2 pt-2">
+          <span className="flex size-11 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <CheckIcon className="size-5" />
+          </span>
+          <h2 className="text-xl font-bold">{t("flow.bookedTitle")}</h2>
+          {verifiedEmail && (
+            <p className="text-sm text-muted-foreground">
+              {t.rich("flow.sentTo", {
+                email: verifiedEmail,
+                strong: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
               })}
-        </p>
-        {SHOW_BOOKING_QR && confirmation.qrCode && (
-          <div className="flex flex-col items-center gap-2 pt-2">
-            <div className="rounded-lg bg-white p-3">
-              <QRCodeSVG value={`${BOOKING_BASE}/t/${confirmation.qrCode}`} size={148} level="M" />
+            </p>
+          )}
+        </div>
+        {summary}
+        {studioAddress && (
+          <div className="flex items-start gap-2.5 rounded-xl border px-4 py-3">
+            <MapPinIcon className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div className="min-w-0 text-sm">
+              {studioName && <p className="font-medium">{studioName}</p>}
+              <p className="text-xs text-muted-foreground">{studioAddress}</p>
+              {mapsUrl && (
+                <a href={mapsUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-medium text-primary">
+                  {t("flow.directions")} →
+                </a>
+              )}
             </div>
-            <p className="text-[11px] text-muted-foreground">{t("guestForm.qrHint")}</p>
           </div>
         )}
-        <p className="text-xs text-muted-foreground">
-          {t("guestForm.reference")}{" "}
-          <code className="font-mono">{confirmation.qrCode || confirmation.bookingId.slice(0, 8)}</code>
-        </p>
-        {SHOW_BOOKING_QR && confirmation.qrCode && (
-          <a
-            href={`${BOOKING_BASE}/t/${confirmation.qrCode}`}
-            className="inline-block text-xs font-medium text-primary underline underline-offset-2"
-          >
-            {t("guestForm.viewTicket")}
-          </a>
-        )}
+        <PayNote covered={confirmation.covered} amount={confirmation.due} />
+        <div className="flex items-center justify-between rounded-xl border px-4 py-3 text-sm">
+          <span className="text-muted-foreground">{t("flow.reference")}</span>
+          <code className="font-mono text-sm font-semibold">{confirmation.reference || confirmation.bookingId.slice(0, 8)}</code>
+        </div>
+        <div className="mt-auto space-y-2 pt-2">
+          {calendar && (
+            <Button variant="outline" className="h-11 w-full" onClick={() => downloadIcs(calendar, confirmation.bookingId)}>
+              <CalendarPlusIcon className="size-4" /> {t("flow.addToCalendar")}
+            </Button>
+          )}
+          {onDone ? (
+            <Button className="h-11 w-full" onClick={onDone}>
+              {t("flow.backToSchedule")}
+            </Button>
+          ) : (
+            <Button asChild className="h-11 w-full">
+              <Link href={`/booking/${studioSlug}`}>{t("flow.backToSchedule")}</Link>
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
 
   const contactValid = name.trim().length >= 2 && phone.replace(/\D/g, "").length >= 8;
+  const goConfirm = () => {
+    setError(null);
+    setStep(2);
+    void loadOptions();
+  };
+
+  // ---- Footer action for the current state ---------------------------------
+  let cta: ReactNode = null;
+  if (step === 1 && !checkingDevice) {
+    if (!verifiedEmail && !codeSent) {
+      cta = (
+        <Button className="h-11 w-full" disabled={busy || !EMAIL_RE.test(email.trim())} onClick={sendCode}>
+          {t("steps.sendCode")}
+        </Button>
+      );
+    } else if (!verifiedEmail) {
+      cta = (
+        <Button className="h-11 w-full" disabled={busy || code.length !== 6} onClick={checkCode}>
+          {t("steps.verify")}
+        </Button>
+      );
+    } else {
+      cta = (
+        <Button className="h-11 w-full" disabled={!contactValid} onClick={goConfirm}>
+          {t("steps.continue")}
+        </Button>
+      );
+    }
+  } else if (step === 2) {
+    cta = (
+      <>
+        <Button className="h-11 w-full" disabled={busy || loadingOptions || !choice} onClick={reserve}>
+          {busy
+            ? t("guestForm.reserving")
+            : choice?.type === "pack"
+              ? t("flow.confirmPack")
+              : t("flow.confirmCta", { price: money(choicePrice(options, choice, priceMad)) })}
+        </Button>
+        <p className="mt-2 text-center text-[11px] text-muted-foreground">{t("guestForm.terms")}</p>
+      </>
+    );
+  }
+
+  // Unavailable trial goes last; everything usable comes first.
+  const trialUsable = options?.trial?.eligible;
 
   return (
-    <div className="rounded-lg border p-5 space-y-5">
-      {/* Step indicator */}
-      <ol className="flex items-center gap-2 text-xs">
-        {([1, 2, 3] as const).map((s, i) => (
-          <li key={s} className="flex items-center gap-2 flex-1">
-            <span
-              className={cn(
-                "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold",
-                step > s && "border-primary bg-primary text-primary-foreground",
-                step === s && "border-primary text-primary",
-                step < s && "text-muted-foreground",
-              )}
-            >
-              {step > s ? <CheckIcon className="size-3.5" /> : s}
-            </span>
-            <span className={cn("font-medium", step === s ? "text-foreground" : "text-muted-foreground")}>
-              {t(`steps.labels.${s}`)}
-            </span>
-            {i < 2 && <span className="h-px flex-1 bg-border" />}
-          </li>
+    <div className={cn("flex flex-1 flex-col gap-4", className)}>
+      {/* Progress */}
+      <div className="grid grid-cols-2 gap-2">
+        {(["details", "confirm"] as const).map((k, i) => (
+          <div key={k} className="space-y-1.5">
+            <div className={cn("h-1 rounded-full", step >= i + 1 ? "bg-primary" : "bg-muted")} />
+            <p className={cn("text-[11px] font-medium", step === i + 1 ? "text-foreground" : step > i + 1 ? "text-primary" : "text-muted-foreground")}>
+              {i + 1}. {t(`flow.steps.${k}`)}
+            </p>
+          </div>
         ))}
-      </ol>
+      </div>
 
-      {/* Step 1 — the session (details are shown above the form) */}
+      {summary}
+
+      {/* Step 1 — email (code) + contact */}
       {step === 1 && (
-        <div className="space-y-4">
-          <p className="text-sm text-muted-foreground">{t("guestForm.subtitle", { price })}</p>
-          <Button className="w-full" onClick={() => setStep(2)}>
-            {t("steps.continue")}
-          </Button>
-        </div>
-      )}
-
-      {/* Step 2 — email (code) + contact */}
-      {step === 2 && (
         <div className="space-y-4">
           {checkingDevice ? (
             <p className="text-sm text-muted-foreground">{t("steps.loading")}</p>
-          ) : verifiedEmail ? (
-            <div className="flex items-center justify-between gap-3 rounded-md border border-emerald-500/30 bg-emerald-500/5 px-3 py-2">
-              <span className="flex items-center gap-2 text-sm">
-                <MailCheckIcon className="size-4 text-emerald-600" />
-                <span>
-                  <span className="block text-[11px] text-muted-foreground">{t("steps.verifiedAs")}</span>
-                  <span className="font-medium">{verifiedEmail}</span>
-                </span>
-              </span>
-              <button onClick={forgetEmail} className="text-xs text-muted-foreground underline underline-offset-2">
-                {t("steps.notMe")}
-              </button>
-            </div>
+          ) : !verifiedEmail && !codeSent ? (
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (EMAIL_RE.test(email.trim()) && !busy) void sendCode();
+              }}
+            >
+              <div>
+                <h2 className="text-lg font-bold">{t("flow.emailTitle")}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">{t("flow.emailBody")}</p>
+              </div>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium">{t("steps.recapEmail")}</span>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("guestForm.emailPlaceholder")}
+                  autoComplete="email"
+                  className="h-11"
+                />
+              </label>
+            </form>
+          ) : !verifiedEmail ? (
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (code.length === 6 && !busy) void checkCode();
+              }}
+            >
+              <div>
+                <h2 className="text-lg font-bold">{t("flow.codeTitle")}</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {t.rich("flow.codeBody", {
+                    email: email.trim(),
+                    strong: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
+                  })}
+                </p>
+              </div>
+              <CodeInput
+                value={code}
+                invalid={Boolean(error)}
+                label={t("steps.codeLabel")}
+                onChange={(v) => {
+                  setCode(v);
+                  if (error) setError(null);
+                }}
+              />
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                {resendIn > 0 ? (
+                  <span className="text-muted-foreground">{t("flow.resendIn", { s: resendIn })}</span>
+                ) : (
+                  <button type="button" disabled={busy} onClick={sendCode} className="font-medium text-primary hover:underline">
+                    {t("flow.resend")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCodeSent(false);
+                    setCode("");
+                    setError(null);
+                  }}
+                  className="font-medium text-primary hover:underline"
+                >
+                  {t("flow.changeEmail")}
+                </button>
+              </div>
+            </form>
           ) : (
             <div className="space-y-3">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">{t("guestForm.emailLabel")}</label>
-                <div className="mt-1 flex gap-2">
-                  <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setCodeSent(false);
-                    }}
-                    placeholder={t("guestForm.emailPlaceholder")}
-                    autoComplete="email"
-                  />
-                  <Button
-                    type="button"
-                    variant={codeSent ? "outline" : "default"}
-                    disabled={busy || !EMAIL_RE.test(email.trim())}
-                    onClick={sendCode}
-                    className="shrink-0"
-                  >
-                    {codeSent ? t("steps.resend") : t("steps.sendCode")}
-                  </Button>
+              <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{verifiedEmail}</p>
+                  <p className="text-xs text-muted-foreground">{t("flow.verified")}</p>
                 </div>
-                {!codeSent && <p className="mt-1 text-[11px] text-muted-foreground">{t("steps.whyCode")}</p>}
+                <button onClick={forgetEmail} className="shrink-0 whitespace-nowrap text-xs font-medium text-primary hover:underline">
+                  {t("flow.notYou")}
+                </button>
               </div>
-              {codeSent && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    checkCode();
-                  }}
-                >
-                  <label className="text-xs font-medium text-muted-foreground">{t("steps.codeLabel")}</label>
-                  <div className="mt-1 flex gap-2">
-                    <Input
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={6}
-                      value={code}
-                      onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                      placeholder="123456"
-                      className="font-mono tracking-[0.3em]"
-                    />
-                    <Button type="submit" disabled={busy || code.length !== 6} className="shrink-0">
-                      {t("steps.verify")}
-                    </Button>
-                  </div>
-                </form>
-              )}
-            </div>
-          )}
-
-          {verifiedEmail && (
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">{t("guestForm.nameLabel")}</label>
+              <h2 className="pt-1 text-lg font-bold">{t("flow.detailsTitle")}</h2>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium">{t("guestForm.nameLabel")}</span>
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="mt-1"
                   autoComplete="name"
                   placeholder={t("guestForm.namePlaceholder")}
+                  className="h-11"
                 />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">{t("steps.phoneLabel")}</label>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium">{t("steps.phoneLabel")}</span>
                 <Input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="mt-1"
                   autoComplete="tel"
                   placeholder={t("guestForm.phonePlaceholder")}
+                  className="h-11"
                 />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-muted-foreground">
-                  {t("guestForm.notesLabel")} <span className="text-[10px]">{t("guestForm.optional")}</span>
-                </label>
+              </label>
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium">
+                  {t("guestForm.notesLabel")} <span className="font-normal text-muted-foreground">{t("guestForm.optional")}</span>
+                </span>
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="mt-1"
                   placeholder={t("guestForm.notesPlaceholder")}
+                  className="h-11"
                 />
-              </div>
+              </label>
             </div>
           )}
-
-          {info && !error && <p className="text-xs text-muted-foreground">{info}</p>}
-          {error && <ErrorBox text={error} />}
-
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setStep(1)}>
-              {t("steps.back")}
-            </Button>
-            <Button
-              className="flex-1"
-              disabled={!verifiedEmail || !contactValid}
-              onClick={() => {
-                setError(null);
-                setStep(3);
-                void loadOptions();
-              }}
-            >
-              {t("steps.continue")}
-            </Button>
-          </div>
+          {error && <ErrorText text={error} />}
         </div>
       )}
 
-      {/* Step 3 — offer + confirm */}
-      {step === 3 && (
+      {/* Step 2 — offer + confirm */}
+      {step === 2 && (
         <div className="space-y-4">
-          <div>
-            <p className="mb-2 text-xs font-medium text-muted-foreground">{t("steps.offer.title")}</p>
-            {loadingOptions || !choice ? (
-              <p className="text-sm text-muted-foreground">{t("steps.loading")}</p>
-            ) : (
-              <div className="space-y-2" role="radiogroup">
-                {options?.pack_notice && (
-                  <p className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
-                    <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
-                    {t(`steps.offer.packNotice.${options.pack_notice.reason}`, {
-                      label: options.pack_notice.label,
-                      date:
-                        "expires_at" in options.pack_notice
-                          ? formatDate(options.pack_notice.expires_at, locale)
-                          : "",
-                      left: "left" in options.pack_notice ? options.pack_notice.left : 0,
-                    })}
-                  </p>
-                )}
-                {options?.packs.map((p) => (
-                  <OfferCard
-                    key={p.pack_id}
-                    active={sameChoice(choice, { type: "pack", packId: p.pack_id })}
-                    onSelect={() => setChoice({ type: "pack", packId: p.pack_id })}
-                    title={t("steps.offer.usePack", { label: p.label })}
-                    hint={[
-                      t("steps.offer.packLeft", { n: p.available }),
-                      p.expires_at ? t("steps.offer.packExpires", { date: formatDate(p.expires_at, locale) }) : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    right={t("steps.offer.included")}
-                  />
-                ))}
-                {options?.trial && (
-                  <OfferCard
-                    active={sameChoice(choice, { type: "trial", offerId: options.trial.offer_id })}
-                    disabled={!options.trial.eligible}
-                    onSelect={() => setChoice({ type: "trial", offerId: options.trial!.offer_id })}
-                    title={options.trial.name}
-                    hint={
-                      options.trial.eligible
-                        ? t("steps.offer.trialHint")
-                        : options.trial.status === "known"
-                          ? t("steps.offer.trialKnown")
-                          : t("steps.offer.trialUsed")
-                    }
-                    right={money(options.trial.price)}
-                  />
-                )}
+          <h2 className="text-lg font-bold">{t("flow.howTitle")}</h2>
+          {loadingOptions || !choice ? (
+            <p className="text-sm text-muted-foreground">{t("steps.loading")}</p>
+          ) : (
+            <div className="space-y-2" role="radiogroup">
+              {options?.pack_notice && (
+                <Notice>
+                  {t(`steps.offer.packNotice.${options.pack_notice.reason}`, {
+                    label: options.pack_notice.label,
+                    date: "expires_at" in options.pack_notice ? formatDate(options.pack_notice.expires_at, locale) : "",
+                    left: "left" in options.pack_notice ? options.pack_notice.left : 0,
+                  })}
+                </Notice>
+              )}
+              {options?.packs.map((p) => (
                 <OfferCard
-                  active={sameChoice(choice, { type: "single" })}
-                  onSelect={() => setChoice({ type: "single" })}
-                  title={t("steps.single")}
-                  hint={t("session.payAtStudioShort")}
-                  right={price}
+                  key={p.pack_id}
+                  active={sameChoice(choice, { type: "pack", packId: p.pack_id })}
+                  onSelect={() => setChoice({ type: "pack", packId: p.pack_id })}
+                  title={t("steps.offer.usePack", { label: p.label })}
+                  hint={[
+                    t("steps.offer.packLeft", { n: p.available }),
+                    p.expires_at ? t("steps.offer.packExpires", { date: formatDate(p.expires_at, locale) }) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  right={t("steps.offer.included")}
                 />
-                {options?.pack_offers.map((o) => (
-                  <OfferCard
-                    key={o.offer_id}
-                    active={sameChoice(choice, { type: "buy_pack", offerId: o.offer_id })}
-                    onSelect={() => setChoice({ type: "buy_pack", offerId: o.offer_id })}
-                    title={t("steps.offer.buyPack", { name: o.name })}
-                    hint={[
-                      t("steps.offer.packSessions", { n: o.sessions }),
-                      o.validity_days ? t("steps.offer.packValidity", { days: o.validity_days }) : null,
-                      t("steps.offer.buyPackHint"),
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                    right={money(o.price)}
-                  />
-                ))}
-                {options?.pending_pack && (
-                  <p className="flex gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-muted-foreground">
-                    <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
-                    {t("steps.offer.pendingPack", { label: options.pending_pack.label })}
-                  </p>
-                )}
-              </div>
-            )}
+              ))}
+              {options?.trial && trialUsable && (
+                <OfferCard
+                  active={sameChoice(choice, { type: "trial", offerId: options.trial.offer_id })}
+                  onSelect={() => setChoice({ type: "trial", offerId: options.trial!.offer_id })}
+                  title={options.trial.name}
+                  hint={t("steps.offer.trialHint")}
+                  right={money(options.trial.price)}
+                />
+              )}
+              <OfferCard
+                active={sameChoice(choice, { type: "single" })}
+                onSelect={() => setChoice({ type: "single" })}
+                title={t("steps.single")}
+                hint={t("session.payAtStudioShort")}
+                right={price}
+              />
+              {options?.pack_offers.map((o) => (
+                <OfferCard
+                  key={o.offer_id}
+                  active={sameChoice(choice, { type: "buy_pack", offerId: o.offer_id })}
+                  onSelect={() => setChoice({ type: "buy_pack", offerId: o.offer_id })}
+                  title={t("steps.offer.buyPack", { name: o.name })}
+                  hint={[
+                    t("steps.offer.packSessions", { n: o.sessions }),
+                    o.validity_days ? t("steps.offer.packValidity", { days: o.validity_days }) : null,
+                    t("steps.offer.buyPackHint"),
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                  right={money(o.price)}
+                />
+              ))}
+              {options?.trial && !trialUsable && (
+                <OfferCard
+                  active={false}
+                  disabled
+                  tag={t("flow.unavailable")}
+                  onSelect={() => {}}
+                  title={options.trial.name}
+                  hint={options.trial.status === "known" ? t("steps.offer.trialKnown") : t("steps.offer.trialUsed")}
+                  right={money(options.trial.price)}
+                />
+              )}
+              {options?.pending_pack && (
+                <Notice>{t("steps.offer.pendingPack", { label: options.pending_pack.label })}</Notice>
+              )}
+            </div>
+          )}
+          {choice && !loadingOptions && (
+            <PayNote covered={choice.type === "pack"} amount={money(choicePrice(options, choice, priceMad))} />
+          )}
+          <div className="flex items-start justify-between gap-3 rounded-xl border px-4 py-3 text-sm">
+            <div className="min-w-0">
+              <p className="truncate font-medium">{name.trim()}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {phone.trim()} · {verifiedEmail}
+              </p>
+            </div>
+            <button type="button" onClick={() => setStep(1)} className="shrink-0 text-xs font-medium text-primary hover:underline">
+              {t("flow.edit")}
+            </button>
           </div>
-          <dl className="space-y-1 text-sm">
-            {[
-              [t("steps.recapName"), name.trim()],
-              [t("steps.recapEmail"), verifiedEmail],
-              [t("steps.recapPhone"), phone.trim()],
-            ].map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd className="font-medium text-right break-all">{v}</dd>
-              </div>
-            ))}
-          </dl>
-          {error && <ErrorBox text={error} />}
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setStep(2)}>
-              {t("steps.back")}
-            </Button>
-            <Button className="flex-1" disabled={busy || loadingOptions || !choice} onClick={reserve}>
-              {busy
-                ? t("guestForm.reserving")
-                : choice?.type === "pack"
-                  ? t("steps.offer.reserveWithPack")
-                  : t("guestForm.reserveCta", { price: money(choicePrice(options, choice, priceMad)) })}
-            </Button>
-          </div>
-          <p className="text-[10px] text-muted-foreground text-center">{t("guestForm.terms")}</p>
+          {error && <ErrorText text={error} />}
+        </div>
+      )}
+
+      {cta && (
+        <div className="sticky bottom-0 -mx-5 mt-auto border-t bg-background px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0">
+          {cta}
         </div>
       )}
     </div>
@@ -565,9 +655,76 @@ function choicePrice(options: OfferOptions | null, choice: Choice | null, fallba
   return options.single.price;
 }
 
+/** 6 boxes over one real input: paste, SMS/e-mail autofill and backspace just work. */
+function CodeInput({
+  value,
+  onChange,
+  invalid,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  invalid: boolean;
+  label: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        aria-label={label}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        autoFocus
+        maxLength={6}
+        value={value}
+        placeholder="123456"
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, "").slice(0, 6))}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        className="absolute inset-0 z-10 h-full w-full cursor-text bg-transparent text-transparent caret-transparent opacity-0 outline-none"
+      />
+      <div className="grid grid-cols-6 gap-2" aria-hidden>
+        {Array.from({ length: 6 }, (_, i) => {
+          const current = focused && (i === value.length || (i === 5 && value.length === 6));
+          return (
+            <div
+              key={i}
+              className={cn(
+                "flex h-12 items-center justify-center rounded-xl border text-lg font-semibold tabular-nums transition-colors",
+                invalid ? "border-destructive/60" : current ? "border-primary ring-2 ring-primary/20" : "border-input",
+              )}
+            >
+              {value[i] ?? ""}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PayNote({ covered, amount }: { covered: boolean; amount: string }) {
+  const t = useTranslations("booking");
+  return covered ? (
+    <div className="flex items-start gap-2.5 rounded-xl bg-emerald-500/10 px-4 py-3 text-sm">
+      <CheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+      <div>
+        <p className="font-medium text-emerald-700 dark:text-emerald-400">{t("flow.nothingToPay")}</p>
+        <p className="text-xs text-emerald-700/80 dark:text-emerald-400/80">{t("flow.coveredByPack")}</p>
+      </div>
+    </div>
+  ) : (
+    <div className="flex items-center gap-2.5 rounded-xl bg-primary/10 px-4 py-3 text-sm">
+      <WalletIcon className="size-4 shrink-0 text-primary" />
+      <p className="font-medium text-primary">{t("flow.payAtStudio", { price: amount })}</p>
+    </div>
+  );
+}
+
 function OfferCard({
   active,
   disabled,
+  tag,
   onSelect,
   title,
   hint,
@@ -575,6 +732,7 @@ function OfferCard({
 }: {
   active: boolean;
   disabled?: boolean;
+  tag?: string;
   onSelect: () => void;
   title: string;
   hint?: string;
@@ -588,12 +746,12 @@ function OfferCard({
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        "flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2.5 text-left transition-colors",
-        active ? "border-primary bg-primary/5" : "hover:bg-muted/50",
-        disabled && "cursor-not-allowed opacity-50 hover:bg-transparent",
+        "flex w-full items-start justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors",
+        active ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/50",
+        disabled && "cursor-not-allowed bg-muted/30 opacity-60 hover:bg-muted/30",
       )}
     >
-      <span className="flex items-start gap-2.5">
+      <span className="flex min-w-0 items-start gap-3">
         <span
           className={cn(
             "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
@@ -602,9 +760,14 @@ function OfferCard({
         >
           {active && <span className="size-2 rounded-full bg-primary" />}
         </span>
-        <span>
-          <span className="block text-sm font-medium">{title}</span>
-          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-1.5 text-sm font-medium">
+            {title}
+            {tag && (
+              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">{tag}</span>
+            )}
+          </span>
+          {hint && <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>}
         </span>
       </span>
       <span className="shrink-0 text-sm font-semibold tabular-nums">{right}</span>
@@ -612,10 +775,15 @@ function OfferCard({
   );
 }
 
-function ErrorBox({ text }: { text: string }) {
+function Notice({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
-      {text}
-    </div>
+    <p className="flex gap-2 rounded-xl bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+      <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
+      <span>{children}</span>
+    </p>
   );
+}
+
+function ErrorText({ text }: { text: string }) {
+  return <p className="text-sm font-medium text-destructive">{text}</p>;
 }

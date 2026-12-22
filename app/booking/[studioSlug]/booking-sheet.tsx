@@ -1,19 +1,11 @@
 "use client";
 
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useIsMobile } from "@/lib/use-is-mobile";
-import { formatMoneyWhole } from "@/lib/money";
 import { formatDateFull, formatTimeRange } from "@/lib/datetime";
-import { ArrowUpRightIcon, CalendarIcon, ClockIcon, UsersIcon } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { GuestBookingForm } from "./session/[sessionId]/guest-booking-form";
+import { SessionSummary } from "./session-summary";
 
 export interface BookingSheetSession {
   id: string;
@@ -33,10 +25,10 @@ interface Props {
   studioSlug: string;
   entityId: string;
   channelId: string;
-  brandColor?: string | null;
+  studioName: string;
+  studioAddress: string | null;
   currency: string;
 }
-
 
 export function BookingSheet({
   open,
@@ -45,7 +37,8 @@ export function BookingSheet({
   studioSlug,
   entityId,
   channelId,
-  brandColor,
+  studioName,
+  studioAddress,
   currency,
 }: Props) {
   const isMobile = useIsMobile();
@@ -57,78 +50,51 @@ export function BookingSheet({
         side={isMobile ? "bottom" : "right"}
         className={
           isMobile
-            ? "h-[92vh] rounded-t-xl overflow-y-auto"
-            : "w-full sm:max-w-lg overflow-y-auto"
+            ? "h-[92vh] gap-0 overflow-y-auto rounded-t-2xl p-0"
+            : "w-full gap-0 overflow-y-auto p-0 sm:max-w-md"
         }
       >
         {!session ? (
           <div className="p-6 text-sm text-muted-foreground">{t("sheet.noSessionSelected")}</div>
         ) : (
           <>
-            <SheetHeader className="space-y-1.5">
-              <SheetTitle className="text-xl">{session.service?.name ?? t("session.fallbackName")}</SheetTitle>
-              <SheetDescription className="space-y-1">
-                <span className="flex items-center gap-1.5 text-sm">
-                  <CalendarIcon className="size-3.5" />
-                  {formatDateFull(session.start_time)}
-                </span>
-                <span className="flex items-center gap-1.5 text-sm">
-                  <ClockIcon className="size-3.5" />
-                  {formatTimeRange(session.start_time, session.end_time)}
-                  {session.service?.duration_minutes && (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {session.service.duration_minutes} min
-                    </span>
-                  )}
-                </span>
-                {session.provider?.name && (
-                  <span className="flex items-center gap-1.5 text-sm">
-                    <span className="inline-block size-1 rounded-full bg-current opacity-50" />
-                    {t("session.withInstructor", { name: session.provider.name })}
-                  </span>
-                )}
-                <span className="flex items-center gap-1.5 text-sm">
-                  <UsersIcon className="size-3.5" />
-                  {t("session.spotsRemaining", {
-                    left: session.capacity - session.booked_count,
-                    capacity: session.capacity,
-                  })}
-                </span>
+            <SheetHeader className="px-5 pb-0 pt-5 text-left">
+              <SheetTitle className="pr-8 text-base">{studioName}</SheetTitle>
+              <SheetDescription className="sr-only">
+                {session.service?.name} · {formatDateFull(session.start_time)} ·{" "}
+                {formatTimeRange(session.start_time, session.end_time)}
               </SheetDescription>
             </SheetHeader>
-
-            <div className="px-4">
-              <div className="border-y py-4 my-4 flex items-baseline justify-between">
-                <span className="text-sm text-muted-foreground">{t("session.price")}</span>
-                <div className="text-right">
-                  <div
-                    className="text-2xl font-bold leading-none"
-                    style={brandColor ? { color: brandColor } : undefined}
-                  >
-                    {formatMoneyWhole(session.price_mad, currency)}
-                  </div>
-                  <div className="text-[10px] text-muted-foreground mt-1">{t("session.payAtStudioShort")}</div>
-                </div>
-              </div>
-
-              <GuestBookingForm
-                sessionId={session.id}
-                entityId={entityId}
-                serviceId={session.service?.id ?? ""}
-                channelId={channelId}
-                studioSlug={studioSlug}
-                priceMad={Number(session.price_mad)}
-                currency={currency}
-              />
-
-              <Link
-                href={`/booking/${studioSlug}/session/${session.id}`}
-                className="mt-4 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-              >
-                {t("sheet.openFullPage")} <ArrowUpRightIcon className="size-3" />
-              </Link>
-            </div>
+            <GuestBookingForm
+              sessionId={session.id}
+              entityId={entityId}
+              serviceId={session.service?.id ?? ""}
+              channelId={channelId}
+              studioSlug={studioSlug}
+              priceMad={Number(session.price_mad)}
+              currency={currency}
+              summary={
+                <SessionSummary
+                  title={session.service?.name ?? t("session.fallbackName")}
+                  startTime={session.start_time}
+                  endTime={session.end_time}
+                  provider={session.provider?.name ?? null}
+                  durationMinutes={session.service?.duration_minutes ?? null}
+                  price={Number(session.price_mad)}
+                  currency={currency}
+                />
+              }
+              calendar={{
+                title: `${session.service?.name ?? t("session.fallbackName")} · ${studioName}`,
+                startTime: session.start_time,
+                endTime: session.end_time,
+                location: studioAddress,
+              }}
+              studioName={studioName}
+              studioAddress={studioAddress}
+              onDone={() => onOpenChange(false)}
+              className="px-5 pb-5 pt-4"
+            />
           </>
         )}
       </SheetContent>

@@ -634,7 +634,17 @@
       "today": "Aujourd'hui",
       "previousWeek": "Semaine précédente",
       "nextWeek": "Semaine suivante",
-      "emptyState": "Aucune séance à venir ne correspond à vos filtres."
+      "emptyState": "Aucune séance à venir ne correspond à vos filtres.",
+      "filters": "Filtres",
+      "dayCount": "{count, plural, one {# cours} other {# cours}}",
+      "noClassesDay": "Aucun cours ce jour-là",
+      "nextAvailable": "Prochain cours disponible → {day}",
+      "noUpcoming": "Aucun cours à venir pour le moment.",
+      "coach": "Instructeur",
+      "timeOfDay": "Moment de la journée",
+      "todayShort": "Auj.",
+      "prevDays": "Jours précédents",
+      "nextDays": "Jours suivants"
     },
     "session": {
       "fallbackName": "Séance",
@@ -812,6 +822,37 @@
         "SESSION_ALREADY_STARTED": "La séance a commencé : contactez le studio.",
         "BOOKING_NOT_FOUND": "Réservation introuvable."
       }
+    },
+    "flow": {
+      "steps": {
+        "details": "Vos coordonnées",
+        "confirm": "Confirmation"
+      },
+      "emailTitle": "Votre adresse e-mail",
+      "emailBody": "Nous vous envoyons un code à 6 chiffres pour confirmer votre identité. Aucun mot de passe.",
+      "codeTitle": "Saisissez votre code",
+      "codeBody": "Envoyé à <strong>{email}</strong>. Pensez à vérifier vos spams.",
+      "resendIn": "Renvoyer le code dans {s} s",
+      "resend": "Renvoyer le code",
+      "changeEmail": "Modifier l'e-mail",
+      "codeDigit": "Chiffre {n}",
+      "verified": "E-mail vérifié",
+      "notYou": "Ce n'est pas vous ?",
+      "detailsTitle": "Vos coordonnées",
+      "howTitle": "Comment souhaitez-vous réserver ?",
+      "unavailable": "Indisponible",
+      "payAtStudio": "À payer : {price} au studio",
+      "nothingToPay": "Rien à payer",
+      "coveredByPack": "Couvert par votre pack.",
+      "confirmCta": "Confirmer · {price} au studio",
+      "confirmPack": "Confirmer la réservation",
+      "edit": "Modifier",
+      "bookedTitle": "Réservation confirmée",
+      "sentTo": "Confirmation envoyée à <strong>{email}</strong>.",
+      "reference": "Référence",
+      "directions": "Itinéraire",
+      "addToCalendar": "Ajouter au calendrier",
+      "backToSchedule": "Retour au planning"
     }
   },
   "instructor": {

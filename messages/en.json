@@ -634,7 +634,17 @@
       "today": "Today",
       "previousWeek": "Previous week",
       "nextWeek": "Next week",
-      "emptyState": "No upcoming sessions match your filters."
+      "emptyState": "No upcoming sessions match your filters.",
+      "filters": "Filters",
+      "dayCount": "{count, plural, one {# class} other {# classes}}",
+      "noClassesDay": "No classes this day",
+      "nextAvailable": "See next available → {day}",
+      "noUpcoming": "No upcoming classes for now.",
+      "coach": "Instructor",
+      "timeOfDay": "Time of day",
+      "todayShort": "Today",
+      "prevDays": "Previous days",
+      "nextDays": "Next days"
     },
     "session": {
       "fallbackName": "Session",
@@ -812,6 +822,37 @@
         "SESSION_ALREADY_STARTED": "The session has started: please contact the studio.",
         "BOOKING_NOT_FOUND": "Booking not found."
       }
+    },
+    "flow": {
+      "steps": {
+        "details": "Your details",
+        "confirm": "Confirm"
+      },
+      "emailTitle": "What's your email?",
+      "emailBody": "We'll send you a 6-digit code to confirm it's you. No password needed.",
+      "codeTitle": "Enter your code",
+      "codeBody": "Sent to <strong>{email}</strong>. Check your spam folder if it's not there.",
+      "resendIn": "Resend code in {s}s",
+      "resend": "Resend code",
+      "changeEmail": "Change email",
+      "codeDigit": "Digit {n}",
+      "verified": "Email verified",
+      "notYou": "Not you?",
+      "detailsTitle": "Your details",
+      "howTitle": "How would you like to book?",
+      "unavailable": "Not available",
+      "payAtStudio": "Pay {price} at the studio",
+      "nothingToPay": "Nothing to pay",
+      "coveredByPack": "Covered by your pack.",
+      "confirmCta": "Confirm · {price} at studio",
+      "confirmPack": "Confirm booking",
+      "edit": "Edit",
+      "bookedTitle": "You're booked",
+      "sentTo": "Confirmation sent to <strong>{email}</strong>.",
+      "reference": "Reference",
+      "directions": "Get directions",
+      "addToCalendar": "Add to calendar",
+      "backToSchedule": "Back to schedule"
     }
   },
   "instructor": {
