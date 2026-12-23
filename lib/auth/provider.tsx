@@ -35,6 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const initialized = useRef(false);
   const rolesRef = useRef<UserRoles | null>(null);
   const rolesFetched = useRef<{ userId: string; at: number } | null>(null);
+  const rolesInflight = useRef<{ userId: string; promise: Promise<UserRoles> } | null>(null);
 
   useEffect(() => {
     if (initialized.current) return;
@@ -42,13 +43,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const supabase = createClient();
 
+    // One /api/me per user at a time: the initial load and the auth listener
+    // used to fire it in parallel on every page load.
+    const loadRoles = (userId: string, token: string) => {
+      const last = rolesFetched.current;
+      if (rolesRef.current && last?.userId === userId && Date.now() - last.at < ROLES_TTL_MS) {
+        return Promise.resolve(rolesRef.current);
+      }
+      const pending = rolesInflight.current;
+      if (pending && pending.userId === userId) return pending.promise;
+      const promise = getUserRoles(token)
+        .then((r) => {
+          rolesRef.current = r;
+          rolesFetched.current = { userId, at: Date.now() };
+          return r;
+        })
+        .finally(() => {
+          if (rolesInflight.current?.promise === promise) rolesInflight.current = null;
+        });
+      rolesInflight.current = { userId, promise };
+      return promise;
+    };
+
     const loadUser = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        // Read the session from the browser (refreshed if expired) instead of
+        // getUser(), which is a Supabase round trip before anything can render.
+        // The API verifies the token on every call, so nothing is trusted blindly.
         const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user ?? null;
         setUser(user);
         if (user && session?.access_token) {
-          const userRoles = await getUserRoles(session.access_token);
+          const userRoles = await loadRoles(user.id, session.access_token);
           rolesRef.current = userRoles;
           rolesFetched.current = { userId: user.id, at: Date.now() };
           setRoles(userRoles);
@@ -65,6 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      // The initial session is handled by loadUser() above.
+      if (event === "INITIAL_SESSION") return;
       const currentUser = session?.user ?? null;
       setUser(currentUser);
       if (currentUser && session?.access_token) {
@@ -82,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const gate = event === "SIGNED_IN" && !rolesRef.current;
         if (gate) setLoading(true);
         try {
-          const userRoles = await getUserRoles(session.access_token);
+          const userRoles = await loadRoles(currentUser.id, session.access_token);
           rolesRef.current = userRoles;
           rolesFetched.current = { userId: currentUser.id, at: Date.now() };
           setRoles(userRoles);
