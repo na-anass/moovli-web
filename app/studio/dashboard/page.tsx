@@ -110,9 +110,25 @@ function StudioDashboard() {
     };
   }, [entityId, range.from, range.to]);
 
+  const headerAction = (
+    <>
+      <DateRangeFilter value={range} onChange={setRange} />
+      <Link href="/studio/schedule">
+        <Button variant="outline" size="sm">
+          <PlusIcon className="size-4 mr-1.5" />
+          {t("dashboard.newSession")}
+        </Button>
+      </Link>
+    </>
+  );
+  // Same first child in both states, so the checklist mounts once and its
+  // setup-status call runs alongside /dashboard instead of after it.
+  const setupChecklist = entityId ? <SetupChecklist entityId={entityId} /> : null;
+
   if (loading) {
     return (
-      <BaseLayout maxWidth="full" title={t("dashboard.title")}>
+      <BaseLayout maxWidth="full" title={t("dashboard.title")} action={headerAction}>
+        {setupChecklist}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
             <div key={i} className="h-28 rounded-xl border border-border bg-card animate-pulse" />
@@ -134,20 +150,10 @@ function StudioDashboard() {
     <BaseLayout
       maxWidth="full"
       title={t("dashboard.title")}
-      action={
-        <>
-          <DateRangeFilter value={range} onChange={setRange} />
-          <Link href="/studio/schedule">
-            <Button variant="outline" size="sm">
-              <PlusIcon className="size-4 mr-1.5" />
-              {t("dashboard.newSession")}
-            </Button>
-          </Link>
-        </>
-      }
+      action={headerAction}
     >
       {/* Finish-setting-up checklist (hides itself when complete or dismissed) */}
-      {entityId && <SetupChecklist entityId={entityId} />}
+      {setupChecklist}
 
       {/* Stats — 4 columns for the selected period: revenue, bookings, customers, sessions */}
       <div
